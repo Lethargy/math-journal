@@ -4,7 +4,7 @@
 \usepackage[utf8]{inputenc}
 \usepackage[english]{babel}
 \usepackage{enumitem}
-\usepackage{amsthm,amsmath,amssymb}
+\usepackage{amsmath,amssymb,amsthm}
 \usepackage{tikz}
 \usepackage{float}
 \usetikzlibrary{calc}
@@ -18,25 +18,24 @@
 % ---------- Theorem environments ----------
 \theoremstyle{plain}
 \newtheorem{theorem}{Theorem}
-\newtheorem{lemma}{Lemma}
-\newtheorem{proposition}{Proposition}
-\newtheorem{corollary}{Corollary}
-\newtheorem{claim}{Claim}
-\newtheorem{axiom}{Axiom}
+\newtheorem*{lemma}{Lemma}
+\newtheorem*{proposition}{Proposition}
+\newtheorem*{corollary}{Corollary}
+\newtheorem*{claim}{Claim}
+\newtheorem*{axiom}{Axiom}
 
 \theoremstyle{definition}
-\newtheorem{definition}{Definition}
-\newtheorem{assumption}{Assumption}
-\newtheorem{example}{Example}
-\newtheorem{problem}{Problem}
-
-\theoremstyle{remark}
-\newtheorem{remark}{Remark}
+\newtheorem*{definition}{Definition}
+\newtheorem*{assumption}{Assumption}
+\newtheorem*{example}{Example}
+\newtheorem*{problem}{Problem}
+\newtheorem*{question}{Question}
+\newtheorem*{solution}{Solution}
+\newtheorem*{answer}{Answer}
+\newtheorem*{idea}{Idea}
+\newtheorem*{remark}{Remark}
 
 % ---------- Operators (no arguments) ----------
-\newcommand{\E}{\mathbb{E}}
-\renewcommand{\P}{\mathbb{P}}
-\newcommand{\Q}{\mathbb{Q}}
 \DeclareMathOperator{\var}{var}
 \DeclareMathOperator{\cov}{cov}
 \DeclareMathOperator{\tr}{tr}
@@ -44,12 +43,12 @@
 \DeclareMathOperator{\Span}{span}
 \DeclareMathOperator{\supp}{supp}
 \DeclareMathOperator{\id}{id}
-
+\DeclareMathOperator{\ran}{ran}
+\DeclareMathOperator{\nullity}{null}  % \null is already a LaTeX command
 
 % ---------- Inner products / brackets (still take arguments) ----------
-\newcommand{\inner}[1]{\left\langle {#1} \right\rangle}
-\newcommand{\vbr}[1]{\left\langle {#1} \right\rangle}
-\newcommand{\qvar}[1]{\langle {#1} \rangle}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclarePairedDelimiter{\qvar}{\langle}{\rangle}
 
 % ---------- Blackboard bold ----------
 % Single-letter convention. Exceptions: \S, \H, \L, \O collide with LaTeX
@@ -59,7 +58,7 @@
 \newcommand{\B}{\mathbb{B}}
 \newcommand{\C}{\mathbb{C}}
 \newcommand{\D}{\mathbb{D}}
-% \E already defined above
+\newcommand{\E}{\mathbb{E}}
 \newcommand{\F}{\mathbb{F}}
 \newcommand{\G}{\mathbb{G}}
 \newcommand{\dH}{\mathbb{H}}
@@ -70,8 +69,8 @@
 \newcommand{\M}{\mathbb{M}}
 \newcommand{\N}{\mathbb{N}}
 \newcommand{\dO}{\mathbb{O}}
-% \P already defined above (renewcommand)
-% \Q already defined above
+\renewcommand{\P}{\mathbb{P}}
+\newcommand{\Q}{\mathbb{Q}}
 \newcommand{\R}{\mathbb{R}}
 \newcommand{\dS}{\mathbb{S}}
 \newcommand{\T}{\mathbb{T}}
@@ -86,6 +85,7 @@
 \newcommand{\cA}{\mathcal{A}}
 \newcommand{\cB}{\mathcal{B}}
 \newcommand{\cF}{\mathcal{F}}
+\newcommand{\cG}{\mathcal{G}}
 \newcommand{\cH}{\mathcal{H}}
 \newcommand{\cL}{\mathcal{L}}
 \newcommand{\cM}{\mathcal{M}}

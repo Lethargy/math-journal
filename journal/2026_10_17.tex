@@ -1,0 +1,225 @@
+% tags: #linear-algebra #probability #statistics
+\documentclass[12pt]{article}
+
+\input{preamble.sty}
+
+\title{Independence of $\bar{Z}$ and $S^2$ via orthogonal projections}
+\author{Builds on 2026-10-14 \and cf.\ Casella \& Berger, Thm.~5.3.1}
+\date{Saturday, October 17, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{lemma}
+\label{lem:idempotent_eigenvalues}
+The eigenvalues of an idempotent matrix $\bA$ are either $0$ or $1$.
+\end{lemma}
+
+\begin{proof}
+Let $\bx$ be an eigenvector of $\bA$ so that $\bA\bx = \lambda\bx$. Left multiplying by $\bA$, we get
+\[
+\bA^2\bx = \lambda\bA\bx
+\]
+But $\bA^2\bx = \bA\bx$ (because $\bA$ is idempotent) and $\bA\bx = \lambda\bx$ because $\bx$ is an eigenvector, so this becomes
+\[
+\lambda\bx = \lambda^2\bx
+\]
+which is
+\[
+\lambda(1-\lambda)\bx = \bzero.
+\]
+Since $\bx \neq \bzero$, this means $\lambda = 0$ or $\lambda = 1$.
+\end{proof}
+
+\begin{lemma}
+\label{lem:orthogonal_invariance}
+If $\bz = \del{Z_1,\dots,Z_n}^{\top} \sim \cN(\bzero,\bI)$ and $\bQ \in \R^{n \times n}$ is orthogonal, $\bQ\bz \sim \cN(\bzero,\bI)$.
+\end{lemma}
+
+\begin{proof}
+Since $Z_1,\dots,Z_n$ are jointly Gaussian, any linear transformation of them will also be jointly Gaussian (see theorem from a few days ago). Also, note that
+\[
+\E[\bQ\bz] = \bQ\E[\bz] = \bQ\bzero = \bzero
+\]
+and
+\[
+\var(\bQ\bz) = \bQ\var(\bz)\bQ^{\top} = \bQ\bI\bQ^{\top} = \bQ\bQ^{\top} = \bI
+\]
+\end{proof}
+
+\begin{theorem}
+\label{thm:rank_df}
+If $\bz = \del{Z_1,\dots,Z_n}^{\top} \sim \cN(\bzero,\bI)$ and $\bA \in \R^{n \times n}$ is symmetric and idempotent, then $\bz^{\top}\bA\bz \sim \chi^2_k$, where $k = \rank\bA = \tr\bA$.
+\end{theorem}
+
+\begin{proof}
+Since $\bA$ is symmetric, we can decompose it as $\bA = \bQ\bLambda\bQ^{\top}$, where $\bQ$ is orthogonal and $\bLambda$ is diagonal. Thus
+\[
+\bz^{\top}\bA\bz = \bz^{\top}\bQ\bLambda\bQ^{\top}\bz = (\bQ^{\top}\bz)^{\top}\bLambda(\bQ^{\top}\bz)
+\]
+From the preceding lemma, we know that $\bQ^{\top}\bz \sim \cN(\bzero,\bI)$. Denote $\big(\tilde{Z}_1,\dots,\tilde{Z}_n\big)^{\top} = \bQ^{\top}\bz$. Then,
+\[
+\bz^{\top}\bA\bz = \sum_{i=1}^{n}\lambda_i\tilde{Z}_i^2
+\]
+but each $\tilde{Z}_i^2 \sim \chi^2_1$ and $\lambda_i$ is either $0$ or $1$ since $\bA$ is idempotent, so exactly $k = \rank\bA = \tr\bA$ of the $\tilde{Z}_i^2$ contribute to the sum. Thus $\sum_{i=1}^{n}\lambda_i\tilde{Z}_i^2 \sim \chi^2_k$.
+\end{proof}
+
+Which matrices are symmetric and idempotent? Orthogonal projection matrices.
+
+\begin{definition}
+\label{def:orthogonal_projection}
+Let $\bx_1,\dots,\bx_k \in \R^n$. The orthogonal projection of $\by \in \R^n$ onto $\Span\!\cbr{\bx_1,\dots,\bx_k}$ is the point $\bz \in \Span\!\cbr{\bx_1,\dots,\bx_k}$ which minimizes $\bz \mapsto \lVert \by - \bz \rVert^2$.
+\end{definition}
+
+\begin{theorem}
+\label{thm:projection_formula}
+When $\bx_1,\dots,\bx_k$ are linearly independent, the orthogonal projection of $\by \in \R^n$ onto $\Span\!\cbr{\bx_1,\dots,\bx_k}$ is given by
+\[
+\bX(\bX^{\top}\bX)^{-1}\bX^{\top}\by
+\]
+where $\bX$ is the $n \times k$ matrix whose columns are $\bx_1,\dots,\bx_k$.
+\end{theorem}
+
+\begin{example}
+The usual uncentered sum of squares $\sum_{i=1}^{n} Z_i^2$ can be written as $\bz^{\top}\bI\bz$. Here, $\bI$ satisfies the role of $\bA$ because it is symmetric and idempotent. Since $\rank\bI = n$, \Cref{thm:rank_df} asserts that $\sum_{i=1}^{n} Z_i^2$ is chi square with $n$ degrees of freedom, which is consistent with statistical theory.
+\end{example}
+
+\section*{Sample Mean}
+
+The sample mean $\bar{Z} = \frac{1}{n}\sum_{i=1}^{n} Z_i$ has an interpretation in terms of orthogonal projections.
+
+\begin{lemma}
+\label{lem:sample_mean_projection}
+Fix $\omega \in \Omega$, so that $\bz = \big(Z_1(\omega),\dots,Z_n(\omega)\big)^{\top} \in \R^n$ is deterministic. Then, $\bar{Z}\bone = \del{\bar{Z},\dots,\bar{Z}}^{\top}$ is the orthogonal projection of $\bz$ (in the $\R^n$ sense) onto $\Span\!\cbr{\bone}$.
+\end{lemma}
+
+\begin{proof}
+Write
+\[
+\bar{Z} = \frac{1}{n}\sum_{i=1}^{n} Z_i = \frac{1}{n}\bone^{\top}\bz = \frac{1}{\bone^{\top}\bone}\bone^{\top}\bz = (\bone^{\top}\bone)^{-1}\bone^{\top}\bz
+\]
+Left multiplying by $\bone$ yields
+\[
+\bar{Z}\bone = \underbrace{\bone(\bone^{\top}\bone)^{-1}\bone^{\top}}_{\bP_{\bone}}\bz
+\]
+\end{proof}
+
+Now that we have introduced the orthogonal projection matrix $\bP_{\bone}$, we will next show that the decomposition
+\[
+\sum_{i=1}^{n} Z_i^2 = \sum_{i=1}^{n} (Z_i - \bar{Z})^2 + n\bar{Z}^2
+\]
+corresponds exactly to
+\[
+\bz^{\top}\bz = \bz^{\top}(\bI - \bP_{\bone})\bz + \bz^{\top}\bP_{\bone}\bz
+\]
+
+\begin{theorem}
+\label{thm:mean_square}
+$n\bar{Z}^2 = \bz^{\top}\bP_{\bone}\bz$ and so has a chi square distribution with $1$ degree of freedom.
+\end{theorem}
+
+\begin{proof}
+We left multiply $\bar{Z}\bone = \bP_{\bone}\bz$ again by $\bz^{\top}$ to obtain
+\[
+n\bar{Z}^2 = \bz^{\top}\bP_{\bone}\bz
+\]
+This is a quadratic form around the orthogonal projection matrix $\bP_{\bone}$, which is a matrix of rank $1$. \Cref{thm:rank_df} says $n\bar{Z}^2$ has a chi square distribution with $1$ degree of freedom.
+\end{proof}
+
+\begin{remark}
+This is consistent with statistical theory: since $\bar{Z} \sim \cN\!\del{0,\frac{1}{n}}$,
+\[
+\frac{\bar{Z} - 0}{1/\sqrt{n}} \sim \cN(0,1)
+\]
+and
+\[
+\underbrace{\del{\frac{\bar{Z} - 0}{1/\sqrt{n}}}^2}_{n\bar{Z}^2} \sim \chi^2_1
+\]
+\end{remark}
+
+What is more interesting is:
+
+\begin{theorem}
+\label{thm:sum_of_squares}
+$\sum_{i=1}^{n} (Z_i - \bar{Z})^2 = \bz^{\top}(\bI - \bP_{\bone})\bz$ and so has a chi square distribution with $n-1$ degrees of freedom.
+\end{theorem}
+
+\begin{proof}
+Write
+\[
+\sum_{i=1}^{n} (Z_i - \bar{Z})^2 = (\bz - \bar{Z}\bone)^{\top}(\bz - \bar{Z}\bone)
+\]
+According to the above lemma, $\bar{Z}\bone = \bP_{\bone}\bz$ and so the RHS is
+\[
+(\bz - \bP_{\bone}\bz)^{\top}(\bz - \bP_{\bone}\bz) = \bz^{\top}(\bI - \bP_{\bone})^{\top}(\bI - \bP_{\bone})\bz
+\]
+Since $\bI - \bP_{\bone}$ is symmetric and idempotent (in fact, it's called an annihilator matrix), this becomes $\bz^{\top}(\bI - \bP_{\bone})\bz$. This shows the first claim.
+
+To show the second, note that the annihilator matrix $\bI - \bP_{\bone}$ is symmetric and idempotent and has rank $n-1$, so the quadratic form $\bz^{\top}(\bI - \bP_{\bone})\bz$ has a chi square distribution with $n-1$ degrees of freedom.
+\end{proof}
+
+As a direct result of these two identities, we have
+
+\begin{theorem}
+\label{thm:independence}
+$\sum_{i=1}^{n} (Z_i - \bar{Z})^2$ and $n\bar{Z}^2$ are independent.
+\end{theorem}
+
+\begin{proof}
+Diagonalize $\bP_{\bone} = \bQ\bLambda\bQ^{\top}$. We know that $\bone$ is an eigenvector of $\bP_{\bone}$. Write
+\[
+\bQ = \begin{bmatrix} \bone/\sqrt{n} & \bq_2 & \cdots & \bq_n \end{bmatrix}
+\]
+so that
+\begin{align*}
+\bP_{\bone} &=
+\begin{bmatrix} \bone/\sqrt{n} & \bq_2 & \cdots & \bq_n \end{bmatrix}
+\begin{bmatrix}
+1 &   &        &   \\
+  & 0 &        &   \\
+  &   & \ddots &   \\
+  &   &        & 0
+\end{bmatrix}
+\begin{bmatrix}
+\bone^{\top}/\sqrt{n} \\ \bq_2^{\top} \\ \vdots \\ \bq_n^{\top}
+\end{bmatrix} \\[1ex]
+\bI - \bP_{\bone} &=
+\begin{bmatrix} \bone/\sqrt{n} & \bq_2 & \cdots & \bq_n \end{bmatrix}
+\begin{bmatrix}
+0 &   &        &   \\
+  & 1 &        &   \\
+  &   & \ddots &   \\
+  &   &        & 1
+\end{bmatrix}
+\begin{bmatrix}
+\bone^{\top}/\sqrt{n} \\ \bq_2^{\top} \\ \vdots \\ \bq_n^{\top}
+\end{bmatrix}
+\end{align*}
+From our above two identities, we have
+\begin{align*}
+n\bar{Z}^2 &= \bz^{\top}\bP_{\bone}\bz = \tilde{Z}_1^2 \\
+\sum_{i=1}^{n} (Z_i - \bar{Z})^2 &= \bz^{\top}(\bI - \bP_{\bone})\bz = \tilde{Z}_2^2 + \cdots + \tilde{Z}_n^2
+\end{align*}
+so that $n\bar{Z}^2$ and $\sum_{i=1}^{n} (Z_i - \bar{Z})^2$ comprise disjoint sums over $\{\tilde{Z}_1^2,\dots,\tilde{Z}_n^2\}$ (where of course $\tilde{\bz} \coloneqq \bQ^{\top}\bz \sim \cN(\bzero,\bI)$).
+\end{proof}
+
+\begin{corollary}
+\label{cor:mean_variance_independent}
+The sample mean $\bar{Z}$ and the sample variance $S^2 = \frac{1}{n-1}\sum_{i=1}^{n} (Z_i - \bar{Z})^2$ are independent.
+\end{corollary}
+
+\begin{proof}
+Writing $\tilde{\bz} \coloneqq \bQ^{\top}\bz \sim \cN(\bzero,\bI)$ as in the previous proof,
+\[
+\tilde{Z}_1 = \frac{\bone^{\top}\bz}{\sqrt{n}} = \sqrt{n}\,\bar{Z}
+\]
+so
+\[
+\bar{Z} = \frac{\tilde{Z}_1}{\sqrt{n}}, \qquad S^2 = \frac{\tilde{Z}_2^2 + \cdots + \tilde{Z}_n^2}{n-1}
+\]
+These depend on disjoint sets of independent coordinates.
+\end{proof}
+
+I remember seeing this fact for the first time in Casella and Berger, but the proof there (or at least the first one) was quite computationally intensive and relied on factoring the joint density. This proof using linear algebra is much cleaner.
+
+\end{document}

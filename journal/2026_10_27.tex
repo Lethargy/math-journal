@@ -1,0 +1,115 @@
+% tags: #optimization #convex-analysis
+\documentclass[12pt]{article}
+
+\input{preamble.sty}
+
+\title{Variational inequalities as projection fixed points}
+\author{}
+\date{Tuesday, October 27, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{problem}
+\label{prob:vi}
+Let $T \colon \R^n \to \R^n$ be a (possibly nonlinear) operator and $C \subset \R^n$ a closed convex set. Find $\bx^* \in C$ satisfying $\inner{T(\bx^*), \bz - \bx^*} \geq 0$ for all $\bz \in C$.
+\end{problem}
+
+\begin{example}
+Let $X \subset \R^n$ be closed, nonempty, and convex. Consider the problem of minimizing $\varphi \colon X \to \R$, where $\varphi$ is a differentiable convex function. If $\bx^* \in X$ is a minimizer, then
+\[
+\inner{\nabla_{\bx}\varphi(\bx^*), \bx - \bx^*} \geq 0, \qquad \forall \bx \in X
+\]
+so minimizing $\varphi$ amounts to solving a variational inequality with $T(\bx) = \nabla_{\bx}\varphi(\bx)$ and $X = C$.
+\end{example}
+
+\begin{example}
+Let $X \subset \R^n$ and $Y \subset \R^m$ be closed, nonempty, and convex. Assume $\varphi \colon X \times Y \to \R$ is such that
+\begin{enumerate}
+\item $\bx \mapsto \varphi(\bx, \by)$ is convex for each fixed $\by \in Y$
+\item $\by \mapsto \varphi(\bx, \by)$ is concave for each fixed $\bx \in X$
+\end{enumerate}
+We say that $(\bx^*, \by^*) \in X \times Y$ is a saddle point of $\varphi$ if
+\[
+\varphi(\bx^*, \by) \leq \varphi(\bx^*, \by^*) \leq \varphi(\bx, \by^*)
+\]
+for all $\bx \in X$ and $\by \in Y$. When $\varphi$ is differentiable, a sufficient and necessary condition for $(\bx^*, \by^*)$ to be a saddle point is
+\begin{alignat*}{2}
+&\inner{\nabla_{\bx}\varphi(\bx^*, \by^*), \bx - \bx^*} \geq 0, &\qquad& \forall \bx \in X \\
+&\inner{\nabla_{\by}\varphi(\bx^*, \by^*), \by - \by^*} \leq 0, && \forall \by \in Y
+\end{alignat*}
+We can combine them into the single variational inequality
+\[
+\inner{T(\bx^*, \by^*), (\bx, \by) - (\bx^*, \by^*)} \geq 0, \qquad \forall (\bx, \by) \in C
+\]
+where
+\[
+T(\bx^*, \by^*) \coloneqq \bigl(\nabla_{\bx}\varphi(\bx^*, \by^*), -\nabla_{\by}\varphi(\bx^*, \by^*)\bigr), \qquad C \coloneqq X \times Y
+\]
+Thus, finding saddle points amounts to solving a variational inequality.
+\end{example}
+
+\begin{example}
+Consider the linear program $\min \bc^{\top}\bx$ subject to $\bA\bx \leq \bb$ and $\bx \geq \bzero$ (where the inequalities are understood component-wise). Here, we will take $\bc \in \R^n$ and $\bA \in \R^{m \times n}$. Define the Lagrangian
+\[
+L(\bx, \by) \coloneqq \bc^{\top}\bx + \by^{\top}(\bA\bx - \bb)
+\]
+which is a map from $\R_+^n \times \R_+^m$ to $\R$. If $(\bx^*, \by^*) \in \R_+^n \times \R_+^m$ is a saddle point of the Lagrangian, then $\bx^*$ solves the linear program. Indeed, from the fact that
+\[
+L(\bx^*, \by^*) \geq L(\bx^*, \by), \qquad \forall \by \in \R_+^m
+\]
+we get
+\[
+0 \geq (\by - \by^*)^{\top}(\bA\bx^* - \bb), \qquad \forall \by \in \R_+^m
+\]
+choose $\by = \by^* + \max\{\bA\bx^* - \bb, \bzero\}$ (where the maximum is component-wise) and note that $\by$ belongs to $\R_+^m$ because $\by^* \in \R_+^m$ and $\max\{\bA\bx^* - \bb, \bzero\} \in \R_+^m$. Denote $\br = \bA\bx^* - \bb$ and $\br_+ = \max\{\br, \bzero\}$ compute
+\[
+0 \geq \max\{\bA\bx^* - \bb, \bzero\}^{\top}(\bA\bx^* - \bb) = \br_+^{\top}\br = \sum_{i=1}^{m} \max\{r_i, 0\}\, r_i = \sum_{i=1}^{m} \bigl(\max\{r_i, 0\}\bigr)^2 = \lVert \br_+ \rVert^2
+\]
+Thus, $\br_+ = \max\{\bA\bx^* - \bb, \bzero\} = \bzero$, and all the components of $\bA\bx^* - \bb$ must be nonpositive. It follows that $\bA\bx^* - \bb \leq \bzero$ and so $\bx^*$ is admissible.
+
+On the other hand, take $\bx$ to be any other feasible point. We need to show that $\bc^{\top}\bx^* \leq \bc^{\top}\bx$. Since $\by^*$ maximizes $L(\bx^*, \cdot)$,
+\[
+\bc^{\top}\bx^* = L(\bx^*, \bzero) \leq L(\bx^*, \by^*)
+\]
+Since $\bx^*$ minimizes $L(\cdot, \by^*)$,
+\[
+L(\bx^*, \by^*) \leq L(\bx, \by^*) = \bc^{\top}\bx + \by^{*\top}(\bA\bx - \bb)
+\]
+Finally, since $\by^* \geq \bzero$ and $\bA\bx - \bb \leq \bzero$,
+\[
+\bc^{\top}\bx + \by^{*\top}(\bA\bx - \bb) \leq \bc^{\top}\bx
+\]
+Altogether, these give $\bc^{\top}\bx^* \leq \bc^{\top}\bx$. Thus, solving linear programs falls into the framework of computing saddle points.
+\end{example}
+
+\begin{theorem}
+\label{thm:vi_fixed_point}
+Define by $\Pi_C(\bx) \coloneqq \arg\min_{\bp \in C} \lVert \bp - \bx \rVert$ the orthogonal projection of $\bx \in \R^n$ onto $C$. Then, $\bx^*$ solves the variational inequality if and only if $\bx^*$ solves the fixed point $\bx^* = \Pi_C\bigl(\bx^* - T(\bx^*)\bigr)$.
+\end{theorem}
+
+\begin{proof}
+We use the following standard fact from convex analysis: for $\bp \in C$,
+\[
+\bp = \Pi_C(\bx) \iff \inner{\bx - \bp, \bz - \bp} \leq 0, \qquad \forall \bz \in C
+\]
+The trick is to make the correct identifications. First, write
+\[
+\inner{\Pi_C(\bx) - \bx, \bz - \Pi_C(\bx)} \geq 0, \qquad \forall \bz \in C
+\]
+Comparing with
+\[
+\inner{T(\bx^*), \bz - \bx^*} \geq 0, \qquad \forall \bz \in C
+\]
+we see that we should identify
+\begin{align*}
+\bx^* &= \Pi_C(\bx) \\
+T(\bx^*) &= \Pi_C(\bx) - \bx
+\end{align*}
+which together produce $\bx = \bx^* - T(\bx^*)$. We substitute this into $\bx^* = \Pi_C(\bx)$ and we get
+\[
+\bx^* = \Pi_C\bigl(\bx^* - T(\bx^*)\bigr)
+\]
+\end{proof}
+
+\end{document}

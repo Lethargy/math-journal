@@ -1,0 +1,89 @@
+% tags: #linear-algebra #probability
+\documentclass[12pt]{article}
+
+\input{preamble.sty}
+
+\title{The span of $X_1,\dots,X_n$ has dimension $\rank\bSigma$}
+\author{}
+\date{Wednesday, October 14, 2026}
+
+\begin{document}
+\maketitle
+
+\section*{Linear Algebra and Gaussian Distributions}
+
+Let $(\Omega,\cF,\P)$ be a probability space. Fix $X \colon \Omega \to \R$ and let $X$ be Gaussian under $\P$. Define
+\[
+\cG \coloneqq \cbr{Y \in L^2(\Omega,\cF,\P) : (X,Y) \text{ is jointly Gaussian}}
+\]
+
+\begin{question}
+Is $\cG$ a vector space?
+\end{question}
+
+\begin{answer}
+Not in general. Let $X \sim \cN(0,1)$ and $Y \sim \cN(0,1)$ be independent. Let $\sigma$ be $1$ or $-1$ with equal probability, independent of $X$ and $Y$, and put $Z \coloneqq \sigma Y$. Then, $(X,Y)$ and $(X,Z)$ are both jointly Gaussian, so $Y \in \cG$ and $Z \in \cG$. However, $Y + Z \notin \cG$ because $(X, Y + Z)$ is not jointly Gaussian. Indeed, consider the linear combination
+\[
+0 \cdot X + 1 \cdot (Y + Z) = Y + Z =
+\begin{cases}
+2Y & \text{wp } 1/2 \\
+0 & \text{wp } 1/2
+\end{cases}
+\]
+which has an atom of mass $1/2$ at zero, and so cannot be Gaussian.
+\end{answer}
+
+This is more evidence that the correct vector space to look at is
+\[
+H_0 = \Span\!\cbr{X_1,\dots,X_n}
+\]
+for fixed $\del{X_1,\dots,X_n}$ jointly Gaussian and centered $\E[X_1] = \cdots = \E[X_n] = 0$. This comes with the understanding that we must identify random variables which agree almost surely, that is $X = Y$ if $\P(X = Y) = 1$.
+
+\begin{proposition}
+\label{prop:dim_span}
+Let $\bSigma$ denote the covariance matrix of $\del{X_1,\dots,X_n}$. Then,
+\[
+\dim H_0 = \rank\bSigma
+\]
+\end{proposition}
+
+\begin{proof}
+This is an application of the rank-nullity theorem, which says that given a linear map $T \colon V \to W$ where $V$ is finite dimensional, $\rank T + \nullity T = \dim V$.
+
+Take $V = \R^n$, $W = H_0$, and
+\[
+T(a_1,\dots,a_n) = a_1X_1 + \cdots + a_nX_n
+\]
+We claim that $\ker T = \ker\bSigma$. Suppose $\ba \in \ker T$. Then, $T(\ba) = 0$ almost surely. This means that
+\[
+0 = \var\bigl(T(\ba)\bigr) = \var(a_1X_1 + \cdots + a_nX_n) = \ba^{\top}\bSigma\ba = \lVert \bSigma^{1/2}\ba \rVert^2.
+\]
+Thus $\bSigma^{1/2}\ba = \bzero$. Left multiplying by $\bSigma^{1/2}$ yields $\bSigma\ba = \bzero$. Thus $\ba \in \ker\bSigma$.
+
+Conversely, suppose $\ba \in \ker\bSigma$. Then, $\bSigma\ba = \bzero$, and so
+\[
+0 = \ba^{\top}\bSigma\ba = \var(a_1X_1 + \cdots + a_nX_n) = \var\bigl(T(\ba)\bigr)
+\]
+Thus $T(\ba)$ is constant almost surely, but since the $X_i$ are centered, $T(\ba) = 0$ almost surely, and $\ba \in \ker T$.
+
+We have by rank nullity that
+\[
+n = \dim\ran T + \dim\ker T
+\]
+Since $X_1,\dots,X_n$ span $H_0$ (by definition), $\ran T = H_0$. We have also just shown that $\ker T = \ker\bSigma$. Thus,
+\[
+n = \dim\underbrace{\ran T}_{H_0} + \dim\underbrace{\ker T}_{\ker\bSigma}
+\]
+On the other hand, rank nullity applied to $\ba \mapsto \bSigma\ba$ yields
+\[
+n = \dim\ran\bSigma + \dim\ker\bSigma
+\]
+The two equations together give $\dim H_0 = \dim\ran\bSigma$, which proves the result.
+\end{proof}
+
+\begin{corollary}
+\label{cor:linear_independence}
+$X_1,\dots,X_n$ are linearly independent in $L^2$ if and only if $\bSigma$ is positive definite.
+\end{corollary}
+
+\end{document}

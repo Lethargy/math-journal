@@ -6,15 +6,15 @@
 
 \begin{document}
 \maketitle
-\section{Introduction}
+\section*{Introduction}
 To explain the Feynman-Kac representation theorem, it is best to start with examples.
 \begin{example}
-\label{cOMb1EJSNr}
 Consider the PDE
-\begin{align*}
+\begin{align}
+\label{cOMb1EJSNr}
 \dpd{u}{t} + \frac{1}{2}\dpd[2]{u}{x} &= 0, \qquad (t,x) \in (0,T) \times \R \\
 u(T,x) &= x^2
-\end{align*}
+\end{align}
 To solve this, suppose the solution $u(t,x)$ exists. Take a Brownian motion $\cbr{B_t}$ and evaluate $u$ at $(t,B_t)$ to create the process $u(t,B_t)$. From Ito's lemma, $u(t,B_t)$ evolves according to
 \[
 \dif u(t,B_t) = \underbracket{\bigg(\dpd{u}{t}\!(t,B_t) + \frac{1}{2}\dpd[2]{u}{x}(t,B_t)\bigg)}_{0}\dif t + \dpd{u}{x}(t,B_t)\dif B_t.
@@ -55,12 +55,12 @@ $$
 \end{remark}
 
 \begin{example}
-\label{YZSbYlemSf}
 Consider the PDE
-\begin{align*}
+\begin{align}
+\label{YZSbYlemSf}
 \dpd{u}{t}\!(t,x) + \frac{1}{2}\dpd[2]{u}{x}\!(t,x) - u(t,x) &= 0 \\
 u(T,x) &= x^2.
-\end{align*}
+\end{align}
 Multiply both sides of the PDE by the integrating factor $e^{-t}$ to obtain
 \[
 \dpd{}{t}\!\del{e^{-t}u(t,x)} + \frac{1}{2}\dpd[2]{}{x}\!\del{e^{-t}u(t,x)} = 0.
