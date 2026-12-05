@@ -1,0 +1,1117 @@
+\documentclass[12pt]{article}
+
+\title{Lecture Notes : Girsanov Theory}
+\author{Lu Vy}
+\date{this version: \today}
+
+\input{preamble.sty}
+
+\begin{document}
+\maketitle
+
+\section{Introduction}
+Girsanov theory describes how the distribution of a stochastic process—especially Brownian motion—changes when we tilt the probability measure by a suitably integrable exponential martingale. Before reaching the general theorem, it is helpful to first examine the simplest case: a Gaussian random variable. This illustrates the key idea that ``adding drift" can be undone by reweighting the underlying probability measure through a likelihood ratio.
+
+\section{Random Variables vs. Distributions}
+A common misconception is that a distribution is an inherent part of a random variable. This is not quite right. A random variable is defined before its distribution: it is a measurable function from the sample space into the real numbers. Its distribution is obtained only after we choose a probability measure on the sample space.
+
+Thus, the law of a random variable depends not only on the function itself, but
+also on the probability measure under which it is viewed. If
+\(X \colon \Omega \to \R\) is a random variable and \(\P\) is a probability
+measure on \(\Omega\), then the distribution of \(X\) under \(\P\) is the
+pushforward measure
+\[
+        \P_X := \P \circ X^{-1}.
+\]
+In other words, for every Borel set \(A \subseteq \R\),
+\[
+        \P_X(A) = \P(X \in A).
+\]
+
+\begin{example} \label{ex:HT}
+Consider the sample space \(\Omega = \cbr{H,T}\). Define the random variable
+\(X \colon \Omega \to \R\) by
+\[X(H) = 1, \qquad X(T) = 0.\]
+Now define two probability measures \(\P\) and \(\Q\) on \(\Omega\) by
+\[
+    \P(\cbr{H}) = 0.5, \qquad \P(\cbr{T}) = 0.5,
+\]
+and
+\[
+    \Q(\cbr{H}) = q, \qquad \Q(\cbr{T}) = 1-q,
+\]
+The random variable \(X\) is the same function in both cases. However, its
+distribution changes with the probability measure. Under \(\P\),
+\[
+        X \sim \mathrm{Bernoulli}(0.5),
+\]
+whereas under \(\Q\),
+\[
+        X \sim \mathrm{Bernoulli}(q).
+\]
+\end{example}
+
+\begin{example} \label{ex:gaussian} 
+Consider the sample space \(\Omega = \R\) endowed with its Borel sigma algebra
+\(\mathcal{B}(\R)\). Define the random variable \(X \colon \Omega \to \R\) by
+\[
+        X(\omega) = \omega.
+\]
+Now define two probability measures \(\P\) and \(\Q\) on \(\Omega\). For every
+Borel set \(B \subseteq \R\), let
+\[
+    \P(B)
+    =
+    \int_B \frac{1}{\sqrt{2\pi}}
+    \exp\!\del{-\frac{x^2}{2}} \lambda(\dif x)
+\]
+and
+\[
+        \Q(B)
+        =
+        \int_B \frac{1}{\sqrt{2\pi}}
+        \exp\!\del{-\frac{(x-\mu)^2}{2}} \lambda(\dif x)
+\]
+where $\lambda$ denotes Lebesgue measure on $\R$. Then,
+\[
+\P(X \in B) = \P(B) = \int_B \frac{1}{\sqrt{2\pi}}
+    \exp\!\del{-\frac{x^2}{2}} \lambda(\dif x)
+\]
+so $X \sim \cN(0,1)$ under \(\P\), whereas $X \sim \cN(\mu,1)$ under \(\Q\).
+
+Again, the random variable \(X\) has not changed. It is the same function
+\(X(\omega)=\omega\). What has changed is the probability measure on the sample
+space. Under one probability measure, the identity random variable is centered
+at 0. Under the other, it is centered at \(\mu\).
+\end{example}
+
+\section{Change of Measure}
+
+Now that we have seen how the same random variable \(X\) can have different
+distributions depending on the probability measure on \(\Omega\), we ask:
+
+\begin{center}
+    Can we reweight one probability measure to obtain the other?
+\end{center}
+
+The answer is: \textit{sometimes}. Recall that a probability measure \(\Q\) is absolutely continuous with respect
+to another probability measure \(\P\) if
+\[
+        \P(A) = 0 \implies \Q(A) = 0
+\]
+for every measurable set \(A\). In this case, we write
+\[
+        \Q \ll \P.
+\]
+If we have both \(\Q \ll \P\) and \(\P \ll \Q\), then we say that \(\Q\) and
+\(\P\) are equivalent, and we write
+\[
+        \Q \sim \P.
+\]
+
+\begin{example}
+Recall the heads-and-tails example from \cref{ex:HT}. There, $\Omega = \cbr{H,T}$
+and
+\[
+        X(H) = 1, \qquad X(T) = 0.
+\]
+The two probability measures are defined by
+\[
+        \P(\cbr{H}) = \P(\cbr{T}) = 0.5
+\]
+and
+\[
+        \Q(\cbr{H}) = q, \qquad \Q(\cbr{T}) = 1-q.
+\]
+If \(0<q<1\), then \(\P\) and \(\Q\) assign positive probability to the same
+outcomes, so
+\[
+        \Q \sim \P.
+\]
+
+We can obtain \(\Q\) from \(\P\) by reweighting the probabilities of the two
+outcomes:
+\[
+        \Q(\cbr{H}) = 2q\P(\cbr{H}),
+        \qquad
+        \Q(\cbr{T}) = 2(1-q)\P(\cbr{T}).
+\]
+Both equations can be written concisely as
+\[
+        \Q(\cbr{\omega})
+        =
+        2\del{
+            qX(\omega)
+            +
+            (1-q)\del{1-X(\omega)}
+        }
+        \P(\cbr{\omega}),
+        \qquad \omega \in \Omega.
+\]
+The random variable in front of \(\P(\cbr{\omega})\) is called the
+\textit{Radon--Nikodym derivative} of \(\Q\) with respect to \(\P\). We write
+\[
+        \frac{\dif \Q}{\dif \P}(\omega)
+        :=
+        2\del{
+            qX(\omega)
+            +
+            (1-q)\del{1-X(\omega)}
+        }.
+\]
+
+Notice that although \(X\) is defined independently of \(\P\) and \(\Q\), it can
+be used to describe the reweighting from one probability measure to the other.
+
+Since \(\P \sim \Q\), we can also reweight in the opposite direction:
+\[
+        \frac{\dif \P}{\dif \Q}(\omega)
+        =
+        \frac{1}{2q}X(\omega)
+        +
+        \frac{1}{2(1-q)}\del{1-X(\omega)}.
+\]
+
+The assumption \(0<q<1\) is essential for this reverse reweighting. For instance,
+suppose that \(q=0\), so that
+\[
+        \Q(\cbr{H}) = 0,
+        \qquad
+        \Q(\cbr{T}) = 1.
+\]
+Then \(\Q \ll \P\), so we can still reweight \(\P\) to obtain \(\Q\). However,
+we no longer have \(\P \ll \Q\), so there is no way to reweight \(\Q\) to obtain
+\(\P\). Indeed, no matter what factor we multiply \(\Q(\cbr{H})\) by, we still
+get $Z(H)\Q(\cbr{H}) = 0$, so we cannot obtain $\P(\cbr{H}) = 0.5$.
+\end{example}
+
+\begin{example} \label{ex:gaussian-RN}
+Recall the Gaussian example from \cref{ex:gaussian}. Let \(\lambda\) denote
+Lebesgue measure on \(\R\). Since both \(\P\) and \(\Q\) have strictly positive
+densities with respect to \(\lambda\), we have
+\[
+        \P \sim \Q \sim \lambda.
+\]
+Here \(\P\) is the standard normal measure, while \(\Q\) is the normal measure
+with mean \(\mu\) and variance \(1\). Thus
+\[
+        \frac{\dif \Q}{\dif \lambda}(\omega)
+        =
+        \frac{1}{\sqrt{2\pi}}
+        \exp\!\del{-\frac{\del{X(\omega)-\mu}^2}{2}},
+\]
+and
+\[
+        \frac{\dif \lambda}{\dif \P}(\omega)
+        =
+        \sqrt{2\pi}
+        \exp\!\del{\frac{X(\omega)^2}{2}}.
+\]
+The Radon--Nikodym chain rule gives
+\[
+    \frac{\dif \Q}{\dif \P}(\omega)
+    =
+    \frac{\dif \Q}{\dif \lambda}(\omega)
+    \frac{\dif \lambda}{\dif \P}(\omega)
+    =
+    \exp\!\del{
+                \mu X(\omega)-\frac{\mu^2}{2}
+            }.
+\]
+Equivalently,
+\[
+        \frac{\dif \P}{\dif \Q}(\omega)
+        =
+        \exp\!\del{
+            -\mu X(\omega)+\frac{\mu^2}{2}
+        }.
+\]
+\end{example}
+
+\section{Gaussian Shift Identities}
+The Gaussian change-of-measure computation from \cref{ex:gaussian-RN} has several useful consequences. The first is an identity that allows us to replace a shift in the argument of a function by an exponential weight.
+
+\begin{theorem}[Gaussian Shift Identity]
+\label{N4qt3nbpNC}
+Let \((\Omega,\mathcal F,\P)\) be a probability space, and suppose that
+\(Z \sim \cN(0,1)\) under \(\P\). Then, for any \(\mu \in \R\) and any
+measurable function \(f \colon \R \to \R\) for which the expectations exist,
+\begin{equation}
+\label{onekW8iUVn}
+        \E^{\P}\!\sbr{f(\mu+Z)}
+        =
+        \E^{\P}\!\sbr{
+            f(Z)\exp\!\del{\mu Z - \frac{\mu^2}{2}}
+        }.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Define \(\Q\) by
+\[
+        \frac{\dif \Q}{\dif \P}(\omega)
+        =
+        \exp\!\del{\mu Z(\omega)-\frac{\mu^2}{2}}.
+\]
+By \cref{ex:gaussian-RN}, \(Z \sim \cN(\mu,1)\) under \(\Q\). Hence
+\(Z\) under \(\Q\) has the same distribution as \(\mu+Z\) under \(\P\).
+Therefore,
+\[
+        \E^{\P}\!\sbr{f(\mu+Z)}
+        =
+        \E^{\Q}\!\sbr{f(Z)}.
+\]
+On the other hand,
+\[
+        \E^{\Q}\!\sbr{f(Z)}
+        =
+        \E^{\P}\!\sbr{
+            f(Z)\frac{\dif \Q}{\dif \P}
+        }
+        =
+        \E^{\P}\!\sbr{
+            f(Z)\exp\!\del{\mu Z-\frac{\mu^2}{2}}
+        }.
+\]
+Combining the two identities gives \cref{onekW8iUVn}.
+\end{proof}
+
+\begin{remark}
+\Cref{onekW8iUVn} could have also been derived by more elementary probability methods. Start with the integral representation
+$$
+\E\!\sbr{f(\mu + Z)} = \int_{\R} f(\mu + z) \frac{1}{\sqrt{2\pi}}\exp\!\del{-\frac{z^2}{2}}\dif z.
+$$
+Substituting $z' = \mu + z$, the integral becomes
+$$
+\int_{\R}\frac{1}{\sqrt{2\pi}}\exp\!\del{-\frac{(z'-\mu)^2}{2}}\dif z' = \int_{\R}\exp\!\del{\mu z' - \frac{\mu^2}{2}}\frac{1}{\sqrt{2\pi}}\exp\!\del{-\frac{(z')^2}{2}}\dif z'
+$$
+and taking the standard normal as the reference density yields the result.
+\end{remark}
+
+\begin{remark}
+\Cref{onekW8iUVn} expresses two equivalent viewpoints:
+\begin{enumerate}
+\item We can remove $\mu$ from the argument of $f$ in $\E\!\sbr{f(\mu+Z)}$, but we need to compensate with the multiplicative factor $e^{\mu Z - \mu^2/2}$.
+\item We can remove the multiplicative factor $e^{\mu Z - \mu^2/2}$, but we need to compensate with a $\mu$ in $\E\!\sbr{f(\mu + Z)}$.
+\end{enumerate}
+Both directions are useful depending on the situation. We look at some applications next.
+\end{remark}
+
+\begin{example}[Gaussian MGF's]
+Let $Z \sim \cN(0,1)$. Setting $f := 1$ and $\mu := t$ in \cref{onekW8iUVn} gives
+$$
+1 = \E\!\sbr{\exp\!\del{tZ - \frac{t^2}{2}}},
+$$
+so
+$$
+M_Z(t) := \E\!\sbr{e^{tZ}} = e^{t^2/2}.
+$$
+For $X = \mu + \sigma Z \sim \cN(\mu,\sigma^2)$, the same identity yields
+\begin{equation*}
+M_X(t) := \E\!\sbr{e^{tX}} = \E\!\sbr{e^{t(\mu + \sigma Z)}} = e^{t\mu}\E\!\sbr{e^{t\sigma Z}} = e^{t\mu}M_Z(t\sigma) = e^{t\mu}e^{t^2\sigma^2/2}.
+\end{equation*}
+\end{example}
+
+\begin{example}[Black-Scholes Formula]
+In the Black-Scholes model, the stock price is assumed to follow a geometric Brownian motion. Under risk neutral measure,
+\begin{equation}
+\label{h6fMbkfwBJ}
+S_T \overset{\mathrm{d}}{=} S_0 \exp\!\del{\!\left(r - \frac{\sigma^2}{2}\right)T + \sigma \sqrt{T}Z}
+\end{equation}
+where $Z \sim \cN(0,1)$. The arbitrage-free price of a European call option with strike $K$ and maturity $T$ is
+\begin{equation}
+\label{zULbjfkALW}
+e^{-rT}\E\!\sbr{\max\!\cbr{S_T - K,0}}
+= S_0\,N(d_1) - K e^{-rT} N(d_2),
+\end{equation}
+where
+\begin{align}
+d_1 &= \frac{\log(S_0/K) + \left(r + \frac{\sigma^2}{2}\right)T}{\sigma\sqrt{T}},\\[4pt]
+d_2 &= \frac{\log(S_0/K) + \left(r - \frac{\sigma^2}{2}\right)T}{\sigma\sqrt{T}}.
+\end{align}
+\begin{proof}
+Write
+\begin{align}
+e^{-rT}\E\!\sbr{(S_T - K)^+}
+  &= e^{-rT}\E\!\sbr{(S_T - K)\,\I_{\cbr{S_T \ge K}}} \\
+  &= e^{-rT}\E\!\sbr{S_T \,\I_{\cbr{S_T \ge K}}}
+     \;-\;
+     K e^{-rT}\P\!\del{S_T \ge K}. \label{PrIVTrNbzm}
+\end{align}
+The probability in the second term is
+\begin{equation}\label{wem2nAqTa7}
+\P\!\del{S_T \ge K}
+= \P\!\del{S_0 \exp\!\del{\del{r - \frac{\sigma^2}{2}}T + \sigma \sqrt{T}Z} \ge K}
+= N(d_2).
+\end{equation}
+To evaluate the first term, write $e^{-rT}\E\!\sbr{S_T \,\I_{\cbr{S_T \ge K}}}$ as
+\begin{equation}
+\label{23jOyRymt2}
+S_0 \E\!\sbr{\exp\!\del{\sigma \sqrt{T}Z - \frac{\sigma^2}{2}T}\,\I\cbr{S_0\exp\!\del{\del{r - \frac{\sigma^2}{2}}T + \sigma \sqrt{T}Z} \ge K}}.
+\end{equation}
+Now, apply the Gaussian shift identity \eqref{N4qt3nbpNC} with
+\begin{align*}
+f(x) &= \I\cbr{S_0\exp\!\del{\del{r - \frac{\sigma^2}{2}}T + \sigma \sqrt{T}x} \ge K},\\
+\mu &= \sigma\sqrt{T}.
+\end{align*}
+Then, \eqref{23jOyRymt2} becomes
+\begin{equation} \label{U8nsltsn70}
+S_0 \P\!\del{S_0\exp\!\del{\del{r - \frac{\sigma^2}{2}}T + \sigma\del{\sqrt{T}\del{Z + \sigma\sqrt{T}}}} \ge K}
+= S_0 N(d_1).
+\end{equation}
+Substituting \eqref{U8nsltsn70} and \eqref{wem2nAqTa7} into \eqref{PrIVTrNbzm} yields \eqref{zULbjfkALW}.
+\end{proof}
+\end{example}
+
+\begin{example}[Put-Call Symmetry]
+Define
+\begin{align*}
+C(S_0,K) &:= e^{-rT}\E\!\sbr{\max\!\cbr{S_0 \exp\!\del{\!\left(r - \frac{\sigma^2}{2}\right)T + \sigma \sqrt{T}Z}-K,0}} \\
+P(S_0,K) &:= e^{-rT}\E\!\sbr{\max\!\cbr{K-S_0 \exp\!\del{\!\left(r - \frac{\sigma^2}{2}\right)T + \sigma \sqrt{T}Z},0}}
+\end{align*}
+where $Z \sim \cN(0,1)$. Then,
+\begin{equation*}
+C(S_0,K) = P(Ke^{-rT},S_0e^{rT}).
+\end{equation*}
+
+\begin{proof}
+Write
+\begin{align*}
+C(S_0,K)
+  &= e^{-rT}\E\!\sbr{\max\!\cbr{S_T - K,0}} \\
+  &= e^{-rT}\E\!\sbr{
+      \max\!\cbr{
+        S_0 \exp\!\del{\del{r - \frac{\sigma^2}{2}}T + \sigma \sqrt{T} Z} - K,0
+        }
+     } \\
+  &= e^{-rT}
+     \E\!\sbr{
+       \exp\!\del{\sigma \sqrt{T} Z - \frac{\sigma^2}{2}T}
+       \max\!\cbr{
+          S_0 e^{rT}
+          - K \exp\!\del{\frac{\sigma^2}{2}T - \sigma \sqrt{T} Z},0
+       }
+     }.
+\end{align*}
+Now, apply the Gaussian shift identity \eqref{N4qt3nbpNC} with
+\begin{align*}
+f(x) &= \max\!\cbr{S_0 e^{rT}- K \exp\!\del{\frac{\sigma^2}{2}T - \sigma \sqrt{T} x},0},\\
+\mu &= \sigma\sqrt{T}.
+\end{align*}
+We get
+\begin{align*}
+&e^{-rT}\E\!\sbr{\max\!\cbr{S_0 e^{rT} - K\exp\!\del{\frac{\sigma^2}{2}T - \sigma\sqrt{T}\del{Z + \sigma\sqrt{T}}},0}} \\
+&\qquad= e^{-rT}\E\!\sbr{\max\!\cbr{S_0 e^{rT} - K\exp\!\del{ - \frac{\sigma^2}{2}T - \sigma \sqrt{T}Z},0}} \\
+&\qquad= e^{-rT}\E\!\sbr{\max\!\cbr{S_0 e^{rT} - K e^{-rT}\exp\!\del{\del{r - \frac{\sigma^2}{2}}T - \sigma \sqrt{T}Z},0}} \\
+&\qquad
+= P\!\del{Ke^{-rT}, S_0 e^{rT}}.
+\end{align*}
+\end{proof}
+\end{example}
+
+
+\section{The Cameron--Martin Theorem}
+
+The next step is to generalize the previous idea from a single Gaussian random
+variable to an entire Brownian path. The Cameron--Martin formula tells us how
+expectations of functionals of a Brownian motion with deterministic drift can be
+computed under the original Wiener measure.
+
+Before we proceed, let us give a quick reminder on probability measures on path
+space. Fix \(T > 0\). Consider the sample space
+\[
+        \Omega = C([0,T];\R),
+\]
+endowed with its Borel sigma algebra \(\mathcal{B}(\Omega)\). Define the
+canonical process \(X = (X_t)_{0 \leq t \leq T}\) by
+\[
+        X_t(\omega) = \omega(t),
+        \qquad \omega \in \Omega.
+\]
+Thus \(X_t\) simply reads off the value of the path \(\omega\) at time \(t\).
+
+We now define two probability measures on \(\Omega\). Let \(\mathcal{S}\) be the
+semiring of cylinder sets of the form
+\[
+        C
+        =
+        \cbr{
+            \omega \in \Omega :
+            (X_{t_1}(\omega),\ldots,X_{t_n}(\omega))
+            \in I_1 \times \cdots \times I_n
+        },
+\]
+where
+\[
+        0 \leq t_1 < \cdots < t_n \leq T
+\]
+and \(I_1,\ldots,I_n\) are intervals in \(\R\).
+
+First, define a premeasure \(\P_0\) on \(\mathcal{S}\) by declaring that
+\[
+        \P_0(C)
+        =
+        \int_{I_1 \times \cdots \times I_n}
+        \varphi_{0,\Sigma}(x_1,\ldots,x_n)
+        \dif x_1 \cdots \dif x_n,
+\]
+where \(\varphi_{0,\Sigma}\) is the density of the multivariate normal
+distribution with mean vector \(0\) and covariance matrix
+\[
+        \Sigma_{ij} = t_i \wedge t_j.
+\]
+The Lebesgue--Carathéodory extension of this premeasure is called Wiener
+measure. We denote it by \(\P\). Under \(\P\), the canonical process \(X\) is a
+standard Brownian motion.
+
+Next, let \(\theta \in L^2([0,T])\) be deterministic and define
+\[
+        h(t) := \int_0^t \theta_s \dif s.
+\]
+Define a second premeasure \(\Q_0\) on \(\mathcal{S}\) by
+\[
+        \Q_0(C)
+        =
+        \int_{I_1 \times \cdots \times I_n}
+        \varphi_{m,\Sigma}(x_1,\ldots,x_n)
+        \dif x_1 \cdots \dif x_n,
+\]
+where \(\varphi_{m,\Sigma}\) is the density of the multivariate normal
+distribution with the same covariance matrix
+\[
+        \Sigma_{ij} = t_i \wedge t_j,
+\]
+but with mean vector
+\[
+        m = \del{h(t_1),\ldots,h(t_n)}.
+\]
+Let \(\Q\) be the Lebesgue--Carathéodory extension of \(\Q_0\) to
+\(\mathcal{B}(\Omega)\). Under \(\Q\), the canonical process has the law of
+Brownian motion with deterministic drift \(\theta\). That is, under \(\Q\),
+\[
+        X_t
+        =
+        W_t + \int_0^t \theta_s \dif s
+\]
+in distribution, where \(W\) is a standard Brownian motion. In particular,
+\[
+        X_t \sim \cN(0,t)
+\]
+under \(\P\), whereas
+\[
+        X_t \sim \cN\!\del{\int_0^t \theta_s \dif s,\,t}
+\]
+under \(\Q\). More generally, for \(0 \leq s < t \leq T\),
+\[
+        X_t-X_s
+        \sim
+        \cN\!\del{\int_s^t \theta_u \dif u,\,t-s}
+\]
+under \(\Q\).
+
+Once again, the stochastic process \(X\) has not changed. It is still the
+canonical process
+\[
+        X_t(\omega) = \omega(t).
+\]
+What has changed is the probability measure on path space. Under \(\P\), the
+typical paths look like Brownian paths with zero drift. Under \(\Q\), the
+typical paths look like Brownian paths with deterministic drift
+\[
+        h(t)=\int_0^t \theta_s \dif s.
+\]
+However, it turns out we can re-weight $\P$ to recover $\Q$.
+
+\begin{theorem}[Cameron--Martin Formula]
+Let \(\del{\Omega,\cF,\P}\) be a probability space endowed with a filtration
+\({\bf F} = \del{\cF_t}_{0 \leq t \leq T}\). Let
+\({\bf W} = (W_t)_{0\leq t\leq T}\) be a Brownian motion under \(\P\), and let
+\(\theta \in L^2([0,T])\) be deterministic. Define a new probability measure
+\(\Q\) on \(\cF_T\) by
+\[
+        \dod{\Q}{\P}
+        =
+        \exp\!\del{
+            \int_0^T \theta_t \dif W_t
+            -
+            \frac{1}{2}\int_0^T \theta_t^2 \dif t
+        }.
+\]
+Then the process
+\[
+        \widetilde W_t
+        :=
+        W_t - \int_0^t \theta_s \dif s
+\]
+is a Brownian motion under \(\Q\). Equivalently, under \(\Q\), \(\bf W\) has deterministic drift
+\[
+        h(t) = \int_0^t \theta_s \dif s.
+\]
+\end{theorem}
+
+\begin{proof}
+Let
+\[
+        h(t) := \int_0^t \theta_s \dif s.
+\]
+Since
+\[
+        \int_0^T \theta_t \dif W_t
+        \sim
+        \cN\!\del{0,\int_0^T \theta_t^2 \dif t},
+\]
+we compute by moment generating functions that
+\[
+\E^{\P}\!\sbr{\exp\!\del{\int_0^T \theta_t \dif W_t - \frac{1}{2}\int_0^T \theta_t^2 \dif t}} = 1.
+\]
+Therefore, we may define a probability measure \(\Q\) by
+\[
+        \dod{\Q}{\P}
+        =
+        \exp\!\del{
+            \int_0^T \theta_t \dif W_t
+            -
+            \frac{1}{2}\int_0^T \theta_t^2 \dif t
+        }.
+\]
+We show that \(\bf W\) has drift \(h\) under \(\Q\). Fix
+\(0 \leq t_1 < \cdots < t_n \leq T\). The random vector
+\[
+        \del{
+            W_{t_1},\ldots,W_{t_n},
+            \int_0^T \theta_t \dif W_t
+        }
+\]
+is jointly Gaussian under \(\P\). Moreover,
+\[
+        \mathrm{Cov}^{\P}\!\del{
+            W_{t_i},
+            \int_0^T \theta_t \dif W_t
+        }
+        =
+        \int_0^{t_i} \theta_t \dif t
+        =
+        h(t_i).
+\]
+Therefore, by the finite-dimensional Gaussian shift identity, under \(\Q\) the
+vector
+\[
+        \del{W_{t_1},\ldots,W_{t_n}}
+\]
+is Gaussian with mean
+\[
+        \del{h(t_1),\ldots,h(t_n)}
+\]
+and covariance matrix
+\[
+        \Sigma_{ij}=t_i \wedge t_j.
+\]
+Equivalently,
+\[
+        \del{
+            W_{t_1}-h(t_1),\ldots,W_{t_n}-h(t_n)
+        }
+\]
+is centered Gaussian with covariance matrix \(\Sigma_{ij}=t_i \wedge t_j\).
+
+Thus the finite-dimensional distributions of
+\[
+        \widetilde W_t := W_t-h(t)
+\]
+under \(\Q\) are those of standard Brownian motion. Since \(\widetilde W\) has
+continuous paths, it follows that \(\widetilde W\) is a Brownian motion under
+\(\Q\).
+\end{proof}
+
+\begin{corollary}[Cameron--Martin Expectation Formula]
+\label{sRDSbjin8H}
+Let ${\bf W} = \del{W_t}_{0 \leq t \leq T}$ be a Brownian motion under $\P$ and let $\theta \in L^2([0,T])$. Define the process ${\bf X} = \del{X_t}_{0 \leq t \leq T}$ by
+$$
+X_t = \int_{0}^t\theta(s)\dif s + W_t.
+$$
+Then for any functional $f \colon C([0,T];\R) \to \R$ for which both expectations exist,
+\begin{equation}
+\label{4lyPYHHBQ9}
+\E^{\P}\!\sbr{f\!\del{X_{[0,T]}}} = \E^{\P}\!\sbr{f\!\del{W_{[0,T]}}\exp\!\del{\int_0^T\theta(t)\dif W_t - \frac{1}{2} \int_0^T \theta(t)^2 \dif t}}.
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+Let \(\Q\) be the probability measure from the Cameron--Martin formula. Under
+\(\Q\), the process \({\bf W}\) has deterministic drift
+\[
+        h(t) = \int_0^t \theta_s \dif s.
+\]
+Therefore, \({\bf W}\) under \(\Q\) has the same distribution as
+\({\bf X}={\bf W}+h\) under \(\P\). Hence
+\[
+        \E^\P\!\sbr{f\!\del{X_{[0,T]}}}
+        =
+        \E^\Q\!\sbr{f\!\del{W_{[0,T]}}}.
+\]
+Using the definition of \(\Q\),
+\[
+\begin{aligned}
+        \E^\Q\!\sbr{f\!\del{W_{[0,T]}}}
+        &=
+        \E^\P\!\sbr{
+            f\!\del{W_{[0,T]}}
+            \dod{\Q}{\P}
+        } \\
+        &=
+        \E^\P\!\sbr{
+            f\!\del{W_{[0,T]}}
+            \exp\!\del{
+                \int_0^T \theta_t \dif W_t
+                -
+                \frac{1}{2}\int_0^T \theta_t^2 \dif t
+            }
+        }.
+\end{aligned}
+\]
+Combining the two identities gives \cref{4lyPYHHBQ9}.
+\end{proof}
+
+\begin{remark}
+\Cref{sRDSbjin8H} is the infinite-dimensional analogue of the Gaussian shift identity from \cref{N4qt3nbpNC}. A heuristic derivation is as follows:
+Fix $0 < t_1 < \cdots < t_n = T$ and consider $f_n \colon \R^n \to \R$. Write
+\begin{equation}
+\label{e81fwwxLLC}
+\E\!\sbr{f_n\!\del{X_{t_1},\dots,X_{t_n}}} := \int_{\R}\cdots\int_{\R}f_n(x_1,\dots,x_n)p_X(x_1,\dots,x_n)\dif x_n \cdots \dif x_1
+\end{equation}
+where
+\begin{align*}
+p_X(x_1,\dots,x_n) &= p_X(x_n \mid x_{n-1})\cdots p_X(x_1) = \prod_{k=0}^{n-1}p_X(x_{k+1} \mid x_k) \\
+&= \prod_{k=0}^{n-1}\frac{1}{\sqrt{2\pi(t_{k+1}-t_k)}}\exp\!\del{-\frac{(x_{k+1}-x_k - \int_{t_k}^{t_{k+1}}\theta(s)\dif s)^2}{2(t_{k+1}-t_k)}}
+\end{align*}
+is the joint density of $\del{X_{t_1},\dots,X_{t_n}}$. Define now
+$$
+p_W(x_1,\dots,x_n) := \prod_{k=0}^{n-1}\frac{1}{\sqrt{2\pi(t_{k+1}-t_k)}}\exp\!\del{-\frac{(x_{k+1}-x_k)^2}{2(t_{k+1}-t_k)}}
+$$
+as the joint density of $\del{W_{t_1},\dots,W_{t_n}}$. We multiply the integrand of \eqref{e81fwwxLLC} by $p_W/p_W$ and we obtain
+\begin{equation}
+\int_{\R}\cdots\int_{\R}f_n(x_1,\dots,x_n)\frac{p_X(x_1,\dots,x_n)}{p_W(x_1,\dots,x_n)}p_W(x_1,\dots,x_n)\dif x_n \cdots \dif x_1.
+\end{equation}
+Taking $p_W(x_1,\dots,x_n)$ as our new density, this is
+\begin{equation}
+\E\!\sbr{f_n(W_{t_1},\dots,W_{t_n})\frac{p_X(W_{t_1},\dots,W_{t_n})}{p_W(W_{t_1},\dots,W_{t_n})}}.
+\end{equation}
+We simplify the likelihood ratio:
+\begin{equation}
+\label{AMgcFXqkMF}
+\E\!\sbr{f_n(W_{t_1},\dots,W_{t_n})\exp\!\del{\sum_{k=0}^{n-1}\theta(t_k)(W_{t_{k+1}}-W_{t_k})-\frac{1}{2}\sum_{k=0}^{n-1}\theta(t_k)^2(t_{k+1}-t_k)}}.
+\end{equation}
+Now, this identity holds for every fixed $n$. Taking $n\to\infty$, we hope \eqref{AMgcFXqkMF} converges in some sense to \eqref{4lyPYHHBQ9}, where $f_{\infty}$ is a functional of the entire path $X_{[0,T]}$ as opposed to just the points $X_{t_1},\dots,X_{t_n}$.
+\end{remark}
+
+\subsection{Application: Maximum of Drifted Brownian motion}
+To illustrate the power of the Cameron--Martin theorem, we study how classical formulas for the running maximum of Brownian motion are modified after introducing a constant drift. In this section, ${\bf W} = (W_t)_{0 \leq t \leq T}$ denotes a standard Brownian motion and
+\[
+M_T := \max_{0 \leq t \leq T} W_t
+\]
+its maximum. For a fixed $\alpha \in \mathbb{R}$, we define the drifted Brownian motion by
+\[
+X_t := \alpha t + W_t,
+\qquad
+Y_T := \max_{0 \leq t \leq T} X_t.
+\]
+The maxima $M_T$ and $Y_T$ are well-defined almost surely, since Brownian paths are almost surely continuous and $[0,T]$ is compact, so the extreme value theorem applies.
+
+\subsubsection{Distribution functions}
+We will take for granted the following classical result concerning the maximum of standard Brownian motion:
+\begin{proposition}
+Let $M_T := \max_{0 \le t \le T} W_t$. Then $M_T$ has CDF
+\begin{equation}
+\P\!\del{M_T \leq m} = 2N\!\del{\frac{m}{\sqrt{T}}}, \qquad m \geq 0
+\end{equation}
+and density
+\begin{equation}
+f_{M_T}(m) = \frac{2}{\sqrt{2\pi T}}\exp\!\del{-\frac{m^2}{2T}}, \qquad m \geq 0.
+\end{equation}
+Furthermore, the joint density of $(W_T,M_T)$ is
+\begin{equation}
+f_{W_T,M_T}(w,m) = \frac{2(2m-w)}{T\sqrt{2\pi T}}\exp\!\del{- \frac{(2m-w)^2}{2T}}, \qquad m \geq 0, \, w \leq m.
+\end{equation}
+\end{proposition}
+In the presence of a constant drift $\alpha$, the corresponding results for $X_T$ and $Y_T$ take the following form:
+\begin{proposition}
+The random variable $Y_T$ has CDF
+\begin{equation}
+\label{KiAmBTKU3a}
+\P(Y_T \leq y) = N\!\del{\frac{y-\alpha T}{\sqrt{T}}} - e^{2\alpha y}N\!\del{-\frac{y + \alpha T}{\sqrt{T}}}, \qquad y \geq 0
+\end{equation}
+and density
+\begin{equation}
+\label{mrfgWTevL4}
+f_{Y_T}(y) = \frac{2}{\sqrt{2\pi T}}\exp\!\del{-\frac{(y-\alpha T)^2}{2T}} - 2\alpha e^{2\alpha y}N\!\del{-\frac{y+\alpha T}{\sqrt{T}}}, \qquad y \geq 0.
+\end{equation}
+Furthermore, the joint density of $\del{X_T,Y_T}$ is
+\begin{equation}
+\label{Hzc09ti5Bi}
+f_{X_T,Y_T}(x,y) = \frac{2(2y-x)}{T\sqrt{2\pi T}}\exp\!\del{2\alpha y - \frac{(2y-x+\alpha T)^2}{2T}}, \qquad y \geq 0, \, x \leq y.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Fix $y \ge 0$ and $x \le y$. We write
+\begin{equation}
+\label{7lhiK7ncvw}
+\P\!\del{Y_T \ge y,\, X_T \le x}
+= \E\!\sbr{\I{\cbr{Y_T \ge y,\, X_T \le x}}}.
+\end{equation}
+Comparing the right-hand side with \cref{4lyPYHHBQ9}, we choose
+\begin{align}
+f(X_{[0,T]}) &= \I{\cbr{\max_{0\le t\le T} X_t \ge y,\; X_T \le x}},\\
+\theta(t) &= \alpha.
+\end{align}
+By \eqref{4lyPYHHBQ9}, this gives
+\begin{equation}
+\label{rvQQNncCZZ}
+\E\!\sbr{\I{\cbr{Y_T \ge y,\, X_T \le x}}}
+= \E\!\sbr{\I{\cbr{M_T \ge y,\, W_T \le x}}
+\exp\!\del{\alpha W_T - \tfrac{1}{2}\alpha^2 T}}.
+\end{equation}
+
+\begin{figure}
+\centering
+\includegraphics{figures/reflection.jpeg}
+\caption{The reflection principle.}
+\label{kKK0S2kEyK}
+\end{figure}
+
+Recall from the reflection principle that on the event $\{M_T \ge y\}$, the random variables
+$W_T$ and $2y - W_T$ are equal in distribution (see \cref{kKK0S2kEyK}). 
+Therefore, we may replace $W_T$ by $2y - W_T$ inside the expectation in \eqref{rvQQNncCZZ}, which yields
+\begin{equation}
+\label{TK1jUFHEUK}
+\begin{split}
+&\E\!\sbr{\I{\cbr{M_T \ge y,\, 2y - W_T \le x}}
+\exp\!\del{\alpha(2y - W_T) - \tfrac{1}{2}\alpha^2 T}} \\
+&\qquad = e^{2\alpha y}
+\E\!\sbr{\I{\cbr{W_T \ge 2y - x}}
+\exp\!\del{-\alpha W_T - \tfrac{1}{2}\alpha^2 T}}.
+\end{split}
+\end{equation}
+We now apply \cref{4lyPYHHBQ9} again (this time from right to left) with
+\begin{align}
+f\!\del{W_{[0,T]}} &= \I{\cbr{W_T \ge 2y - x}},\\
+\theta(t) &= -\alpha,
+\end{align}
+to obtain
+\begin{equation}
+\label{oybTlU3u0n}
+e^{2\alpha y}
+\E\!\sbr{\I{\cbr{B_T - \alpha T \ge 2y - x}}}
+= e^{2\alpha y} \, N\!\del{\frac{x - 2y - \alpha T}{\sqrt{T}}}.
+\end{equation}
+Combining \eqref{7lhiK7ncvw}--\eqref{oybTlU3u0n}, we conclude that
+\begin{equation}
+\label{k3JGm1SZLQ}
+\P\!\del{Y_T \ge y,\, X_T \le x}
+= e^{2\alpha y} \, N\!\del{\frac{x - 2y - \alpha T}{\sqrt{T}}}.
+\end{equation}
+
+Differentiating \eqref{k3JGm1SZLQ} with respect to $x$ and $y$ gives the joint density \eqref{Hzc09ti5Bi}.
+To obtain the CDF \eqref{KiAmBTKU3a}, observe that
+\[
+\underbrace{\P\!\del{X_T \le y}}_{N\del{\frac{y - \alpha T}{\sqrt{T}}}}
+=
+\underbrace{\P\!\del{Y_T \le y,\, X_T \le y}}_{\P\!\del{Y_T \le y}}
++
+\underbrace{\P\!\del{Y_T \ge y,\, X_T \le y}}_{
+e^{2\alpha y} N\del{-\frac{y + \alpha T}{\sqrt{T}}}
+}.
+\]
+This immediately yields \eqref{KiAmBTKU3a}. Finally, differentiating \eqref{KiAmBTKU3a} with respect to $y$ gives \eqref{mrfgWTevL4}.
+\end{proof}
+
+\subsubsection{Hitting time density}
+Fix $L > 0$. Define the first hitting times of the level $L$ by
+\begin{align}
+\tau_W &:= \inf\{t \ge 0 : W_t = L\}, \label{Mujy2t5gKw}\\
+\tau_X &:= \inf\{t \ge 0 : X_t = L\}, \label{VdI9CemHF9}
+\end{align}
+corresponding to standard Brownian motion and drifted Brownian motion, respectively.
+
+We take for granted the following classical result in the absence of drift.
+
+\begin{proposition}
+The random variable $\tau_W$ has density
+\begin{equation}
+\label{aFj94Urti1}
+f_{\tau_W}(t) 
+= \frac{L}{t^{3/2}\sqrt{2\pi}}
+\exp\!\del{-\frac{L^2}{2t}}, 
+\qquad t > 0.
+\end{equation}
+\end{proposition}
+
+Using this, we derive the corresponding result for the drifted process.
+
+\begin{proposition}
+Assume for simplicity that $\alpha > 0$. Then, the random variable $\tau_X$ has density
+\begin{equation}
+\label{9dRf0RToAh}
+f_{\tau_X}(t) 
+= \frac{L}{t^{3/2}\sqrt{2\pi}}
+\exp\!\del{-\frac{(L-\alpha t)^2}{2t}}, 
+\qquad t > 0.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Fix $t \in [0,T]$ and define
+\begin{align}
+f\!\del{X_{[0,T]}} &= \I{\cbr{\tau_X \wedge T \leq t}} \\
+\theta(t) &= \alpha.
+\end{align}
+With these choices, the Cameron--Martin formula \eqref{4lyPYHHBQ9} yields
+\begin{equation}
+\label{KWwc3Pn46z}
+\P\!\del{\tau_X \wedge T \leq t} = \E\!\sbr{\I{\cbr{\tau_W \wedge T \leq t}}\exp\!\del{\alpha W_T - \frac{\alpha^2}{2}T}}.
+\end{equation}
+By iterated expectations, the right-hand side can be written as
+$$
+\E\!\sbr{\E\!\sbr{\I{\cbr{\tau_W \wedge T \leq t}}\exp\!\del{\alpha W_T - \frac{\alpha^2}{2}T} \middle| \sF_{\tau_W \wedge T}}}.
+$$
+Since $\I{\cbr{\tau_W \wedge T \le t}}$ is $\sF_{\tau_W \wedge T}$-measurable, we may factor it out of the inner conditional expectation. This gives
+$$
+\E\!\sbr{\I{\cbr{\tau_W \wedge T \leq t}}\E\!\sbr{\exp\!\del{\alpha W_T - \frac{\alpha^2}{2}T} \middle| \sF_{\tau_W \wedge T}}}.
+$$
+Now note that the process $t \mapsto \exp\!\del{\alpha W_t - \frac{\alpha^2}{2}t}$ is a martingale. Therefore,
+\[
+\E\!\sbr{
+\exp\!\del{\alpha W_T - \frac{\alpha^2}{2}T}
+\,\middle|\,
+\sF_{\tau_W \wedge T}}
+=
+\exp\!\del{\alpha W_{\tau_W \wedge T} - \frac{\alpha^2}{2}(\tau_W \wedge T)}.
+\]
+Substituting this back, \eqref{KWwc3Pn46z} becomes
+$$
+\P\!\del{\tau_X \wedge T \leq t} = \E\!\sbr{\I{\cbr{\tau_W \wedge T \leq t}} \exp\!\del{\alpha W_{\tau_W \wedge T} - \frac{\alpha^2}{2}\del{\tau_W \wedge T}}}.
+$$
+We now let $T \to \infty$ and apply Lebesgue’s dominated convergence theorem.  
+Note that
+$$
+0 < \I_{\cbr{\tau_W \wedge T \leq t}} \exp\!\del{\alpha W_{\tau_W \wedge T} - \frac{\alpha^2}{2}\del{\tau_W \wedge T}} < e^{\alpha L}.
+$$
+since $W_{\tau_W} = L$ on $\{\tau_W < \infty\}$.  Taking for granted that $\tau_W < \infty$ and $\tau_X < \infty$ almost surely (since $\alpha > 0$), we obtain
+$$
+\P\!\del{\tau_X \leq t} = \E\!\sbr{\I{\cbr{\tau_W \leq t}} \exp\!\del{\alpha L - \frac{\alpha^2}{2}\tau_W}}.
+$$
+Here $\tau_W$ is the driftless hitting time. Using \eqref{aFj94Urti1}, its density, we can write
+$$
+\P\!\del{\tau_X \leq t}  = \int_0^t\exp\!\del{\alpha L - \frac{\alpha^2}{2}s} \frac{L}{s^{3/2}\sqrt{2\pi}}\exp\!\del{-\frac{L^2}{2s}}\dif s.
+$$
+Finally, completing the square in the exponent and differentiating with respect to $t$ yields the density \eqref{9dRf0RToAh}.
+\end{proof}
+
+\begin{remark}
+A much quicker proof follows from \eqref{KiAmBTKU3a}. Write
+$$
+\P\!\del{\tau_X \leq t} = \P\!\del{Y_t \geq L} = 1 - N\!\del{\frac{y-\alpha t}{\sqrt{t}}} + e^{2\alpha L}N\!\del{-\frac{y + \alpha t}{\sqrt{t}}}
+$$
+and differentiate in $t$ and simplify to get \eqref{9dRf0RToAh}.
+\end{remark}
+
+\subsubsection{Hitting time MGF}
+We now turn to the moment generating functions of the hitting times $\tau_B$ and $\tau_X$ defined in \eqref{Mujy2t5gKw} and \eqref{VdI9CemHF9}. First, recall the classical driftless result.
+
+\begin{proposition}
+\label{QZsCtedml7}
+The random variable $\tau_B$ has MGF
+\begin{equation}
+\label{skPSa5aVKz}
+M_{\tau_B}(\lambda) := \E\!\sbr{e^{-\lambda \tau_B}} = \exp\!\del{-L\sqrt{2\lambda}}, \qquad \lambda \geq 0.
+\end{equation}
+\end{proposition}
+
+For a proof, see \cite[Theorem~3.7.1]{ShreveII}. Our main interest here is in showing how the Cameron–Martin theorem extends \cref{QZsCtedml7} to the drifted case.
+
+% foobaz
+
+\begin{proposition}
+\label{cSKsFo6Ys8-prop}
+Suppose $\alpha > 0$. Then the hitting time $\tau_X$ has MGF
+\begin{equation}
+\label{cSKsFo6Ys8}
+M_{\tau_X}(\lambda)
+:= \E\!\sbr{e^{-\lambda \tau_X}}
+= \exp\!\del{-L\!\left(-\alpha + \sqrt{\alpha^2 + 2\lambda}\right)}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+We apply \eqref{4lyPYHHBQ9} with
+\begin{align*}
+f\!\del{X_{[0,T]}} &= \exp\!\del{-\lambda(\tau_X \wedge T)},\\
+\mu(t) &= \alpha,
+\end{align*}
+which gives
+\begin{equation}
+\label{sKPcvpq1pq}
+\E\!\sbr{\exp\!\del{-\lambda(\tau_X \wedge T)}}
+=
+\E\!\sbr{
+  \exp\!\del{-\lambda(\tau_B \wedge T)}
+  \exp\!\del{\alpha B_T - \frac{\alpha^2}{2}T}
+}.
+\end{equation}
+Using iterated expectations together with the fact that  
+\( t \mapsto \exp\!\del{\alpha B_t - \frac{\alpha^2}{2}t} \)  
+is a martingale, the right-hand side becomes
+\[
+\E\!\sbr{
+  \exp\!\del{-\lambda(\tau_B \wedge T)}
+  \exp\!\del{\alpha B_{\tau_B \wedge T}
+       - \frac{\alpha^2}{2}(\tau_B \wedge T)}
+}.
+\]
+Hence
+\begin{equation}
+\label{UkjOHMxOV4}
+\E\!\sbr{\exp\!\del{-\lambda(\tau_X \wedge T)}}
+=
+\E\!\sbr{
+  \exp\!\del{
+    \alpha B_{\tau_B \wedge T}
+    - \del{\lambda + \frac{\alpha^2}{2}}(\tau_B \wedge T)
+  }
+}.
+\end{equation}
+We now send \(T \to \infty\) and apply Lebesgue's dominated convergence theorem. Note that
+\[
+0 < \exp\!\del{-\lambda(\tau_X \wedge T)} < 1,
+\qquad
+0 <
+\exp\!\del{
+  \alpha B_{\tau_B \wedge T}
+  - (\lambda + \tfrac{\alpha^2}{2})(\tau_B \wedge T)
+}
+< e^{\alpha L},
+\]
+since \(B_{\tau_B} = L\) on the event \(\{\tau_B < \infty\}\).  
+Assuming (as we do for $\alpha>0$) that
+\(\tau_B < \infty\) and \(\tau_X < \infty\) almost surely,  
+letting \(T \to \infty\) in \eqref{UkjOHMxOV4} yields
+\[
+\E\!\sbr{\exp\!\del{-\lambda \tau_X}}
+=
+\E\!\sbr{
+  \exp\!\del{
+    \alpha L
+    - \del{\lambda + \frac{\alpha^2}{2}}\,\tau_B
+  }
+}.
+\]
+Since $\tau_B$ is the driftless hitting time, we may invoke  
+\eqref{skPSa5aVKz} to compute the remaining expectation.  
+This gives exactly the expression in \eqref{cSKsFo6Ys8}, completing the proof.
+\end{proof}
+
+\begin{remark}
+The identity \eqref{cSKsFo6Ys8} can also be obtained directly by integrating $e^{-\lambda t}$ against the density \eqref{9dRf0RToAh}.
+\end{remark}
+
+\section{Girsanov's Formula}
+We now introduce Girsanov’s theorem. Unlike the Cameron–Martin theorem, which treats deterministic drifts, Girsanov’s theorem allows the drift to be a random adapted process.
+
+\begin{theorem}
+\label{fM05KJentN}
+Let $\{B_t\}_{0 \le t \le T}$ be a Brownian motion and let $\{\theta_t\}_{0 \le t \le T}$ be an adapted process satisfying the Novikov condition
+\[
+\E\!\sbr{\exp\!\del{\frac{1}{2}\int_0^T \theta_t^2\,\dif t}} < \infty.
+\]
+Define the drifted process
+\[
+X_t := \int_{0}^{t} \theta_s\dif s + B_t.
+\]
+Then for any functional $f$ for which the expectations exist,
+\begin{equation}
+\label{yMWVL9T9MU}
+\E\!\sbr{f\!\del{X_{[0,T]}}}
+=
+\E\!\sbr{
+  f\!\del{B_{[0,T]}}
+  \exp\!\del{
+    \int_0^T \theta_t\dif B_t
+    - \frac{1}{2}\int_0^T \theta_t^2\dif t
+  }
+}.
+\end{equation}
+\end{theorem}
+
+\begin{remark}
+The Cameron--Martin theorem is a special case of Girsanov's theorem.  
+Indeed, if $\theta \in L^2([0,T])$ is deterministic, then $\int_0^T \theta_t^2\,\dif t < \infty$, and the Novikov condition holds automatically:
+\[
+\E\!\sbr{\exp\!\del{\frac{1}{2}\int_0^T \theta_t^2\,\dif t}}
+= \exp\!\del{\frac{1}{2}\int_0^T \theta_t^2\,\dif t}
+< \infty.
+\]
+\end{remark}
+
+\subsection{Application: Merton's portfolio optimization problem}
+\begin{problem}
+Merton's portfolio optimization problem is
+\[
+    \sup_{\alpha_{[0,T]}} \E\!\sbr{ \frac{X_T^{p}}{p} },
+    \qquad p \in (0,1),
+\]
+where the controlled state variable satisfies
+\[
+    \dif X_t
+    = \bigl(\alpha_t \mu + (1-\alpha_t) r\bigr) X_t \,\dif t
+      + \alpha_t \sigma X_t \,\dif B_t.
+\]
+\end{problem}
+\begin{proposition}
+\label{fOInyKmkBM}
+The optimal control is
+\[
+    \alpha_t^{*} = \frac{\mu - r}{\sigma^{2}(1-p)}.
+\]
+\end{proposition}
+
+\begin{proof}
+Fix $\alpha = (\alpha_t)_{0 \leq t \leq T}$ such that $p\sigma \alpha$ is of Novikov class. Observe that $X_t$ has the explicit representation
+$$
+X_T = X_0\exp\!\del{\int_0^T\del{\alpha_s \mu + (1-\alpha_s)r - \frac{\alpha^2_s \sigma^2}{2}}\dif s + \int_0^T\alpha_s\sigma\dif B_s}.
+$$
+Hence
+$$
+\E\!\sbr{\frac{X_T^{p}}{p}} = \frac{X_0^p}{p}\E\!\sbr{\exp\!\del{\int_0^T p\del{\alpha_s\mu + \del{1-\alpha_s}r - \frac{\alpha_s^2\sigma^2}{2}}\dif s + \int_0^T p \alpha_s \sigma \dif B_s}}.
+$$
+Introduce the measure $\Q(\alpha)$ by
+\[
+\dod{\Q(\alpha)}{\P} = \exp\!\del{\int_0^T p\alpha_s\sigma\dif B_s - \frac{1}{2}\int_0^T p^2\alpha^2_s\sigma^2\dif s}.
+\]
+Then, Girsanov's theorem yields
+\begin{equation}
+\label{IRTgGaTeX0}
+\E\!\sbr{\frac{X_T^{p}}{p}} = \frac{X_0^p}{p}\E^{\Q(\alpha)}\!\sbr{\exp\!\del{\int_0^T\sbr{pr+p\alpha_s\del{\mu-r}-\frac{\alpha^2_s}{2}p\sigma^2\del{1-p}}\dif s}}.
+\end{equation}
+To maximize this expression, note that the integrand is quadratic in $\alpha_s$ and concave, and thus uniformly bounded above by a constant:
+\[
+pr+p\alpha_s\del{\mu-r}-\frac{\alpha^2_s}{2}p\sigma^2\del{1-p} \leq pr + \frac{p\del{\mu-r}^2}{2\sigma^2(1-p)}.
+\]
+This means that \eqref{IRTgGaTeX0} is at most
+\[
+\frac{X_0^p}{p}\exp\!\del{\del{pr + \frac{p\del{\mu-r}^2}{2\sigma^2(1-p)}}T}.
+\]
+The supremum is attained pointwise by maximizing the quadratic in $\alpha_s$, which gives
+$$
+\alpha^*_s = \frac{\mu-r}{\sigma^2\del{1-p}}.
+$$
+Thus $\alpha_s^*= \tfrac{\mu-r}{\sigma^2(1-p)}$ is the optimal control among all processes satisfying the Novikov condition, completing the proof.
+\end{proof}
+
+\begin{remark}
+\Cref{fOInyKmkBM} requires Girsanov's theorem rather than the Cameron--Martin theorem because the drift term $\alpha_t$ is allowed to be random. Only after solving the problem do we discover that the optimal control $\alpha_t$ is in fact a deterministic constant.
+\end{remark}
+
+\bibliographystyle{alpha}
+\bibliography{references}
+
+\end{document}

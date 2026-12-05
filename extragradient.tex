@@ -1,0 +1,157 @@
+\documentclass[12pt]{article}
+
+\title{Lecture Notes : variational inequalities and extragradient methods}
+\author{Lu Vy}
+\date{this version: \today}
+\input{preamble.sty}
+
+\begin{document}
+\maketitle
+
+\section{Korpelevich Extragradient}
+
+\begin{problem}
+Let $C \subset \R^n$ be closed, convex, and nonempty, and let $T \colon C \to \R^n$ be an operator. Find $x^* \in C$ such that
+\begin{equation}
+\tag{VI} \label{VI}
+\langle T(x^*), z - x^* \rangle \geq 0 \qquad \text{for all $z \in C$. }
+\end{equation}
+\end{problem}
+
+Condition \eqref{VI} is the \textit{variational inequality}. Solving it directly is awkward. However, rewriting it in terms of the projection $\Pi_C \colon \R^n \to C$
+\[
+\Pi_C(x) := \arg\min_{p \in C} \lVert x - p\rVert
+\]
+gives us a fixed point characterization, which leads naturally to iteration. We first recall some facts about $\Pi_C$ from convex analysis:
+\begin{enumerate}
+\item Since $C$ is nonempty, closed, and convex, $\Pi_C(x)$ exists and is unique for each $x \in \R^n$.
+\item If $x \neq C$, the residual $x-\Pi_C(x)$ makes an obtuse angle with every direction from $\Pi_C(x)$ into $C$, so that $\langle x - \Pi_C(x),\, z - \Pi_C(x) \rangle \leq 0$ for all $z \in C$. The same conclusion holds for $x \in C$ too, for then $\Pi_C(x) = x$, and so $\langle x - \Pi_C(x),\, z - \Pi_C(x) \rangle = 0$.
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=stealth, line join=round]
+  % convex set C (a disk)
+  \fill[black!5] (0,0) circle (2);
+  \draw[thick] (0,0) circle (2);
+  \node at (215:1.15) {$C$};
+
+  \coordinate (O) at (0,0);
+  \coordinate (p) at (55:2);
+  \coordinate (x) at (55:3.1);
+  \coordinate (z) at (150:1.15);
+
+  % O, p, x are colinear: p is the nearest point
+  \draw[gray!60, dotted] (O) -- (x);
+
+  % supporting hyperplane: tangent at p
+  \draw[dashed] ($(p)+(145:1.5)$) -- ($(p)+(-35:1.5)$);
+
+  % feasible direction  z - p
+  \draw[->] (p) -- (z);
+  \fill (z) circle (1.5pt) node[left=1pt] {$z$};
+
+  % obtuse angle between residual and (z - p)
+  \draw ($(p)+(55:0.6)$) arc (55:205:0.6);
+
+  % residual  x - p  (outward normal), with right-angle mark
+  \draw[->, thick] (p) -- (x) node[above right] {$x$};
+  \draw ($(p)+(55:0.22)$) -- ($(p)+(55:0.22)+(145:0.22)$) -- ($(p)+(145:0.22)$);
+
+  \fill (p) circle (1.5pt) node[right=5pt] {$p=\Pi_C(x)$};
+\end{tikzpicture}
+\caption{If $p=\Pi_C(x)$, then
+$\langle x-p,z-p\rangle\leq 0$ for every $z\in C$.}
+\end{figure}
+
+\item The reverse implication is also true: if the point $p \in C$ is such that $\langle x - p,\, z - p \rangle \leq 0$ for all $z \in C$, then $p = \Pi_C(x)$. This gives us the following equivalence which is valid for all $x \in \R^n$:
+\begin{equation}
+\tag{P} \label{proj-char}
+p = \Pi_C(x) \iff \langle x - p,\, z - p \rangle \leq 0 \quad \text{for all $z \in C$}.
+\end{equation}
+
+\end{enumerate}
+
+This equivalence motivates the following fixed point characterization:
+
+\begin{theorem}
+$x^* \in C$ solves \eqref{VI} if and only if
+\begin{equation}
+\tag{FP} \label{FP}
+x^* = \Pi_C\left(x^* - T(x^*)\right).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+The trick is to make the correct identifications. First, rewrite \eqref{proj-char} as
+\begin{equation}
+\langle \Pi_C(x) - x, z - \Pi_C(x) \rangle \geq 0 \quad \text{for all $z \in C$}.
+\end{equation}
+Comparing this with \eqref{VI} suggests the identifications
+\begin{align}
+T(x^*) &= \Pi_C\left(x\right) - x \\
+x^* &= \Pi_C\left(x\right) \label{xstar-projection}
+\end{align}
+which together produce $x = x^* - T(x^*)$. We substitute this into \eqref{xstar-projection} to obtain \eqref{FP}. Since each step is reversible, \eqref{VI} and \eqref{FP} are equivalent.
+\end{proof}
+
+\subsection{First attempt at an algorithm}
+For any $\lambda>0$, \eqref{VI} is equivalent to
+\[
+\langle \lambda T(x^*),z-x^*\rangle\geq 0
+\qquad \text{for all } z\in C.
+\]
+Applying the fixed-point characterization to $\lambda T$ gives
+\[
+x^*=\Pi_C\bigl(x^*-\lambda T(x^*)\bigr).
+\]
+Thus the fixed-point condition holds for every $\lambda>0$. We may interpret $\lambda$ as a step size. This suggests the projected iteration
+\begin{equation}
+\label{projected-forward}
+x_{k+1}
+=
+\Pi_C\bigl(x_k-\lambda T(x_k)\bigr),
+\end{equation}
+initialized at any $x_0\in C$. If $T=\nabla f$, this is projected gradient descent. For a general operator, however, the iteration may fail even in simple examples.
+
+\begin{example}
+Let $C=\R^n$ and $T(x)=Ax$, where $A\in\R^{n\times n}$ is
+skew-symmetric ($A^\top=-A$). Then \eqref{VI} becomes
+\begin{equation}
+\label{skew-vi}
+\langle Ax^*,z-x^*\rangle\geq 0
+\qquad \text{for all } z\in\R^n.
+\end{equation}
+
+The unique solution is $x^*=0$. Indeed, skew-symmetry gives
+\[
+\langle Ax^*,x^*\rangle
+=
+\langle x^*,A^\top x^*\rangle
+=
+-\langle x^*,Ax^*\rangle
+=
+-\langle Ax^*,x^*\rangle,
+\]
+and hence $\langle Ax^*,x^*\rangle=0$. Thus \eqref{skew-vi} reduces to
+\[
+\langle Ax^*,z\rangle\geq 0
+\qquad \text{for all } z\in\R^n.
+\]
+Taking $z=-Ax^*$ gives $-\lVert Ax^*\rVert^2\geq 0$, so $Ax^*=0$. Since $A$ is invertible, $x^*=0$. If $A$ is singular,
+the solution set is $\ker A$.
+
+For illustration purposes, let us take $A$ invertible, so that the only solution is $x^* = 0$. Since $C=\R^n$, the projected iteration \eqref{projected-forward} reduces to $x_{k+1}=x_k-\lambda Ax_k$. Moreover,
+\[
+\lVert x_{k+1}\rVert^2 =
+\lVert x_k-\lambda Ax_k\rVert^2 =
+\lVert x_k\rVert^2
+-2\lambda\underbrace{\langle x_k,Ax_k\rangle}_{0}
++\lambda^2\lVert Ax_k\rVert^2 =
+\lVert x_k\rVert^2+\lambda^2\lVert Ax_k\rVert^2.
+\]
+Thus $\lVert x_{k+1}\rVert>\lVert x_k\rVert$ whenever $x_k\neq 0$. The iteration moves \textit{away} from the solution $x^* = 0$ at every step.
+\end{example}
+A better try is the \textit{implicit} algorithm
+\[
+x_{k+1} = \Pi_C\left(x_k - \lambda T(x_{k+1})\right).
+\]
+\end{document}

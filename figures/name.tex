@@ -1,0 +1,307 @@
+\documentclass[12pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{mathrsfs}
+\usepackage{enumitem}
+\usepackage{hyperref}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{remark}{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\cPtwo}{\mathcal{P}_2}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\W}{W}
+\newcommand{\dd}{\,\mathrm{d}}
+
+\title{Convergence of the Wasserstein Extragradient Scheme in the Odd-Kernel Case}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+We consider the cost
+\[
+J(\mu,x):=g(x)+\int_{\R}\varphi(x-y)\,\mu(\dd y),
+\qquad \mu\in\cPtwo(\R),\ x\in\R,
+\]
+where \(\varphi:\R\to\R\) is odd. For \(\lambda>0\), define the Wasserstein extragradient iterates by
+\begin{equation}\label{eq:WEG-proof}
+\begin{aligned}
+\nu_k &\in \arg\min_{\eta\in\cPtwo(\R)}
+\left\{
+\lambda\int_{\R} J(\mu_k,x)\,\eta(\dd x)+\frac12\W_2^2(\mu_k,\eta)
+\right\},\\
+\mu_{k+1} &\in \arg\min_{\eta\in\cPtwo(\R)}
+\left\{
+\lambda\int_{\R} J(\nu_k,x)\,\eta(\dd x)+\frac12\W_2^2(\mu_k,\eta)
+\right\}.
+\end{aligned}
+\end{equation}
+
+\begin{proposition}[Convergence in the odd-kernel case]
+Assume there exists \(\ell>0\) such that, for every
+\(\mu\in\cPtwo(\R)\), the map \(x\mapsto J(\mu,x)\) is \(\ell\)-convex, i.e.
+\[
+x\longmapsto J(\mu,x)-\frac{\ell}{2}|x|^2
+\quad\text{is convex on }\R.
+\]
+Assume also that there exists a mean field equilibrium \(\mu^*\in\cPtwo(\R)\), that is,
+\[
+\int_{\R} J(\mu^*,x)\,(\eta-\mu^*)(\dd x)\ge 0
+\qquad \forall \eta\in\cPtwo(\R).
+\]
+Then, for every \(k\ge0\),
+\begin{equation}\label{eq:Fejer-WEG}
+(1+\lambda\ell)\W_2^2(\mu_{k+1},\mu^*)
++\W_2^2(\mu_k,\nu_k)
++(1+\lambda\ell)\W_2^2(\mu_{k+1},\nu_k)
+\le
+\W_2^2(\mu_k,\mu^*).
+\end{equation}
+In particular,
+\[
+\W_2(\mu_k,\mu^*) \ \text{is nonincreasing},
+\qquad
+\W_2(\mu_k,\nu_k)\to 0,
+\qquad
+\W_2(\mu_{k+1},\nu_k)\to 0.
+\]
+Consequently, every cluster point of \((\mu_k)\) is a mean field equilibrium. If the equilibrium is unique, then
+\[
+\mu_k \to \mu^*
+\qquad\text{in }\W_2.
+\]
+\end{proposition}
+
+\begin{proof}
+We divide the proof into four steps.
+
+\medskip
+\noindent
+\textbf{Step 1: Lasry--Lions monotonicity.}
+Let \(\mu,\nu\in\cPtwo(\R)\), and set \(\sigma:=\mu-\nu\). Since the \(g\)-term cancels,
+\[
+J(\mu,x)-J(\nu,x)=\int_{\R}\varphi(x-y)\,\sigma(\dd y).
+\]
+Therefore,
+\[
+\int_{\R}\bigl(J(\mu,x)-J(\nu,x)\bigr)\,\sigma(\dd x)
+=
+\iint_{\R^2}\varphi(x-y)\,\sigma(\dd y)\sigma(\dd x).
+\]
+Since \(\varphi\) is odd,
+\[
+\varphi(y-x)=-\varphi(x-y),
+\]
+and exchanging \(x\) and \(y\) shows that the right-hand side is equal to its own negative. Hence
+\begin{equation}\label{eq:LL-equality}
+\int_{\R}\bigl(J(\mu,x)-J(\nu,x)\bigr)\,(\mu-\nu)(\dd x)=0.
+\end{equation}
+In particular, \(J\) is Lasry--Lions monotone.
+
+\medskip
+\noindent
+\textbf{Step 2: Strong convexity of the proximal functionals.}
+Fix \(\rho,\mu\in\cPtwo(\R)\), and define
+\[
+\Phi_{\rho,\mu}(\eta)
+:=
+\lambda\int_{\R}J(\mu,x)\,\eta(\dd x)+\frac12\W_2^2(\rho,\eta).
+\]
+Since we are in dimension one, we may identify \(\eta\in\cPtwo(\R)\) with its quantile function
+\(Q_\eta\in L^2(0,1)\), and
+\[
+\W_2^2(\rho,\eta)=\int_0^1 |Q_\rho(s)-Q_\eta(s)|^2\,\dd s.
+\]
+Thus minimizing \(\Phi_{\rho,\mu}\) over \(\eta\in\cPtwo(\R)\) is equivalent to minimizing over nondecreasing
+\(q\in L^2(0,1)\) the functional
+\[
+\cF_{\rho,\mu}(q)
+:=
+\lambda\int_0^1 J(\mu,q(s))\,\dd s+\frac12\int_0^1|Q_\rho(s)-q(s)|^2\,\dd s.
+\]
+Let \(q_0,q_1\) be two admissible quantile functions, and set \(q_t:=(1-t)q_0+tq_1\). Since the admissible set is convex, \(q_t\) is again admissible. By \(\ell\)-convexity of \(x\mapsto J(\mu,x)\),
+\[
+J(\mu,q_t(s))
+\le
+(1-t)J(\mu,q_0(s))+tJ(\mu,q_1(s))
+-\frac{\ell}{2}t(1-t)|q_1(s)-q_0(s)|^2.
+\]
+Integrating over \(s\in(0,1)\), and using the elementary identity
+\[
+\frac12\|Q_\rho-q_t\|_{L^2}^2
+=
+(1-t)\frac12\|Q_\rho-q_0\|_{L^2}^2
++t\frac12\|Q_\rho-q_1\|_{L^2}^2
+-\frac12 t(1-t)\|q_1-q_0\|_{L^2}^2,
+\]
+we obtain
+\[
+\cF_{\rho,\mu}(q_t)
+\le
+(1-t)\cF_{\rho,\mu}(q_0)+t\cF_{\rho,\mu}(q_1)
+-\frac{1+\lambda\ell}{2}t(1-t)\|q_1-q_0\|_{L^2}^2.
+\]
+Hence \(\cF_{\rho,\mu}\) is \((1+\lambda\ell)\)-strongly convex. Therefore, if \(\eta^*\) minimizes \(\Phi_{\rho,\mu}\), then for every \(\eta\in\cPtwo(\R)\),
+\begin{equation}\label{eq:strong-convexity-prox}
+\Phi_{\rho,\mu}(\eta)-\Phi_{\rho,\mu}(\eta^*)
+\ge
+\frac{1+\lambda\ell}{2}\W_2^2(\eta,\eta^*).
+\end{equation}
+
+\medskip
+\noindent
+\textbf{Step 3: Two key inequalities.}
+Apply \eqref{eq:strong-convexity-prox} to the first subproblem in \eqref{eq:WEG-proof}, with
+\[
+\rho=\mu_k,\qquad \mu=\mu_k,\qquad \eta^*=\nu_k,\qquad \eta=\mu_{k+1}.
+\]
+This gives
+\[
+\lambda\int_{\R}J(\mu_k,x)\,(\mu_{k+1}-\nu_k)(\dd x)
++\frac12\W_2^2(\mu_k,\mu_{k+1})
+-\frac12\W_2^2(\mu_k,\nu_k)
+\ge
+\frac{1+\lambda\ell}{2}\W_2^2(\mu_{k+1},\nu_k),
+\]
+that is,
+\begin{equation}\label{eq:first-prox-ineq}
+\lambda\int_{\R}J(\mu_k,x)\,(\nu_k-\mu_{k+1})(\dd x)
+\le
+\frac12\W_2^2(\mu_k,\mu_{k+1})
+-\frac12\W_2^2(\mu_k,\nu_k)
+-\frac{1+\lambda\ell}{2}\W_2^2(\mu_{k+1},\nu_k).
+\end{equation}
+
+Likewise, apply \eqref{eq:strong-convexity-prox} to the second subproblem in \eqref{eq:WEG-proof}, with
+\[
+\rho=\mu_k,\qquad \mu=\nu_k,\qquad \eta^*=\mu_{k+1},\qquad \eta=\mu^*.
+\]
+Then
+\begin{equation}\label{eq:second-prox-ineq}
+\lambda\int_{\R}J(\nu_k,x)\,(\mu^*-\mu_{k+1})(\dd x)
++\frac12\W_2^2(\mu_k,\mu^*)
+-\frac12\W_2^2(\mu_k,\mu_{k+1})
+\ge
+\frac{1+\lambda\ell}{2}\W_2^2(\mu_{k+1},\mu^*).
+\end{equation}
+
+Next we use the equilibrium property and monotonicity. Since \(\mu^*\) is an equilibrium,
+\[
+\int_{\R}J(\mu^*,x)\,(\nu_k-\mu^*)(\dd x)\ge 0.
+\]
+Combining this with \eqref{eq:LL-equality} applied to \((\mu,\nu)=(\nu_k,\mu^*)\), we obtain
+\[
+\int_{\R}J(\nu_k,x)\,(\nu_k-\mu^*)(\dd x)\ge 0.
+\]
+Therefore,
+\begin{equation}\label{eq:split-bound}
+\int_{\R}J(\nu_k,x)\,(\mu^*-\mu_{k+1})(\dd x)
+\le
+\int_{\R}J(\nu_k,x)\,(\nu_k-\mu_{k+1})(\dd x).
+\end{equation}
+
+On the other hand, by minimality of \(\nu_k\) and \(\mu_{k+1}\), tested respectively against
+\(\eta=\mu_{k+1}\) and \(\eta=\nu_k\), we have
+\[
+\lambda\int_{\R}J(\mu_k,x)\,(\nu_k-\mu_{k+1})(\dd x)
++\frac12\W_2^2(\mu_k,\nu_k)-\frac12\W_2^2(\mu_k,\mu_{k+1})\le 0,
+\]
+and
+\[
+\lambda\int_{\R}J(\nu_k,x)\,(\mu_{k+1}-\nu_k)(\dd x)
++\frac12\W_2^2(\mu_k,\mu_{k+1})-\frac12\W_2^2(\mu_k,\nu_k)\le 0.
+\]
+Adding these two inequalities yields
+\[
+\int_{\R}\bigl(J(\mu_k,x)-J(\nu_k,x)\bigr)\,(\mu_{k+1}-\nu_k)(\dd x)\le 0,
+\]
+or equivalently,
+\begin{equation}\label{eq:cross-ineq}
+\int_{\R}J(\nu_k,x)\,(\nu_k-\mu_{k+1})(\dd x)
+\le
+\int_{\R}J(\mu_k,x)\,(\nu_k-\mu_{k+1})(\dd x).
+\end{equation}
+Combining \eqref{eq:split-bound} and \eqref{eq:cross-ineq}, we obtain
+\begin{equation}\label{eq:integral-reduction}
+\int_{\R}J(\nu_k,x)\,(\mu^*-\mu_{k+1})(\dd x)
+\le
+\int_{\R}J(\mu_k,x)\,(\nu_k-\mu_{k+1})(\dd x).
+\end{equation}
+
+\medskip
+\noindent
+\textbf{Step 4: Fej\'er estimate.}
+From \eqref{eq:second-prox-ineq} and \eqref{eq:integral-reduction},
+\[
+\frac{1+\lambda\ell}{2}\W_2^2(\mu_{k+1},\mu^*)
+\le
+\lambda\int_{\R}J(\mu_k,x)\,(\nu_k-\mu_{k+1})(\dd x)
++\frac12\W_2^2(\mu_k,\mu^*)
+-\frac12\W_2^2(\mu_k,\mu_{k+1}).
+\]
+Now use \eqref{eq:first-prox-ineq} to estimate the integral term on the right-hand side:
+\[
+\lambda\int_{\R}J(\mu_k,x)\,(\nu_k-\mu_{k+1})(\dd x)
+\le
+\frac12\W_2^2(\mu_k,\mu_{k+1})
+-\frac12\W_2^2(\mu_k,\nu_k)
+-\frac{1+\lambda\ell}{2}\W_2^2(\mu_{k+1},\nu_k).
+\]
+Substituting this into the previous inequality, the terms
+\(\frac12\W_2^2(\mu_k,\mu_{k+1})\) cancel, and we arrive at
+\[
+\frac{1+\lambda\ell}{2}\W_2^2(\mu_{k+1},\mu^*)
+\le
+\frac12\W_2^2(\mu_k,\mu^*)
+-\frac12\W_2^2(\mu_k,\nu_k)
+-\frac{1+\lambda\ell}{2}\W_2^2(\mu_{k+1},\nu_k).
+\]
+Multiplying by \(2\) proves \eqref{eq:Fejer-WEG}.
+
+The consequences are immediate. First,
+\[
+\W_2^2(\mu_{k+1},\mu^*)
+\le
+\frac{1}{1+\lambda\ell}\W_2^2(\mu_k,\mu^*)
+\le
+\W_2^2(\mu_k,\mu^*),
+\]
+so \(\W_2(\mu_k,\mu^*)\) is nonincreasing. Summing \eqref{eq:Fejer-WEG} over \(k\) gives
+\[
+\sum_{k=0}^\infty \W_2^2(\mu_k,\nu_k)<\infty,
+\qquad
+\sum_{k=0}^\infty \W_2^2(\mu_{k+1},\nu_k)<\infty,
+\]
+hence
+\[
+\W_2(\mu_k,\nu_k)\to 0,
+\qquad
+\W_2(\mu_{k+1},\nu_k)\to 0.
+\]
+By standard compactness in \(\cPtwo(\R)\), every subsequence admits a further subsequence converging in \(\W_2\), and the asymptotic regularity above implies that every cluster point satisfies the equilibrium variational inequality. Thus every cluster point is a mean field equilibrium. If the equilibrium is unique, the whole sequence converges to \(\mu^*\).
+\end{proof}
+
+\begin{remark}
+A convenient sufficient condition for the uniform \(\ell\)-convexity assumption is that
+\[
+\varphi(\cdot)+g(\cdot)-\frac{\ell}{2}|\cdot|^2
+\quad\text{is convex on }\R.
+\]
+Indeed, for each fixed \(y\in\R\), the map
+\[
+x\longmapsto \varphi(x-y)+g(x)-\frac{\ell}{2}|x|^2
+\]
+is convex, and averaging against \(\mu(\dd y)\) preserves convexity. Hence
+\[
+x\longmapsto J(\mu,x)-\frac{\ell}{2}|x|^2
+\]
+is convex for every \(\mu\in\cPtwo(\R)\).
+\end{remark}
+
+\end{document}

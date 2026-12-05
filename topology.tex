@@ -1,0 +1,35 @@
+\documentclass[12pt]{article}
+
+\title{Lecture Notes : Point Set Topology}
+\author{Lu Vy}
+\date{this version: \today}
+\input{preamble.sty}
+
+\begin{document}
+\maketitle
+\begin{definition}
+Let $(X,\cT)$ be a topological space. We say that $\cN_x \subset \cT$ is a \textit{neighborhood base} of $x \in X$ if
+\begin{enumerate}
+\item $x \in V$ for every $V \in \cN_x$
+\item if $G \in \cT$ and $x \in G$, there exists $V \in \cN_x$ such that $x \in V$ and $V \subset G$
+\end{enumerate}
+\end{definition}
+
+\begin{theorem}
+\label{thm:basis-local-characterization}
+Let $\cB \subset \cT$. The following are equivalent:
+\begin{enumerate}[label=(\arabic*)]
+\item \label{item:local-neighborhood-base} for every $x \in X$, the collection $\cN_x := \{V \in \cB \colon x \in V\}$ is a neighborhood base at $x$
+\item \label{item:open-sets-unions-of-base} every $G \in \cT$ can be written as $G = \bigcup_{\alpha} V_{\alpha}$ for some collection $V_{\alpha} \in \cB$
+\end{enumerate}
+\end{theorem}
+
+\begin{proof} $\ref{item:local-neighborhood-base} \implies \ref{item:open-sets-unions-of-base}$. Let $G \in \cT$. If $G = \emptyset$, then $G$ is a union over the empty index set. Suppose instead that $G \neq \emptyset$ and let $x \in G$. By \ref{item:local-neighborhood-base}, $\cN_x := \{V \in \cB \colon x \in V\}$ is a neighborhood base at $x$. Thus, there is some $V_x \in \cN_x$ for which $V_x \subset G$. Taking the union over all $x \in G$, we see that $\bigcup_{x\in G} V_x \subset G$. On the other hand, since $x \in V_x$, we have $G = \bigcup_{x \in G} \{x\} \subset \bigcup_{x \in G}V_x$. Thus $G = \bigcup_{x \in G}V_x$.
+
+$\ref{item:open-sets-unions-of-base} \implies \ref{item:local-neighborhood-base}$. Let $x \in X$ and put $\cN_x := \{V \in \cB \colon x \in V\}$. By construction, we have $x \in V$ for every $V \in \cN_x$. Now let $G \in \cT$ with $x \in G$. By \ref{item:open-sets-unions-of-base}, we can write $G = \bigcup_{\alpha} V_{\alpha}$ for some collection $V_{\alpha} \in \cB$. Since $x \in \bigcup_{\alpha} V_{\alpha}$, we must have $x \in V_{\alpha}$ for some $\alpha$. This $V_{\alpha}$ belongs to $\cB$ and contains $x$ and so belongs to $\cN_x$. Thus, we found $V_{\alpha} \in \cN_x$ for which $x \in V_{\alpha} \subset G$.
+\end{proof}
+
+\begin{definition}
+We say that $\cB \subset \cT$ is a \textit{base} for $\cT$ if it satisfies either condition of \cref{thm:basis-local-characterization}.
+\end{definition}
+\end{document}

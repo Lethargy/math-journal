@@ -1,0 +1,911 @@
+\documentclass[12pt]{article}
+\input{preamble.sty}
+
+\title{Lecture Notes : Pontryagin Minimum Principle}
+\author{Lu Vy}
+\date{this version: \today}
+
+\numberwithin{equation}{section}
+
+\begin{document}
+\maketitle
+
+\section{Constrained Optimization in $\R^n$}
+\paragraph{Problem.}
+Consider the constrained optimization problem
+\begin{equation}\tag{P}\label{eq:P}
+\min_{x \in \R^n} f(x)
+\quad\text{subject to}\quad
+g(x)=0
+\end{equation}
+where \(f:\R^n \to \R\) and \(g:\R^n \to \R^m\) are arbitrary.
+
+\medskip
+
+\paragraph{Idea.}
+Rather than solve the constrained optimization problem \eqref{eq:P}, we embed the constraint \(g(x)=0\) into the objective with a Lagrange multiplier \(\lambda \in \R^m\), thereby creating a new objective
+\[
+L(x,\lambda) := f(x) + \langle \lambda, g(x)\rangle.
+\]
+Observe that
+\[
+\max_{\lambda \in \R^m} L(x,\lambda)
+=
+\begin{cases}
+f(x), & g(x)=0,\\[1mm]
+\infty, & g(x)\neq 0,
+\end{cases}
+\]
+and so
+\[
+\min_{x \in \R^n} \max_{\lambda \in \R^m} L(x,\lambda)
+=
+\min_{\substack{x \in \R^n \\ g(x)=0}} f(x).
+\]
+In this way, the constrained optimization over
+\[
+\{x \in \R^n : g(x)=0\}
+\]
+becomes a saddle point problem over \(\R^n \times \R^m\).
+
+\subsection{Saddle Point $\implies$ Optimizer}
+
+\begin{theorem}\label{thm:saddle-implies-optimal}
+Take \(f\) and \(g\) as above, and define the Lagrangian \(L:\R^n \times \R^m \to \R\) by
+\[
+L(x,\lambda):=f(x)+\langle \lambda,g(x)\rangle.
+\]
+Suppose \((x^*,\lambda^*)\in \R^n\times\R^m\) is a saddle point of \(L\), i.e.
+\begin{equation}\tag{SP}\label{eq:saddle-point}
+L(x^*,\lambda)\le L(x^*,\lambda^*)\le L(x,\lambda^*)
+\qquad
+\forall x\in\R^n,\ \forall \lambda\in\R^m.
+\end{equation}
+Then \(x^*\) solves \eqref{eq:P}.
+\end{theorem}
+
+\begin{proof}
+Let \((x^*,\lambda^*)\) be a saddle point of \(L\).
+
+We first show that \(x^*\) is feasible. From
+\[
+L(x^*,\lambda)\le L(x^*,\lambda^*),
+\qquad \forall \lambda\in\R^m,
+\]
+we get
+\[
+f(x^*)+\langle \lambda,g(x^*)\rangle
+\le
+f(x^*)+\langle \lambda^*,g(x^*)\rangle,
+\qquad \forall \lambda\in\R^m,
+\]
+which is
+\[
+\langle \lambda-\lambda^*,g(x^*)\rangle \le 0,
+\qquad \forall \lambda\in\R^m.
+\]
+Now choose \(\lambda=\lambda^*+g(x^*)\). Then
+\[
+\langle g(x^*),g(x^*)\rangle \le 0,
+\]
+which implies
+\[
+g(x^*)=0.
+\]
+Hence \(x^*\) is feasible.
+
+Next we show that \(x^*\) is optimal. Let \(x\in\R^n\) be any feasible point, so that \(g(x)=0\). Since
+\[
+L(x,\lambda^*)\ge L(x^*,\lambda^*),
+\qquad \forall x\in\R^n,
+\]
+we obtain
+\[
+f(x)+\langle \lambda^*,g(x)\rangle
+\ge
+f(x^*)+\langle \lambda^*,g(x^*)\rangle.
+\]
+Because both \(x\) and \(x^*\) are feasible, we have \(g(x)=g(x^*)=0\), and therefore
+\[
+f(x)\ge f(x^*).
+\]
+Since \(x\) was an arbitrary feasible point, \(x^*\) solves the constrained optimization problem.
+\end{proof}
+
+\begin{remark}
+It is helpful to think of the Lagrangian as an auxiliary object whose saddle point happens to solve the constrained optimization problem. The variable \(x\), viewed as an input of the Lagrangian, need not satisfy the constraint \(g(x)=0\); rather, the constraint is enforced implicitly through the Lagrange multiplier \(\lambda\).
+\end{remark}
+
+\begin{remark}
+Every saddle point yields a solution to \eqref{eq:P}, but the converse need not hold:
+not every solution of \eqref{eq:P} can be lifted to a saddle point of the Lagrangian.
+The following counterexample illustrates this.
+\end{remark}
+
+\begin{example}
+Consider the problem
+\begin{equation}\tag{P$_0$}\label{eq:P0}
+\begin{aligned}
+\min_{(x_1,x_2)\in\R^2}\quad & f(x_1,x_2):=x_1 \\
+\text{subject to}\quad & g(x_1,x_2):=x_1^3-x_2^2=0.
+\end{aligned}
+\end{equation}
+We claim that the unique minimizer is
+\[
+(x_1^*,x_2^*)=(0,0).
+\]
+Indeed, if \(g(x_1,x_2)=0\), then \(x_1^3=x_2^2\ge 0\), hence \(x_1\ge 0\).
+Therefore the smallest possible value of \(x_1\) is \(0\), which forces \(x_2=0\).
+
+Now consider the Lagrangian
+\[
+L(x_1,x_2,\lambda):=x_1+\lambda(x_1^3-x_2^2).
+\]
+We show that there is no \(\lambda^*\in\R\) such that \((0,0,\lambda^*)\) is a saddle point of \(L\).
+
+If \(\lambda^*>0\), then
+\[
+L(0,1,\lambda^*)=-\lambda^*<0=L(0,0,\lambda^*),
+\]
+while
+\[
+L(1,0,\lambda^*)=1+\lambda^*>0=L(0,0,\lambda^*).
+\]
+
+If \(\lambda^*=0\), then
+\[
+L(-1,0,\lambda^*)=-1<0=L(0,0,\lambda^*),
+\]
+while
+\[
+L(1,0,\lambda^*)=1>0=L(0,0,\lambda^*).
+\]
+
+If \(\lambda^*<0\), choose \(x_1>0\) such that \(\lambda^* x_1^2=-2\), for instance
+\[
+x_1=\sqrt{-\frac{2}{\lambda^*}}.
+\]
+Then
+\[
+L(x_1,0,\lambda^*)
+=
+x_1+\lambda^*x_1^3
+=
+x_1(1+\lambda^*x_1^2)
+=
+-x_1
+<0
+=
+L(0,0,\lambda^*).
+\]
+Moreover,
+\[
+L(0,1,\lambda^*)=-\lambda^*>0=L(0,0,\lambda^*).
+\]
+
+Thus \((0,0,\lambda^*)\) cannot be a saddle point for any \(\lambda^*\in\R\), even though
+\((0,0)\) solves \eqref{eq:P0}.
+
+However, under additional assumptions on \(f\) and \(g\), the converse does hold.
+\end{example}
+
+
+\subsection{Optimizer + Convex + Affine $\implies$ Saddle Point}
+We start with a lemma.
+\begin{lemma}\label{lem:lagrange-multiplier-existence}
+Let \(f:\R^n\to\R\) be differentiable, and let \(g:\R^n\to\R^m\) be given by
+\[
+g(x)=Ax+b,
+\]
+where \(A\in\R^{m\times n}\) has full row rank. If \(x^*\) is a local minimizer of
+\[
+\min_{x\in\R^n} f(x)
+\quad\text{subject to}\quad
+Ax+b=0,
+\]
+then there exists \(\lambda^*\in\R^m\) such that
+\[
+\nabla f(x^*)+A^\top\lambda^*=0.
+\]
+\end{lemma}
+
+\begin{proof}
+Let \(x^*\) be a local minimizer, and let \(v\in\ker A\). Since \(Ax^*+b=0\) and \(Av=0\),
+we have
+\[
+A(x^*+tv)+b=0
+\]
+for every \(t\in\R\). Thus the curve \(t\mapsto x^*+tv\) remains feasible, and so the
+function
+\[
+\phi(t):=f(x^*+tv)
+\]
+has a local minimum at \(t=0\). Therefore
+\[
+0=\phi'(0)=\langle \nabla f(x^*),v\rangle.
+\]
+Since \(v\in\ker A\) was arbitrary, it follows that
+\[
+\nabla f(x^*)\perp \ker A.
+\]
+By linear algebra,
+\[
+(\ker A)^\perp=\operatorname{Im}(A^\top).
+\]
+Hence there exists \(\lambda^*\in\R^m\) such that
+\[
+\nabla f(x^*)=-A^\top\lambda^*,
+\]
+or equivalently,
+\[
+\nabla f(x^*)+A^\top\lambda^*=0.
+\]
+\end{proof}
+
+We now state the partial converse of \cref{thm:saddle-implies-optimal}.
+\begin{theorem}
+Suppose \(f:\R^n\to\R\) is convex and differentiable, and suppose
+\(g:\R^n\to\R^m\) is affine, of the form
+\[
+g(x)=Ax+b,
+\]
+where \(A\in\R^{m\times n}\) has full rank. If \(x^*\in\R^n\) solves \eqref{eq:P},
+then there exists \(\lambda^*\in\R^m\) such that \((x^*,\lambda^*)\) solves \eqref{eq:saddle-point}, i.e. is a saddle point of the Lagrangian
+\[
+L(x,\lambda):=f(x)+\langle \lambda,g(x)\rangle.
+\]
+\end{theorem}
+
+\begin{proof}
+Let \(x^*\) be a solution of \eqref{eq:P}. Since \(g(x)=Ax+b\) and \(A\) has full rank, \cref{lem:lagrange-multiplier-existence} yields some \(\lambda^*\in\R^m\) such that
+\begin{equation}
+\label{eq:lem1}
+\nabla f(x^*)+A^\top \lambda^*=0.
+\end{equation}
+Since \(f\) is convex and \(x\mapsto \langle \lambda^*,Ax+b\rangle\) is affine, the map
+\[
+x\mapsto L(x,\lambda^*)
+\]
+is convex. Moreover, \eqref{eq:lem1} gives
+\[
+\nabla_x L(x^*,\lambda^*)
+=
+\nabla f(x^*)+A^\top\lambda^*
+=
+0.
+\]
+Hence \(x^*\) is a global minimizer of \(x\mapsto L(x,\lambda^*)\), so
+\[
+L(x^*,\lambda^*)\le L(x,\lambda^*),
+\qquad \forall x\in\R^n.
+\]
+
+On the other hand, since \(x^*\) is feasible, we have
+\[
+Ax^*+b=0.
+\]
+Hence for every \(\lambda\in\R^m\),
+\[
+L(x^*,\lambda)
+=
+f(x^*)+\langle \lambda,Ax^*+b\rangle
+=
+f(x^*)+\langle \lambda^*,Ax^*+b\rangle
+=
+L(x^*,\lambda^*).
+\]
+In particular,
+\[
+L(x^*,\lambda)\le L(x^*,\lambda^*),
+\qquad \forall \lambda\in\R^m.
+\]
+Therefore \((x^*,\lambda^*)\) is a saddle point of \(L\).
+\end{proof}
+
+\begin{remark}
+The two preceding theorems are a special case of the Karush--Kuhn--Tucker (KKT) theorem in its saddle-point formulation. In the present setting,
+there are only equality constraints, so the general KKT framework reduces to the statement that \(x^*\) is optimal if and only if there exists \(\lambda^*\) such that \((x^*,\lambda^*)\) is a saddle point of the
+Lagrangian.
+\end{remark}
+
+\subsection{Saddle Point $\implies$ FOC}
+\begin{theorem}\label{thm:saddle-implies-foc}
+Let \((x^*,\lambda^*)\) be a saddle point of the Lagrangian
+\[
+L(x,\lambda):=f(x)+\langle \lambda,g(x)\rangle.
+\]
+If \(f\) and \(g\) are differentiable, then \((x^*,\lambda^*)\) satisfies
+\begin{equation}\tag{FOC}\label{eq:FOC}
+\begin{aligned}
+\nabla f(x^*)+Dg(x^*)^\top \lambda^* &=0 \\
+g(x^*) &=0
+\end{aligned}
+\end{equation}
+which we shall call the first-order conditions.
+\end{theorem}
+
+\begin{proof}
+Since \((x^*,\lambda^*)\) is a saddle point, we have
+\[
+L(x^*,\lambda)\le L(x^*,\lambda^*)\le L(x,\lambda^*)
+\qquad
+\forall x\in\R^n,\ \forall \lambda\in\R^m.
+\]
+Hence \(x^*\) is a minimizer of the function \(x\mapsto L(x,\lambda^*)\). Since this function is differentiable, its gradient must vanish at \(x^*\). Therefore
+\[
+\nabla_x L(x^*,\lambda^*)=0.
+\]
+But
+\[
+\nabla_x L(x,\lambda)=\nabla f(x)+Dg(x)^\top \lambda,
+\]
+so
+\[
+\nabla f(x^*)+Dg(x^*)^\top \lambda^*=0.
+\]
+
+Likewise, \(\lambda^*\) is a maximizer of the function \(\lambda\mapsto L(x^*,\lambda)\). Since this function is differentiable, its gradient must vanish at \(\lambda^*\). Therefore
+\[
+\nabla_\lambda L(x^*,\lambda^*)=0.
+\]
+But
+\[
+\nabla_\lambda L(x,\lambda)=g(x),
+\]
+so
+\[
+g(x^*)=0.
+\]
+\end{proof}
+
+\begin{remark}
+The converse to \cref{thm:saddle-implies-foc} does not hold in general: the first-order conditions
+\[
+\nabla f(x^*)+Dg(x^*)^\top \lambda^*=0,
+\qquad
+g(x^*)=0
+\]
+do not imply that \((x^*,\lambda^*)\) is a saddle point of the Lagrangian.
+\end{remark}
+
+\begin{example}[Affine constraint, nonconvex objective]
+Let
+\[
+f(x)=x^3,
+\qquad
+g(x)=x.
+\]
+Then the constrained problem is
+\[
+\min_x x^3
+\quad\text{subject to}\quad
+x=0.
+\]
+The unique feasible point is \(x^*=0\), so it is automatically a solution. The Lagrangian is
+\[
+L(x,\lambda)=x^3+\lambda x.
+\]
+At \((x^*,\lambda^*)=(0,0)\), the first-order conditions hold:
+\[
+\nabla_x L(0,0)=0,
+\qquad
+g(0)=0.
+\]
+Indeed,
+\[
+\nabla f(0)+Dg(0)^\top \lambda^*=0+1\cdot 0=0.
+\]
+However, \((0,0)\) is not a saddle point, because
+\[
+L(x,0)=x^3
+\]
+is not minimized at \(x=0\).
+\end{example}
+
+\begin{example}[Convex objective, nonlinear constraint]
+Let
+\[
+f(x)=0,
+\qquad
+g(x)=x^2.
+\]
+Then the constrained problem is
+\[
+\min_x 0
+\quad\text{subject to}\quad
+x^2=0.
+\]
+Again the unique feasible point is \(x^*=0\), so it is automatically a solution. The Lagrangian is
+\[
+L(x,\lambda)=\lambda x^2.
+\]
+At \((x^*,\lambda^*)=(0,-1)\), the first-order conditions hold:
+\[
+\nabla_x L(0,-1)=0,
+\qquad
+g(0)=0.
+\]
+Indeed,
+\[
+\nabla f(0)+Dg(0)^\top \lambda^*=0+0\cdot(-1)=0.
+\]
+However, \((0,-1)\) is not a saddle point, because
+\[
+L(x,-1)=-x^2
+\]
+is not minimized at \(x=0\).
+\end{example}
+
+\subsection{FOC + Convex + Affine $\implies$ Saddle Point}
+But again, with extra assumptions on $f$ and $g$, the converse is true.
+\begin{theorem}
+Suppose \(f:\R^n\to\R\) is convex and differentiable, and suppose
+\(g:\R^n\to\R^m\) is affine, of the form
+\[
+g(x)=Ax+b,
+\]
+where \(A\in\R^{m\times n}\) has full row rank. If \((x^*,\lambda^*)\) satisfies
+\begin{equation}
+\nabla f(x^*)+A^\top\lambda^*=0,
+\qquad
+Ax^*+b=0,
+\end{equation}
+then \((x^*,\lambda^*)\) is a saddle point of the Lagrangian
+\[
+L(x,\lambda):=f(x)+\langle \lambda,Ax+b\rangle.
+\]
+\end{theorem}
+
+\begin{proof}
+Since \(f\) is convex and \(x\mapsto \langle \lambda^*,Ax+b\rangle\) is affine, the map
+\[
+x\mapsto L(x,\lambda^*)
+\]
+is convex. Moreover, \eqref{eq:FOC} gives
+\[
+\nabla_x L(x^*,\lambda^*)
+=
+\nabla f(x^*)+A^\top\lambda^*
+=
+0.
+\]
+Hence \(x^*\) is a global minimizer of \(x\mapsto L(x,\lambda^*)\), so
+\[
+L(x^*,\lambda^*)\le L(x,\lambda^*),
+\qquad \forall x\in\R^n.
+\]
+
+On the other hand, \eqref{eq:FOC} also gives
+\[
+Ax^*+b=0.
+\]
+Therefore
+\[
+L(x^*,\lambda)
+=
+f(x^*)+\langle \lambda,Ax^*+b\rangle
+=
+f(x^*)
+=
+L(x^*,\lambda^*),
+\qquad \forall \lambda\in\R^m.
+\]
+In particular,
+\[
+L(x^*,\lambda)\le L(x^*,\lambda^*),
+\qquad \forall \lambda\in\R^m.
+\]
+Thus \((x^*,\lambda^*)\) is a saddle point of \(L\).
+\end{proof}
+
+\subsection{Convex + Affine $\implies$ ((SP) $\iff$ (P) $\iff$ (FOC))}
+We summarize the results above into the following theorem:
+\begin{theorem}
+Suppose \(f:\R^n\to\R\) is convex and differentiable, and suppose
+\(g:\R^n\to\R^m\) is affine, of the form
+\[
+g(x)=Ax+b,
+\]
+where \(A\in\R^{m\times n}\) has full row rank. Then, the following are equivalent:
+\begin{enumerate}
+\item $x^*\in \R^n$ is optimal, i.e. $x^*$ solves
+\begin{equation}\tag{P}
+\min_{x \in \R^n} f(x)
+\quad\text{subject to}\quad
+g(x)=0
+\end{equation}
+\item there exists $\lambda^* \in \R^m$ for which $(x^*,\lambda^*)$ is a saddle point of \(L\), i.e.
+\begin{equation}\tag{SP}
+L(x^*,\lambda)\le L(x^*,\lambda^*)\le L(x,\lambda^*)
+\qquad
+\forall x\in\R^n,\ \forall \lambda\in\R^m
+\end{equation}
+\item there exists $\lambda^* \in \R^m$ for which $(x^*,\lambda^*)$ satisfies
+\begin{equation}\tag{FOC}
+\begin{aligned}
+\nabla f(x^*)+Dg(x^*)^\top \lambda^* &=0 \\
+g(x^*) &=0
+\end{aligned}
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+\section{Pontryagin Minimum Principle}
+\paragraph{Problem} Let
+\[
+\ell : \R_+ \times \R \times \R \to \R,
+\qquad
+\phi : \R \to \R,
+\qquad
+b : \R_+ \times \R \times \R \to \R,
+\]
+and let \(x_0 \in \R\). Consider the control problem
+\begin{equation}\tag{CP}\label{eq:CP}
+\min_{u} \left( \int_0^T \ell\bigl(t,x(t),u(t)\bigr)\,dt + \phi\bigl(x(T)\bigr) \right),
+\end{equation}
+where the controlled state process is given by
+\[
+\dot{x}(t) = b\bigl(t,x(t),u(t)\bigr),
+\qquad
+x(0)=x_0,
+\]
+and
+\[
+u\in L^2([0,T];\R).
+\]
+
+\subsection{Saddle Point $\implies$ Optimizer}
+\begin{theorem}
+Take \(\ell\), \(\phi\), \(b\), and \(x_0\) as above. Define the Lagrangian
+\[
+L : \mathcal{X} \times \cU \times \cP \to \R
+\]
+by
+\[
+\begin{split}
+L(x,u,p)
+\coloneqq {}& \int_0^T \ell\bigl(t,x(t),u(t)\bigr)\,dt + \phi\bigl(x(T)\bigr) \\
+&+ \int_0^T p(t)\Bigl(b\bigl(t,x(t),u(t)\bigr)-\dot{x}(t)\Bigr)\,dt.
+\end{split}
+\]
+where
+\[
+\begin{aligned}
+\mathcal{X} &\coloneqq \left\{ x\in C^1\bigl([0,T];\R\bigr) : x(0)=x_0 \right\}, \\
+\cU &\coloneqq L^2\bigl([0,T];\R\bigr), \\
+\cP &\coloneqq L^2\bigl([0,T];\R\bigr).
+\end{aligned}
+\]
+Let \((x^*,u^*,p^*)\) be a saddle point of \(L\) in the sense that
+\[
+L(x,u,p^*)
+\ge
+L(x^*,u^*,p^*),
+\qquad
+\forall (x,u)\in \mathcal{X}\times \cU,
+\]
+and
+\[
+L(x^*,u^*,p)
+\le
+L(x^*,u^*,p^*),
+\qquad
+\forall p\in \cP.
+\]
+Then \(u^*\) solves \eqref{eq:CP}, and the corresponding optimal state variable is \(x^*\).
+\end{theorem}
+
+\begin{proof}
+Let \((x^*,u^*,p^*)\) be a saddle point of \(L\).
+
+First, we show that \((x^*,u^*)\) is feasible. From
+\[
+L(x^*,u^*,p)
+\le
+L(x^*,u^*,p^*),
+\qquad
+\forall p\in \cP,
+\]
+we get
+\[
+\int_0^T \bigl(p(t)-p^*(t)\bigr)\Bigl(b\bigl(t,x^*(t),u^*(t)\bigr)-\dot{x}^*(t)\Bigr)\,dt
+\le 0,
+\qquad
+\forall p\in \cP.
+\]
+Choose
+\[
+p(t)\coloneqq p^*(t)+b\bigl(t,x^*(t),u^*(t)\bigr)-\dot{x}^*(t),
+\]
+so that
+\[
+\int_0^T \Bigl(b\bigl(t,x^*(t),u^*(t)\bigr)-\dot{x}^*(t)\Bigr)^2\,dt \le 0.
+\]
+This implies
+\[
+b\bigl(t,x^*(t),u^*(t)\bigr)-\dot{x}^*(t)=0
+\quad\text{for a.e. } t\in[0,T].
+\]
+Thus \((x^*,u^*)\) is feasible.
+
+Now we show that \((x^*,u^*)\) is optimal. Let \((x,u)\) be any feasible pair, so that
+\[
+\dot{x}(t)=b\bigl(t,x(t),u(t)\bigr),
+\qquad
+x(0)=x_0.
+\]
+Then \(x\in \mathcal{X}\) and \(u\in \cU\). From
+\[
+L(x,u,p^*)
+\ge
+L(x^*,u^*,p^*),
+\qquad
+\forall (x,u)\in \mathcal{X}\times \cU,
+\]
+we get
+\[
+\begin{split}
+&\int_0^T \ell\bigl(t,x(t),u(t)\bigr)\,dt + \phi\bigl(x(T)\bigr)
++ \int_0^T p^*(t)\Bigl(b\bigl(t,x(t),u(t)\bigr)-\dot{x}(t)\Bigr)\,dt \\
+&\qquad\ge
+\int_0^T \ell\bigl(t,x^*(t),u^*(t)\bigr)\,dt + \phi\bigl(x^*(T)\bigr)
++ \int_0^T p^*(t)\Bigl(b\bigl(t,x^*(t),u^*(t)\bigr)-\dot{x}^*(t)\Bigr)\,dt.
+\end{split}
+\]
+But since \((x^*,u^*)\) and \((x,u)\) are both feasible,
+\[
+\int_0^T p^*(t)\Bigl(b\bigl(t,x(t),u(t)\bigr)-\dot{x}(t)\Bigr)\,dt
+=
+\int_0^T p^*(t)\Bigl(b\bigl(t,x^*(t),u^*(t)\bigr)-\dot{x}^*(t)\Bigr)\,dt
+=0,
+\]
+and so we are left with
+\[
+\int_0^T \ell\bigl(t,x(t),u(t)\bigr)\,dt + \phi\bigl(x(T)\bigr)
+\ge
+\int_0^T \ell\bigl(t,x^*(t),u^*(t)\bigr)\,dt + \phi\bigl(x^*(T)\bigr).
+\]
+This means that \((x^*,u^*)\) is optimal.
+\end{proof}
+
+\begin{remark}
+It is helpful to think of the Lagrangian as an auxiliary object whose saddle point solves the control problem. The elements \(x\in \mathcal{X}\) appearing as inputs of the Lagrangian need not satisfy the ODE
+\[
+\dot{x}(t)=b\bigl(t,x(t),u(t)\bigr),
+\]
+because this constraint is enforced implicitly by the Lagrange multiplier \(p\). Thus, in the Lagrangian formulation, one may perturb \(u\in \cU\) without simultaneously perturbing \(x\in \mathcal{X}\).
+\end{remark}
+
+\subsection{Saddle Point $\implies$ FOC}
+
+\begin{definition}
+We define the Hamiltonian
+\[
+H : \R_+ \times \R \times \R \times \R \to \R
+\]
+by
+\[
+H(t,x,u,p)\coloneqq \ell(t,x,u)+p\,b(t,x,u),
+\]
+so that the Lagrangian can be written as
+\[
+L(x,u,p)
+=
+\int_0^T \Bigl[H\bigl(t,x(t),u(t),p(t)\bigr) - p(t)\dot{x}(t) \Bigr]\,dt
++\phi\bigl(x(T)\bigr)
+\]
+\end{definition}
+
+\begin{remark}
+The Hamiltonian
+\[
+H(t,x,u,p)=\ell(t,x,u)+p\,b(t,x,u)
+\]
+contains all terms involving the control \(u\) and admits the following interpretation. The term \(\ell(t,x,u)\) is the instantaneous running cost incurred by choosing control \(u\) at state \(x\) and time \(t\). The term \(p\,b(t,x,u)\) measures how this choice affects future costs through its effect on the state dynamics \(\dot x(t)=b(t,x(t),u(t))\). Thus, minimizing the Hamiltonian means choosing the control \(u\) to balance two competing objectives: minimizing the immediate cost \(\ell(t,x,u)\), and steering the state in a direction that is favorable for future costs, as encoded by the adjoint variable \(p\).
+\end{remark}
+
+\begin{theorem}[First-order condition]
+Let \((x^*,u^*,p^*)\) be a saddle point of \(L\). If \(\ell\), \(\phi\), and \(b\) are differentiable, then \(x^*\) solves the ODE
+\begin{equation}\tag{SE}\label{eq:state}
+\dot{x}^*(t)=H_p\bigl(t,x^*(t),u^*(t),p^*(t)\bigr),
+\qquad
+x^*(0)=x_0,
+\end{equation}
+while \(p^*\) solves the ODE
+\begin{equation}\tag{AE}\label{eq:adjoint}
+\dot{p}^*(t)=-H_x\bigl(t,x^*(t),u^*(t),p^*(t)\bigr),
+\qquad
+p^*(T)=\phi'\bigl(x^*(T)\bigr),
+\end{equation}
+and \(u^*\) satisfies
+\begin{equation}\tag{SC}\label{eq:stationarity}
+0=H_u\bigl(t,x^*(t),u^*(t),p^*(t)\bigr).
+\end{equation}
+\end{theorem}
+
+We call \eqref{eq:state} the \textit{state equation}, \eqref{eq:adjoint} the \textit{adjoint equation}, and \eqref{eq:stationarity} the \textit{stationarity condition}. 
+
+\begin{proof}
+Let \((x^*,u^*,p^*)\) be a saddle point of \(L\).
+
+First, consider a perturbation \(p^*+\varepsilon \rho\), where \(\rho\in \cP\) is arbitrary. By the first-order condition, we have
+\[
+0
+=
+\lim_{\varepsilon\to 0}
+\frac{L(x^*,u^*,p^*+\varepsilon \rho)-L(x^*,u^*,p^*)}{\varepsilon}.
+\]
+Since
+\[
+L(x^*,u^*,p)
+=
+\int_0^T \Bigl[H\bigl(t,x^*(t),u^*(t),p(t)\bigr) - p(t)\dot x^*(t)\Bigr]\,dt
++\phi\bigl(x^*(T)\bigr),
+\]
+it follows that
+\[
+0
+=
+\int_0^T \Bigl(H_p\bigl(t,x^*(t),u^*(t),p^*(t)\bigr)-\dot x^*(t)\Bigr)\rho(t)\,dt.
+\]
+Choosing
+\[
+\rho(t)\coloneqq H_p(t,x^*(t),u^*(t),p^*(t))-\dot x^*(t),
+\]
+we obtain
+\[
+0
+=
+\int_0^T \Bigl(H_p\bigl(t,x^*(t),u^*(t),p^*(t)\bigr)-\dot x^*(t)\Bigr)^2\,dt,
+\]
+and hence
+\[
+\dot x^*(t)=H_p\bigl(t,x^*(t),u^*(t),p^*(t)\bigr)
+\quad\text{for a.e. } t\in[0,T].
+\]
+
+Next, we perturb \(x^*\) to \(x^*+\varepsilon \xi\), where \(\xi\in C^1\bigl([0,T];\R\bigr)\) satisfies \(\xi(0)=0\). The first-order condition gives
+\[
+0
+=
+\lim_{\varepsilon\to 0}
+\frac{L(x^*+\varepsilon \xi,u^*,p^*)-L(x^*,u^*,p^*)}{\varepsilon}.
+\]
+Therefore,
+\[
+0
+=
+\int_0^T \Bigl[H_x\bigl(t,x^*(t),u^*(t),p^*(t)\bigr)\xi(t) - p^*(t)\dot \xi(t)\Bigr]\,dt +\phi'\bigl(x^*(T)\bigr)\xi(T)
+\]
+Integrating the $\dot\xi(t)$ term by parts, and using \(\xi(0)=0\), we get
+\[
+\int_0^T p^*(t)\dot \xi(t)\,dt
+=
+p^*(T)\xi(T)-\int_0^T \dot p^*(t)\xi(t)\,dt.
+\]
+Hence
+\[
+0
+=
+\int_0^T \bigl(H_x(t,x^*(t),u^*(t),p^*(t))+\dot p^*(t)\bigr)\xi(t)\,dt
++
+\bigl(\phi'(x^*(T))-p^*(T)\bigr)\xi(T).
+\]
+Since \(\xi\) is arbitrary subject only to \(\xi(0)=0\), it follows that
+\[
+\dot p^*(t)=-H_x\bigl(t,x^*(t),u^*(t),p^*(t)\bigr)
+\quad\text{for a.e. } t\in[0,T],
+\]
+and
+\[
+p^*(T)=\phi'\bigl(x^*(T)\bigr).
+\]
+
+Finally, perturbing \(u^*\) by \(\varepsilon v\), with arbitrary \(v\in \cU\), gives
+\[
+0
+=
+\lim_{\varepsilon\to 0}
+\frac{L(x^*,u^*+\varepsilon v,p^*)-L(x^*,u^*,p^*)}{\varepsilon}
+=
+\int_0^T H_u\bigl(t,x^*(t),u^*(t),p^*(t)\bigr)v(t)\,dt.
+\]
+Choosing
+\[
+v(t)\coloneqq H_u\bigl(t,x^*(t),u^*(t),p^*(t)\bigr),
+\]
+we obtain
+\[
+0
+=
+\int_0^T H_u\bigl(t,x^*(t),u^*(t),p^*(t)\bigr)^2\,dt,
+\]
+and therefore
+\[
+H_u\bigl(t,x^*(t),u^*(t),p^*(t)\bigr)=0
+\quad\text{for a.e. } t\in[0,T].
+\]
+\end{proof}
+
+\subsection{Optimizer + Convexity $\implies$ FOC}
+\begin{theorem}
+Suppose $(x^*, u^*)$ solves \eqref{eq:CP}. Define $p^*$ as the solution to the adjoint equation
+\begin{equation}\tag{AE}
+\dot{p}^*(t)=-H_x\bigl(t,x^*(t),u^*(t),p^*(t)\bigr),
+\qquad
+p^*(T)=\phi'\bigl(x^*(T)\bigr),
+\end{equation}
+Note that a solution exists because the ODE is linear with $(x^*, u^*)$ fixed. Then, $(x^*,u^*,p^*)$ satisfies the stationarity condition
+\begin{equation}\tag{SC}
+0=H_u\bigl(t,x^*(t),u^*(t),p^*(t)\bigr).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Suppose \((x^*,u^*)\) is optimal. Let \(v\in \cU\) be any other admissible control. Then
+\[
+0=\lim_{\varepsilon\to 0}\frac{J(u^*+\varepsilon v)-J(u^*)}{\varepsilon}
+\]
+and hence
+\begin{equation}
+0
+=
+\int_0^T \Bigl[
+\ell_x\bigl(t,x^*(t),u^*(t)\bigr)\,\xi(t)
++
+\ell_u\bigl(t,x^*(t),u^*(t)\bigr)\,v(t)
+\Bigr]\,dt
++
+\phi'\bigl(x^*(T)\bigr)\,\xi(T),
+\end{equation}
+where \(\xi\) is the variational state solving the linear ODE
+\[
+\dot{\xi}(t)
+=
+b_x\bigl(t,x^*(t),u^*(t)\bigr)\,\xi(t)
++
+b_u\bigl(t,x^*(t),u^*(t)\bigr)\,v(t),
+\qquad
+\xi(0)=0.
+\]
+
+To introduce the adjoint equation, we begin with the identity
+\[
+p^*(T)\,\xi(T)
+=
+\int_0^T \dot{p}^*(t)\,\xi(t)\,dt
++
+\int_0^T p^*(t)\,\dot{\xi}(t)\,dt,
+\]
+which is, in light of \eqref{eq:adjoint},
+\[
+\phi'\bigl(x^*(T)\bigr)\,\xi(T)
+=
+-\int_0^T H_x\bigl(t,x^*(t),u^*(t),p^*(t)\bigr)\,\xi(t)\,dt
++
+\int_0^T p^*(t)\,\dot{\xi}(t)\,dt.
+\]
+Substituting this back into the first-order condition, we obtain
+\[
+0
+=
+\int_0^T H_u\bigl(t,x^*(t),u^*(t),p^*(t)\bigr)\,v(t)\,dt.
+\]
+Choosing
+\[
+v(t)=H_u\bigl(t,x^*(t),u^*(t),p^*(t)\bigr)
+\]
+yields
+\[
+0
+=
+\int_0^T \Bigl(H_u\bigl(t,x^*(t),u^*(t),p^*(t)\bigr)\Bigr)^2\,dt.
+\]
+Therefore,
+\[
+H_u\bigl(t,x^*(t),u^*(t),p^*(t)\bigr)=0
+\qquad \text{for a.e. } t.
+\]
+\end{proof}
+
+\end{document}

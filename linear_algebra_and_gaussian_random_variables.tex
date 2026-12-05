@@ -1,0 +1,249 @@
+\documentclass[12pt]{article}
+
+\input{preamble.sty}
+
+\title{Lecture Notes: Linear Algebra and Gaussian Random Variables}
+\author{Lu Vy}
+\date{This version: \today}
+
+\begin{document}
+\maketitle
+
+\section{Introduction}
+\begin{definition}
+A family of random variables $\del{X_1,\dots,X_n}$ is said to be \textit{jointly Gaussian} if every real linear combination $\sum_{i=1}^{n}a_i X_i$ has a Gaussian distribution, allowing degenerate Gaussian distributions.
+\end{definition}
+
+By degenerate Gaussian distributions, we mean distributions of the form $\cN(m,0)$, which is the Dirac mass at $m \in \R$. This inclusion is essential, for if $X$ is Gaussian and $Y = m-X$, then the pair $(X,Y)$ is jointly Gaussian, and $X+Y=m$ almost surely.
+
+\begin{example}
+Even if $X$ and $Y$ are each Gaussian, the pair $(X,Y)$ need not be jointly Gaussian. Consider $X \sim \cN(0,1)$ and $Y := \sigma X$, where
+\[
+\sigma = 
+\begin{cases}
+1 & \text{with probability $1/2$} \\
+-1 & \text{with probability $1/2$} 
+\end{cases}
+\]
+is independent of $X$. Then,
+\[
+X + Y = 
+\begin{cases}
+2X & \text{with probability $1/2$} \\
+0 & \text{with probability $1/2$} 
+\end{cases}
+\]
+which is not Gaussian because it has a mass of $1/2$ at $0$.
+\end{example}
+
+\section{The Gaussian Projection Theorem}
+
+\begin{theorem}
+Let \(X \sim \cN(\mu_X,\Sigma_X)\) and \(Y \sim \cN(\mu_Y,\Sigma_Y)\) be Gaussian vectors in
+\(\R^n\) and \(\R^m\), respectively. Suppose that \((X,Y)\) is jointly Gaussian. Then
+\begin{align*}
+\E[X \mid Y]
+&= \mu_X + \Sigma_{XY}\Sigma_Y^{-1}(Y-\mu_Y), \\
+\var(X \mid Y)
+&= \Sigma_X - \Sigma_{XY}\Sigma_Y^{-1}\Sigma_{YX},
+\end{align*}
+where
+\[
+\Sigma_{XY}
+=
+\begin{bmatrix}
+\cov(X_1,Y_1) & \cdots & \cov(X_1,Y_m) \\
+\vdots & \ddots & \vdots \\
+\cov(X_n,Y_1) & \cdots & \cov(X_n,Y_m)
+\end{bmatrix},
+\qquad
+\Sigma_{YX} = \Sigma_{XY}^{\top}.
+\]
+\end{theorem}
+
+\begin{proof}
+Define
+\[
+Z \coloneqq X-\mu_X-\Sigma_{XY}\Sigma_Y^{-1}(Y-\mu_Y).
+\]
+Since \((X,Y)\) is jointly Gaussian, the pair \((Z,Y)\) is jointly Gaussian. Moreover,
+\begin{align*}
+\cov(Z,Y)
+&= \cov\!\del{X-\mu_X-\Sigma_{XY}\Sigma_Y^{-1}(Y-\mu_Y),Y} \\
+&= \cov(X,Y)-\Sigma_{XY}\Sigma_Y^{-1}\cov(Y,Y) \\
+&= \Sigma_{XY}-\Sigma_{XY}\Sigma_Y^{-1}\Sigma_Y \\
+&= 0.
+\end{align*}
+Thus \(Z\) and \(Y\) are independent.
+
+Also, \(\E[Z]=0\) and
+\begin{align*}
+\var(Z)
+&= \var\!\del{X-\Sigma_{XY}\Sigma_Y^{-1}Y} \\
+&= \Sigma_X-\Sigma_{XY}\Sigma_Y^{-1}\Sigma_{YX}.
+\end{align*}
+
+Now
+\[
+X=\mu_X+\Sigma_{XY}\Sigma_Y^{-1}(Y-\mu_Y)+Z,
+\]
+so for any \(t\in\R^n\),
+\begin{align*}
+\E\!\sbr{e^{t^{\top} X}\,\middle|\, Y}
+&= \E\!\sbr{\exp\!\del{t^{\top}\mu_X+t^{\top}\Sigma_{XY}\Sigma_Y^{-1}(Y-\mu_Y)+t^{\top} Z}\,\middle|\, Y} \\
+&= \exp\!\del{t^{\top}\mu_X+t^{\top}\Sigma_{XY}\Sigma_Y^{-1}(Y-\mu_Y)}
+   \E\!\sbr{e^{t^{\top} Z}\,\middle|\, Y} \\
+&= \exp\!\del{t^{\top}\mu_X+t^{\top}\Sigma_{XY}\Sigma_Y^{-1}(Y-\mu_Y)}
+   \E\!\sbr{e^{t^{\top} Z}} \\
+&= \exp\!\del{
+    t^{\top}\!\del{\mu_X+\Sigma_{XY}\Sigma_Y^{-1}(Y-\mu_Y)}
+    +\frac{1}{2} t^{\top}\!\del{\Sigma_X-\Sigma_{XY}\Sigma_Y^{-1}\Sigma_{YX}}t
+}.
+\end{align*}
+This is the moment generating function of a Gaussian random vector with mean
+\[
+\mu_X+\Sigma_{XY}\Sigma_Y^{-1}(Y-\mu_Y)
+\]
+and covariance matrix
+\[
+\Sigma_X-\Sigma_{XY}\Sigma_Y^{-1}\Sigma_{YX}.
+\]
+Therefore,
+\[
+X \mid Y \sim \cN\!\del{
+    \mu_X+\Sigma_{XY}\Sigma_Y^{-1}(Y-\mu_Y),
+    \Sigma_X-\Sigma_{XY}\Sigma_Y^{-1}\Sigma_{YX}
+},
+\]
+which proves the theorem.
+\end{proof}
+
+\section{Quadratic Forms and Chi Squares}
+\begin{lemma}
+The eigenvalues of an idempotent matrix are either $0$ or $1$.
+\end{lemma}
+
+\begin{proof}
+Let $\bx$ be an eigenvector of $\bA$ so that $\bA\bx = \lambda \bx$. Left multiplying by $\bA$, we get
+\[
+\bA^2\bx = \lambda \bA\bx.
+\]
+But $\bA^2\bx = \bA\bx$ because $\bA$ is idempotent and $\bA\bx = \lambda \bx$ because $\bx$ is an eigenvector, so this becomes
+\[
+\lambda\bx = \lambda^2\bx
+\]
+which is
+\[
+\lambda(1-\lambda)\bx = {\bf 0}.
+\]
+Since $\bx \neq {\bf 0}$, this means $\lambda = 0$ or $\lambda = 1$.
+\end{proof}
+
+\begin{lemma}
+If $\bz = \del{Z_1,\dots,Z_n}^{\top} \sim \cN({\bf 0}, \bI)$ and $\bQ \in \R^{n \times n}$ is orthogonal, $\bQ\bz \sim \cN({\bm 0}, \bI)$.
+\end{lemma}
+
+\begin{proof}
+Since $Z_1,\dots,Z_n$ are jointly Gaussian, any linear transformation of them will also be jointly Gaussian. Also, note that
+\[
+\E[\bQ\bz] = \bQ\E[\bz] = \bQ\bm{0} = \bm{0}
+\]
+and
+\[
+\var(\bQ\bz) = \bQ\var(\bz)\bQ^{\top} = \bQ\bI\bQ^{\top} = \bQ\bQ^{\top} = \bI.
+\]
+\end{proof}
+
+\begin{theorem}
+\label{thm:rank_df}
+If $\bz = \del{Z_1,\dots,Z_n}^{\top} \sim \cN(\bm{0},\bI)$ and $\bA \in \R^{n \times n}$ is symmetric and idempotent, then $\bz^{\top}\bA\bz \sim \chi^2_k$, where $k = \rank \bA = \tr \bA$.
+\end{theorem}
+
+\begin{proof}
+Since $\bA$ is symmetric, we can decompose it as $\bA = \bQ \bLambda \bQ^{\top}$, where $\bQ$ is orthogonal and $\bLambda$ is diagonal. Thus
+\[
+\bz^{\top}\bA\bz = (\bQ^{\top}\bz)^{\top}\bLambda(\bQ^{\top}\bz).
+\]
+From the preceding lemma, we know that $\bQ^{\top}\bz \sim \cN(\bm{0},\bI)$. Denote $\big(\tilde{Z}_1,\dots,\tilde{Z}_n\big)^{\top} = \bQ^{\top}\bz$. Then,
+\[
+\bz^{\top}\bA\bz = \sum_{i=1}^{n}\lambda_i \tilde{Z}_i^2
+\]
+but each $\tilde{Z}_i^2 \sim \chi^2_1$ and $\lambda_i$ is either $0$ or $1$ since $\bA$ is idempotent, so exactly $k = \rank A = \tr A$ of the $\tilde{Z}_i^2$ contribute to the sum. Thus $\sum_{i=1}^{n}\lambda_i \tilde{Z}_i^2 \sim \chi^2_k$.
+\end{proof}
+
+Which matrices are symmetric and idempotent? Orthogonal projection matrices.
+
+\begin{definition}
+Let $\bx_1,\dots,\bx_k \in \R^{n}$. The orthogonal projection of $\by \in \R^n$ onto $\Span\!\cbr{\bx_1,\dots,\bx_n}$ is the point $\bz \in \Span\!\cbr{\bx_1,\dots,\bx_k}$ which minimizes $\bz \mapsto \lVert \by - \bz \rVert^2$.
+\end{definition}
+
+\begin{theorem}
+When $\bx_1,\dots,\bx_k \in \R^{n}$ are linearly independent, the orthogonal projection of $\by \in \R^n$ onto $\Span\!\cbr{\bx_1,\dots,\bx_n}$ is given by
+\[
+\bX(\bX^{\top}\bX)^{-1}\bX^{\top}\by
+\]
+where $\bX$ is the $n \times k$ matrix whose columns are $\bx_1,\dots,\bx_k$.
+\end{theorem}
+
+\begin{example}
+The usual uncentered sum of squares $\sum_{i=1}^n Z_i^2$ can be written as $\bz^{\top}\bI\bz$. Here, $\bI$ satisfies the role of $\bA$ because it is symmetric and idempotent. Since $\rank \bI = n$, \Cref{thm:rank_df} asserts that $\sum_{i=1}^n Z_i^2 \sim \chi^2_n$, which is consistent with statistical theory.
+\end{example}
+
+\subsection{The Sample Mean}
+The sample mean $\bar{Z} = \frac{1}{n}\sum_{i=1}^n Z_i$ has an interpretation in terms of orthogonal projections.
+
+\begin{lemma}
+Fix $\omega \in \Omega$, so that $\bz(\omega) = \big(Z_1(\omega),\dots,Z_n(\omega)\big)^{\top}$ is a fixed vector in $\R^n$. Then, $\bar{Z}(\omega)\bone = \big(\bar{Z}(\omega),\dots,\bar{Z}(\omega)\big)^{\top}$ is the orthogonal projection of $\bz(\omega)$ (in the $\R^n$ sense) onto $\Span\!\cbr{\bone}$.
+\end{lemma}
+
+\begin{proof}
+Write
+\[
+\bar{Z}(\omega) = \frac{1}{n}\sum_{i=1}^{n}Z_i(\omega) = \frac{1}{n}\bone^{\top}\bz(\omega) = \frac{1}{\bone^{\top}\bone}\bone^{\top}\bz(\omega) = (\bone^{\top}\bone)^{-1}\bone^{\top}\bz(\omega).
+\]
+Left multiplying by $\bone$ yields
+\[
+\bar{Z}(\omega)\bone = \underbrace{\bone(\bone^{\top}\bone)^{-1}\bone^{\top}}_{\bP_{\bone}}\bz(\omega).
+\]
+\end{proof}
+
+Now that we have introduced the orthogonal projection matrix $\bP_{\bone}$, we will next show that the decomposition
+\[
+\sum_{i=1}^n Z^2_i = \sum_{i=1}^n(Z_i - \bar{Z})^2 + n\bar{Z}^2
+\]
+corresponds exactly to
+\[
+\bz^{\top}\bz = \bz^{\top}(\bI - \bP_{\bone})\bz + \bz^{\top}\bP_{\bone}\bz.
+\]
+
+\begin{theorem}
+$n\bar{Z}^2 = \bz^{\top}\bP_{\bone}\bz$ and so has distribution $\chi^2_1$.
+\end{theorem}
+
+\begin{proof}
+We left multiply $\bar{Z}\bone = \bP_{\bone}\bz$ again by $\bz^{\top}$ to obtain
+\[
+n\bar{Z}^2 = \bz^{\top}\bP_{\bone}\bz.
+\]
+This is a quadratic form around the orthogonal projection matrix $\bP_{\bone}$, which is a matrix of rank 1. \Cref{thm:rank_df} says that $n\bar{Z}^2 \sim \chi^2_1$.
+\end{proof}
+
+\begin{remark}
+This is consistent with statistical theory: since $\bar{Z} \sim \cN(0,\frac{1}{n})$,
+\[
+\frac{\bar{Z}-0}{1/\sqrt{n}} \sim \cN(0,1) \implies \underbrace{\del{\frac{\bar{Z}-0}{1/\sqrt{n}}}^2}_{n\bar{Z}^2} \sim \chi^2_1
+\]
+\end{remark}
+
+\begin{theorem}
+$\sum_{i=1}^{n}(Z_i-\bar{Z})^2 = \bz^{\top}(\bI-\bP_{\bone})\bz$ and so has distribution $\chi^2_{n-1}$
+\end{theorem}
+
+\begin{proof}
+Write
+\[
+\sum_{i=1}^{n} = (\bz - \bar{Z}\bone)^{\top}(\bz - \bar{Z}\bone)
+\]
+\end{proof}
+
+\end{document}

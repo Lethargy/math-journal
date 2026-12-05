@@ -1,0 +1,365 @@
+\documentclass[12pt]{article}
+
+\title{Lecture Notes : Linear Algebra}
+\author{Lu Vy}
+\date{this version: \today}
+\input{preamble.sty}
+
+\begin{document}
+\maketitle
+\begin{definition}
+A \textit{field} is a set $\F$ equipped with two binary operations
+\[
++ \colon \F \times \F \to \F
+\qquad\text{and}\qquad
+\cdot \colon \F \times \F \to \F,
+\]
+called \textit{addition} and \textit{multiplication}, respectively.
+These operations satisfy the following axioms:
+\begin{enumerate}
+    \item additive associativity: 
+    \begin{equation}
+    \label{f-add-assoc}
+    \tag{F1}
+    \text{For all $a,b,c \in \F$, \qquad $(a+b)+c=a+(b+c)$}
+    \end{equation}
+    
+    \item zero element:
+    \begin{equation}
+    \label{f-add-id}
+    \tag{F2}
+    \text{There exists $0\in\F$ such that for all $a \in \F$, $a+0=a$.}
+    \end{equation}
+    
+    \item additive inverse:
+    \begin{equation}
+    \label{f-add-inv}
+    \tag{F3}
+    \text{For every $a\in\F$, there exists $-a\in\F$ such that $a+(-a)=0$.}
+    \end{equation}
+    
+    \item additive commutativity:
+    \begin{equation}
+    \label{f-add-com}
+    \tag{F4}
+    \text{For all $a,b\in\F$, \qquad $a+b=b+a$.}
+    \end{equation}
+    
+    \item multiplicative associativity:
+    \begin{equation}
+    \label{f-mul-assoc}
+    \tag{F5}
+    \text{For all $a,b,c\in\F$, \qquad $(ab)c=a(bc)$.}
+    \end{equation}
+    
+    \item one element:
+    \begin{equation}
+    \label{f-mul-id}
+    \tag{F6}
+    \text{There exists $1\in\F$, with $1\neq 0$, such that for every $a \in \F$, $1a=a$.}
+    \end{equation}
+    
+    \item multiplicative inverse:
+    \begin{equation}
+    \label{f-mul-inv}
+    \tag{F7}
+    \text{For every $a\in\F$ with $a\neq 0$, there exists
+    $a^{-1}\in\F$ such that $aa^{-1} = 1$.}
+    \end{equation}
+    
+    \item multiplicative commutativity:
+    \begin{equation}
+    \label{f-mul-com}
+    \tag{F8}
+    \text{For all $a,b \in \F$, \qquad $ab=ba$.}
+    \end{equation}
+    
+    \item distributivity:
+    \begin{equation}
+    \label{f-dist}
+    \tag{F9}
+    \text{For all $a,b,c\in\F$, \qquad $a(b+c)=ab+ac$.}
+    \end{equation}
+\end{enumerate}
+\end{definition}
+
+\begin{example}
+The rational numbers $\Q$, real numbers $\R$, and complex numbers $\C$
+are fields under the usual operations of addition and multiplication.
+\end{example}
+
+\begin{example}
+Take the set $\F_2 = \{0,1\}$. Define addition by
+\[
+0 + 0 = 0, \qquad 0 + 1 = 1, \qquad 1 + 0 = 1, \qquad 1 + 1 = 0
+\]
+and multiplication by
+\[
+0 \cdot 0 = 0, \qquad 0 \cdot 1 = 0, \qquad 1 \cdot 0 = 0, \qquad 1 \cdot 1 = 1.
+\]
+Then $\F_2$, equipped with these operations, is a field called the
+\textit{field with two elements}, or the \textit{Boolean field}.
+Notice that $1+1=0$, so $-1=1$ in $\F_2$.
+\end{example}
+
+\begin{example}
+Let $p\in\N$ be prime and set $\F_p=\{0,\ldots,p-1\}$. For $a,b\in\F_p$, define
+\[
+a\oplus b := (a+b)\bmod p,
+\qquad
+a\odot b := (ab)\bmod p.
+\]
+Then $\F_p$, equipped with addition $\oplus$ and multiplication $\odot$,
+is a field, called the \textit{finite field of order $p$}.
+
+We need $p$ to be prime so that every nonzero element has a
+multiplicative inverse. Indeed, if $a\in\F_p$ is nonzero, then
+$\gcd(a,p)=1$, so B\'ezout's identity gives integers $m$ and $n$ such that $ma+np=1$. Consequently, $ma\equiv1\pmod p$, so $m\bmod p$ is a multiplicative
+inverse of $a$. When $p=2$, this construction gives the Boolean field
+$\F_2$.
+\end{example}
+
+\begin{definition}
+A \textit{vector space} over a field $\F$ is a set $\cV$ equipped with
+two maps
+\[
+\begin{aligned}
++ \colon \cV\times\cV &\longrightarrow \cV \\
+(\bu,\bv)&\longmapsto \bu+\bv
+\end{aligned}
+\qquad \qquad \qquad
+\begin{aligned}
+\cdot \colon \F\times\cV &\longrightarrow \cV,\\
+(c,\bv)&\longmapsto c\cdot\bv
+\end{aligned}
+\]
+called \textit{vector addition} and \textit{scalar multiplication},
+respectively. We usually suppress the multiplication symbol and write
+$c\bv$ in place of $c\cdot\bv$. These operations satisfy the following
+axioms:
+\begin{enumerate}
+\item additive associativity:
+\begin{equation}
+\label{v-add-assoc}
+\tag{V1}
+\text{For all $\bu, \bv, \bw \in \cV$, \qquad $(\bu + \bv) + \bw = \bu + (\bv + \bw)$.}
+\end{equation}
+
+\item zero vector:
+\begin{equation}
+\label{v-add-id}
+\tag{V2}
+\text{There exists ${\bf 0} \in \cV$ such that for all $\bv \in \cV$, \qquad $\bv + {\bf 0} = \bv$.}
+\end{equation}
+
+\item additive inverse:
+\begin{equation}
+\label{v-add-inv}
+\tag{V3}
+\text{For each $\bv \in \cV$, there exists $(-\bv) \in \cV$ such that $\bv + (-\bv) = {\bf 0}$.}
+\end{equation}
+
+\item additive commutativity:
+\begin{equation}
+\label{v-add-com}
+\tag{V4}
+\text{For every $\bv,\bu \in \cV$, \qquad $\bu + \bv = \bv + \bu$.}
+\end{equation}
+
+\item multiplicative associativity:
+\begin{equation}
+\label{v-mul-assoc}
+\tag{V5}
+\text{For all $a,b\in \F$  and $\bv \in \cV$, \qquad $a(b\bv) = (ab) \bv$.}
+\end{equation}
+
+\item multiplicative identity:
+\begin{equation}
+\label{v-mul-id}
+\tag{V6}
+\text{For each $\bv \in \cV$, \qquad $1 \cdot \bv = \bv$.}
+\end{equation}
+
+\item distributivity over vector addition:
+\begin{equation}
+\label{v-add-dist}
+\tag{V7}
+\text{For all $a \in \F$  and $\bu,\bv \in \cV$, \qquad $a (\bu + \bv) = a\bu + a\bv$.}
+\end{equation}
+
+\item distributivity over scalar addition:
+\begin{equation}
+\label{v-scal-dist}
+\tag{V8}
+\text{For all $a,b \in \F$  and $\bv \in \cV$, \qquad $(a+b)\bv = a\bv + b\bv$.}
+\end{equation}
+\end{enumerate}
+\end{definition}
+
+\begin{proposition}
+\label{prop:zero-element-unique}
+The zero vector ${\bf 0} \in \cV$ in \eqref{v-add-id} is unique.
+\end{proposition}
+
+\begin{proof}
+Suppose there are two zero elements, ${\bf 0}$ and ${\bf 0}'$. Then,
+\begin{align*}
+\mathbf{0} &= \mathbf{0} + \mathbf{0}' & \eqref{v-add-id} \\
+&= \mathbf{0}' + \mathbf{0} & \eqref{v-add-com} \\
+&= \mathbf{0}' & \eqref{v-add-id}
+\end{align*}
+\end{proof}
+
+\begin{proposition}
+\label{prop:additive-inverse-unique}
+For each $\bv \in \cV$, the additive inverse $(-\bv) \in \cV$ in \eqref{v-add-inv} is unique.
+\end{proposition}
+
+\begin{proof}
+Fix $\bv \in \cV$. Suppose $\bv$ has two additive inverses, $(-\bv)$ and $(-\bv)'$. Then,
+\begin{align*}
+(-\bv) &= (-\bv) + \mathbf{0} && \eqref{v-add-id} \\
+&= (-\bv) + \del{\bv + (-\bv)'} && \text{$(-\bv)'$ is an additive inverse} \\
+&= \del{(-\bv) + \bv} + (-\bv)' && \eqref{v-add-assoc} \\
+&= \del{\bv + (-\bv)} + (-\bv)' && \eqref{v-add-com} \\
+&= \mathbf{0} + (-\bv)' && \text{$(-\bv)$ is an additive inverse} \\
+&= (-\bv)' + \mathbf{0} && \eqref{v-add-com} \\
+&= (-\bv)' && \eqref{v-add-id}
+\end{align*}
+\end{proof}
+
+\begin{proposition}
+\label{prop:additive-idempotent-is-zero}
+If $\bv \in \cV$ satisfies $\bv + \bv = \bv$, then $\bv = \mathbf{0}$.
+\end{proposition}
+
+\begin{proof}
+By \eqref{v-add-inv}, $\bv$ admits an additive inverse in $\cV$. Call it $-\bv$. Then,
+\begin{align*}
+\mathbf{0} &= \bv + (-\bv) && \eqref{v-add-inv} \\
+&= (\bv + \bv) + (-\bv) && \text{assumption} \\
+&= \bv + \del{\bv + (-\bv)} && \eqref{v-add-assoc} \\
+&= \bv + \mathbf{0} && \eqref{v-add-inv} \\ 
+&= \bv  && \eqref{v-add-id}
+\end{align*}
+\end{proof}
+
+\begin{proposition}
+\label{prop:zero-scalar-times-vector}
+For each $\bv \in \cV$, $0 \bv = \mathbf{0}$.
+\end{proposition}
+Before we prove the above proposition, let us discuss exactly what is claimed. By axiom \eqref{v-add-id}, every vector space $\cV$ has a zero vector $\mathbf{0} \in \cV$. Proposition~\ref{prop:zero-element-unique} says there is exactly one such zero vector. Proposition~\ref{prop:zero-scalar-times-vector} says that this zero vector coincides with the vector $0 \bv$, where $\bv \in \cV$ is completely arbitrary and $0 \in \F$ is the zero element from the underlying field.
+
+\begin{proof}
+Fix $\bv \in \cV$. Then,
+\begin{align*}
+0 \bv &= (0+0)\bv && \eqref{f-add-id} \\
+&= 0\bv + 0\bv && \eqref{v-scal-dist}
+\end{align*}
+Invoking \Cref{prop:additive-idempotent-is-zero} gives $0\bv = \mathbf{0}$.
+\end{proof}
+
+\begin{proposition}
+\label{prop:scalar-times-zero-vector}
+For each $a \in \F$, $a \mathbf{0} = \mathbf{0}$.
+\end{proposition}
+
+\begin{proof}
+Fix $a \in \F$. Then,
+\begin{align*}
+a\mathbf{0} &= a(\mathbf{0} + \mathbf{0}) && \eqref{v-add-id} \\
+&= a\mathbf{0} + a\mathbf{0} && \eqref{v-add-dist}.
+\end{align*}
+Invoking \Cref{prop:additive-idempotent-is-zero} gives $a\mathbf{0}= \mathbf{0}$.
+\end{proof}
+
+\begin{proposition}
+\label{prop:negative-one-additive-inverse}
+For each $\bv \in \cV$, $(-1)\bv = -\bv$.
+\end{proposition}
+
+\begin{proof}
+Fix $\bv \in \cV$. Then,
+\begin{align*}
+\bv + (-1)\bv &= 1\bv + (-1)\bv && \eqref{v-mul-id} \\
+&= \del{1 + (-1)}\!\bv && \eqref{v-scal-dist} \\
+&= 0\bv && \eqref{f-add-inv} \\
+&= \mathbf{0}. && \text{Proposition~\ref{prop:zero-scalar-times-vector}}
+\end{align*}
+Thus $(-1)\bv$ is an additive inverse of $\bv$. Since additive inverses are unique by \Cref{prop:additive-inverse-unique}, $(-1)\bv = -\bv$.
+\end{proof}
+
+\begin{proposition}
+For each $\bv \in \cV$, $-(-\bv) = \bv$.
+\end{proposition}
+
+\begin{proof}
+Fix $\bv \in \cV$. Then,
+\begin{align*}
+\mathbf{0} &= \bv + (-\bv) && \eqref{v-add-inv} \\
+&= (-\bv) + \bv && \eqref{v-add-com}
+\end{align*}
+so $\bv$ is an additive inverse of $(-\bv)$. Since additive inverses are unique by \Cref{prop:additive-inverse-unique}, $\bv = -(-\bv)$.
+\end{proof}
+
+\begin{definition}
+Let $\cV$ be a vector space over a field $\F$. A subset
+$\cU\subseteq\cV$ is called a \textit{subspace} of $\cV$ if $\cU$ is
+itself a vector space over $\F$ under the vector addition and scalar
+multiplication inherited from $\cV$.
+\end{definition}
+
+\begin{theorem}
+Let $\cV$ be a vector space over a field $\F$. Then, $\cU \subset \cV$ is a subspace if and only if
+\begin{enumerate}
+\item $\cU$ contains the zero vector:
+\begin{equation}
+\label{eq:u-zero}
+\tag{U1}
+\mathbf{0} \in \cU
+\end{equation}
+\item $\cU$ is closed under addition:
+\begin{equation}
+\label{eq:u-add-closed}
+\tag{U2}
+\text{If $\bu \in \cU$ and $\bw \in \cU$, then $\bu + \bw \in \cU$.}
+\end{equation}
+\item $\cU$ is closed under scalar multiplication:
+\begin{equation}
+\label{eq:u-mul-closed}
+\tag{U3}
+\text{If $a \in \F$ and $\bu \in \cU$, then $a\bu\in \cU$.}
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+First assume $\cU \subset \cV$ is a subspace. We verify the three above properties as follows:
+\begin{enumerate}
+\item[\eqref{eq:u-zero}] Since $\cU$ is a vector space, $\mathbf{0} \in \cU$ by \eqref{v-add-id}.
+\item[\eqref{eq:u-add-closed}] Let $\bu,\bw \in \cU$. Since $\cU$ inherits vector addition from $\cV$, $\bu + \bw \in \cU$.
+\item[\eqref{eq:u-mul-closed}] Let $a \in \F$ and $\bu \in \cU$. Since $\cU$ inherits scalar multiplication from $\cV$, $a\bu \in \cU$.
+\end{enumerate}
+Now assume $\cU \subset \cV$ satisfies \eqref{eq:u-zero}, \eqref{eq:u-add-closed}, and \eqref{eq:u-mul-closed}. Then, the maps
+\[
+\begin{aligned}
++ \colon \cU \times\cU &\longrightarrow \cU \\
+(\bu,\bv)&\longmapsto \bu+\bv
+\end{aligned}
+\qquad \qquad \qquad
+\begin{aligned}
+\cdot \colon \F\times\cU &\longrightarrow \cU,\\
+(c,\bv)&\longmapsto c\cdot\bv
+\end{aligned}
+\]
+are well defined due to \eqref{eq:u-add-closed} and \eqref{eq:u-mul-closed}. We verify the vector space axioms:
+\begin{enumerate}
+\item[\eqref{v-add-assoc}] Let $\bu,\bv,\bw \in \cU$. Since $\cU \subset \cV$, we have $\bu,\bv,\bw \in \cV$. Since $\cV$ is a vector space, \eqref{v-add-assoc} applied to $\cV$ yields $(\bu + \bv) + \bw = \bu + (\bv + \bw)$. This establishes \eqref{v-add-assoc} for $\cU$.
+\item[\eqref{v-add-id}] This follows from \eqref{eq:u-add-closed}.
+\item[\eqref{v-add-inv}] Let $\bu \in \cU$. Then, $(-1)\bu \in \cU$ by \eqref{eq:u-mul-closed}. Moreover, $(-1)\bu = -\bu$ by \eqref{prop:negative-one-additive-inverse}.
+\item[\eqref{v-add-com}] Let $\bu,\bw \in \cU$. Since $\cU \subset \cV$, we have $\bu,\bw \in \cV$. Since $\cV$ is a vector space, $(\bu + \bv) + \bw = \bu + (\bv + \bw)$ by \eqref{v-add-com}.
+\item[\eqref{v-mul-assoc}] Let $a,b\in\F$ and $\bu \in \cU$.
+\end{enumerate}
+\end{proof}
+
+\end{document}

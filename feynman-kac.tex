@@ -1,0 +1,194 @@
+\documentclass[12pt]{article}
+\input{preamble.sty}
+
+\title{Feynman-Kac Representation}
+\author{Lu Vy}
+
+\begin{document}
+\maketitle
+\section{Introduction}
+To explain the Feynman-Kac representation theorem, it is best to start with examples.
+\begin{example}
+\label{cOMb1EJSNr}
+Consider the PDE
+\begin{align*}
+\dpd{u}{t} + \frac{1}{2}\dpd[2]{u}{x} &= 0, \qquad (t,x) \in (0,T) \times \R \\
+u(T,x) &= x^2
+\end{align*}
+To solve this, suppose the solution $u(t,x)$ exists. Take a Brownian motion $\cbr{B_t}$ and evaluate $u$ at $(t,B_t)$ to create the process $u(t,B_t)$. From Ito's lemma, $u(t,B_t)$ evolves according to
+\[
+\dif u(t,B_t) = \underbracket{\bigg(\dpd{u}{t}\!(t,B_t) + \frac{1}{2}\dpd[2]{u}{x}(t,B_t)\bigg)}_{0}\dif t + \dpd{u}{x}(t,B_t)\dif B_t.
+\]
+We integrate the above from $s \in (0,T)$ to $T$ and find
+\[
+\underbracket{u(T,B_T)}_{B_T^2} - u(s,B_s) = \int_s^T \dpd{u}{x}\!(t,B_t)\dif B_t.
+\]
+Next, apply $\E[\,\cdot \mid B_s = x]$ to both sides to obtain
+\begin{equation}
+\label{l21SeMVJwX}
+\E\big[B^2_T \,\big|\, B_s = x\big] - \underbracket{\E\big[u(s,B_s) \,\big|\, B_s = x\big]}_{u(s,x)} = \underbracket{\E\biggl[\int_s^T \dpd{u}{x}\!(t,B_t)\dif B_t \,\bigg|\, B_s = x\biggr]}_{0}.
+\end{equation}
+In this way, we obtain the \textit{Feynman-Kac representation}
+\[
+u(s,x) = \E[B^2_T \mid B_s = x].
+\]
+Finally, recall that
+\[
+\var(B_T \mid B_s = x) = \E[B^2_T \mid B_s = x] - {\underbracket{\E[B_T \mid B_s = x]}_{x}}^2
+\]
+so that $\E[B^2_T \mid B_s = x] = x^2 + T - s$. Switching $s$ and $t$, we obtain the solution
+$$
+\boxed{u(t,x) = x^2 + T - t}
+$$
+\end{example}
+
+
+\begin{remark}
+If we replaced the terminal condition $u(T,x) = x^2$ with $u(T,x) = g(x)$, all of the steps above would be the same. We would arrive at $u(s,x) = \E[g(B_T) \mid B_s = x]$ instead of $u(s,x) = \E[B_T^2 \mid B_s = x]$.
+\end{remark}
+
+\begin{remark}
+In order to claim that the expectation vanishes in \eqref{l21SeMVJwX}, we would need to know that $\int_s^T \pd{u}{x}(t,B_t)\dif B_t$ is integrable, which is to say
+$$
+\E\Bigg[\bigg|\int_s^T \dpd{u}{x}\!(t,B_t)\dif B_t\bigg|\Bigg] < \infty.
+$$
+\end{remark}
+
+\begin{example}
+\label{YZSbYlemSf}
+Consider the PDE
+\begin{align*}
+\dpd{u}{t}\!(t,x) + \frac{1}{2}\dpd[2]{u}{x}\!(t,x) - u(t,x) &= 0 \\
+u(T,x) &= x^2.
+\end{align*}
+Multiply both sides of the PDE by the integrating factor $e^{-t}$ to obtain
+\[
+\dpd{}{t}\!\del{e^{-t}u(t,x)} + \frac{1}{2}\dpd[2]{}{x}\!\del{e^{-t}u(t,x)} = 0.
+\]
+This suggests the change of variables $v(t,x) := e^{-t}u(t,x)$, whereupon the PDE reads
+\begin{align*}
+\dpd{v}{t}\!(t,x) + \frac{1}{2}\dpd[2]{u}{x}\!(t,x) &= 0 \\
+v(T,x) &= e^{-T}x^2.
+\end{align*}
+This is precisely the form of \cref{cOMb1EJSNr} with $g(x) = e^{-T}x^2$. Thus, we know that
+\[
+v(t,x) = \E\!\sbr{e^{-T}B_T^2 \,\middle|\, B_t = x} = e^{-T}\del{x^2 + T - t},
+\]
+but $v(t,x) = e^{-t}u(t,x)$, and so
+\[
+\boxed{u(t,x) = e^{-(T-t)}(x^2 + T - t)}
+\]
+\end{example}
+
+\begin{example}
+Consider the PDE
+\begin{align*}
+\dpd{u}{t}\!\del{t,x} + \frac{1}{2}\dpd[2]{u}{x}\!(t,x) - xu(t,x) &= 0 \\
+u(T,x) &= 1.
+\end{align*}
+Let $\cbr{B_t}$ denote as before a standard Brownian motion, and $u(t,x)$ a solution to the above PDE. We compute
+\begin{equation}
+\label{sORYsBQ1tI}
+\dif u(t,B_t) = \underbracket{\del{\dpd{u}{t}\!(t,B_t) + \frac{1}{2}\dpd[2]{u}{x}\!(t,B_t)}}_{B_t u(t,B_t)}\dif t + \dpd{u}{x}\!(t,B_t)\dif B_t.
+\end{equation}
+Introducing the integrating factor
+\[
+\exp\!\del{-\int_0^t B_s \dif s},
+\]
+\cref{sORYsBQ1tI} becomes
+\[
+\dif\del{\exp\del{-\int_0^t B_s \dif s} u(t,B_t)} = \exp\del{-\int_0^t B_s \dif s} \dpd{u}{x}\!(t,B_t)\dif B_t.
+\]
+Integrating again from $r \in (0,T)$ to $T$, we find
+\[
+\begin{split}
+&\exp\!\del{-\int_0^T B_s \dif s}\underbracket{u(T,B_T)}_{1} - \exp\!\del{-\int_0^r B_s \dif s}u(r,B_r) \\ & \qquad = \int_r^T\exp\!\del{-\int_0^t B_s \dif s} \dpd{u}{x}\!(t,B_t)\dif B_t.
+\end{split}
+\]
+We apply $\E[\,\cdot \mid B_r = x]$ to both sides. The RHS integral vanishes, and after switching the dummy variable $r$ with $t$, we are left with
+\[
+u(t,x) = \E\!\sbr{\exp\!\del{-\int_t^T B_s \dif s} \,\middle|\, B_t = x}.
+\]
+This is the MGF of the random variable $\int_s^T B_s \dif s$ conditioned on $B_t = x$ and evaluated at $-1$. It turns out that conditioned on $\cbr{B_t = x}$,
+\begin{equation}
+\label{tIzoNWDNsF}
+\int_t^T B_s \dif s \sim \cN\!\del{x(T-t), \frac{1}{3}(T-t)^3},
+\end{equation}
+and so
+\[
+\boxed{u(t,x) = \exp\!\del{-x(T-t) + \frac{1}{6}(T-t)^3}}
+\]
+\end{example}
+
+\begin{remark}
+To show \eqref{tIzoNWDNsF}, first integrate by parts to obtain
+\[
+\int_t^T B_s \dif s = B_T T - B_t t - \int_t^T s \dif B_s
+\]
+by which we see that $\int_t^T B_s \dif s$ is Gaussian. Its mean is
+\[
+\E\!\sbr{\int_t^T B_s \dif s\,\middle|\, B_t = x} = \E\!\sbr{B_T T - B_t t - \int_t^T s \dif B_s\,\middle|\, B_t = x} = x(T-t).
+\]
+To compute its variance, introduce $0 = -B_t T + B_t T$, so that we may write
+\[
+B_T T - B_t t - \int_t^T s \dif B_s = B_t(T-t) + \int_t^T (T-s)\dif B_s.
+\]
+The point is that the summands are now independent, and we may compute
+\begin{align*}
+\var\!\del{B_t(T-t) + \int_t^T (T-s)\dif B_s\,\middle|\, B_t = x} &= 
+\var\!\del{\int_t^T (T-s)\dif B_s} \\
+&= \E\!\sbr{\del{\int_t^T (T-s)\dif B_s}^{2}} \\
+&= \E\!\sbr{\int_t^T (T-s)^2\dif s} \\
+&= \frac{1}{3}(T-t)^3.
+\end{align*}
+\end{remark}
+
+\begin{example}[Black-Scholes Equation]
+Consider the PDE
+\begin{align*}
+\dpd{V}{t}\!(t,s) + rs \dpd{V}{s}\!(t,s) + \frac{1}{2}\sigma^2 s^2 \dpd[2]{V}{s}\!(t,s) - rV\!(t,s) &= 0 \\
+V(T,s) &= \max\cbr{s-K,0}.
+\end{align*}
+Introduce as in \cref{YZSbYlemSf} the integrating factor $e^{-rt}$. The PDE reads
+\[
+\dpd{}{t}\!\del{e^{-rt}V(t,s)} + rs \dpd{}{s}\!\del{e^{-rt}V(t,s)} + \frac{1}{2}\sigma^2 s^2 \dpd[2]{}{s}\!\del{e^{-rt}V(t,s)} = 0 
+\]
+which suggests the change of variables $U(t,s) := e^{-rt}V(t,s)$. The PDE becomes
+\begin{align*}
+\dpd{U}{t}\!(t,s) + rs \dpd{U}{s}\!(t,s) + \frac{1}{2}\sigma^2 s^2 \dpd[2]{U}{s}\!(t,s) &= 0 \\
+U(T,s) &= e^{-rT}\max\cbr{s-K,0}.
+\end{align*}
+Now, let $\cbr{S_t}$ be a geometric Brownian motion which diffuses according to
+\[
+\dif S_t = r S_t \dif t + \sigma S_t \dif B_t.
+\]
+If $U$ is a solution to the PDE, then It\^o's lemma gives
+\[
+\dif U(t,S_t) = \underbracket{\del{\dpd{U}{t}\!(t,S_t) + rS_t \dpd{U}{s}\!(t,S_t) + \frac{1}{2}\sigma^2 S_t^2 \dpd[2]{U}{s}\!(t,S_t)}}_{0} \dif t + \sigma S_t\dpd{U}{s}\!(t,S_t)\dif B_t.
+\]
+Integrating from $r \in (0,T)$ to $T$, we find
+\[
+\underbracket{U(T,S_T)}_{e^{-rT}\max\cbr{S_T-K,0}} - U(r,S_r) = \int_r^T \sigma S_t\dpd{U}{s}\!(t,S_t)\dif B_t.
+\]
+Applying $\E[\,\cdot \mid S_t = s]$, the stochastic integral vanishes, and are are left with
+\[
+U(t,s) = \E\!\sbr{e^{-rT}\max\!\cbr{S_T - K, 0} \,\middle|\, S_t = s},
+\]
+or, since $U(t,s) := e^{-rt}V(t,s)$,
+\[
+V(t,s) = e^{-r(T-t)}\E\!\sbr{\max\!\cbr{S_T - K, 0} \,\middle|\, S_t = s}.
+\]
+From here, we can show that
+$$
+\boxed{
+V(t,s) = sN(d_1) - Ke^{-r(T-t)}N(d_2)}
+$$
+where
+\begin{align*}
+d_1 &= \frac{\log\frac{S}{K}+\del{r+\frac{\sigma^2}{2}}(T-t)}{\sigma\sqrt{T-t}} \\
+d_2 &= \frac{\log\frac{S}{K}+\del{r-\frac{\sigma^2}{2}}(T-t)}{\sigma\sqrt{T-t}}.
+\end{align*}
+\end{example}
+
+
+\end{document}

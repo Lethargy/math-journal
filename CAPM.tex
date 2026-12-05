@@ -1,0 +1,224 @@
+\documentclass[12pt]{article}
+
+\title{Lecture Notes : CAPM}
+\author{Lu Vy}
+\date{this version: \today}
+\input{preamble.sty}
+
+\begin{document}
+\maketitle
+
+\section*{Trinomial Call Pricing Using CAPM}
+
+Consider the one-step trinomial model
+\[
+S_0=3,
+\qquad
+S_1\in\{4,6,8\},
+\qquad
+r=1.
+\]
+The call option has strike \(K=5\), so its payoff is
+\[
+C_1=(S_1-5)^+.
+\]
+Thus the three possible stock/payoff pairs are
+\[
+(S_1,C_1)=(4,0),\qquad (6,1),\qquad (8,3).
+\]
+
+We use net returns:
+\[
+R_S=\frac{S_1-S_0}{S_0}=\frac{S_1-3}{3},
+\qquad
+R_C=\frac{C_1-C_0}{C_0}.
+\]
+Since the interest rate is \(r=1\), the risk-free net return is
+\[
+r_f=1.
+\]
+
+By CAPM,
+\[
+\E[R_C]-1
+=
+\frac{\beta_C}{\beta_S}\bigl(\E[R_S]-1\bigr).
+\]
+Moreover,
+\[
+\frac{\beta_C}{\beta_S}
+=
+\frac{\cov(R_C,R_M)}{\cov(R_S,R_M)}.
+\]
+Using
+\[
+R_C=\frac{C_1-C_0}{C_0},
+\qquad
+R_S=\frac{S_1-3}{3},
+\]
+we get
+\[
+\cov(R_C,R_M)
+=
+\frac{1}{C_0}\cov(C_1,R_M),
+\]
+and
+\[
+\cov(R_S,R_M)
+=
+\frac{1}{3}\cov(S_1,R_M).
+\]
+Therefore
+\[
+\frac{\beta_C}{\beta_S}
+=
+\frac{3}{C_0}
+\frac{\cov(C_1,R_M)}{\cov(S_1,R_M)}.
+\]
+
+Next,
+\[
+\E[R_C]-1
+=
+\E\left[\frac{C_1-C_0}{C_0}\right]-1
+=
+\frac{\E[C_1]}{C_0}-2,
+\]
+and
+\[
+\E[R_S]-1
+=
+\E\left[\frac{S_1-3}{3}\right]-1
+=
+\frac{\E[S_1]-6}{3}.
+\]
+Substituting these into CAPM gives
+\[
+\frac{\E[C_1]}{C_0}-2
+=
+\frac{3}{C_0}
+\frac{\cov(C_1,R_M)}{\cov(S_1,R_M)}
+\cdot
+\frac{\E[S_1]-6}{3}.
+\]
+Canceling the factors of \(3\) and multiplying by \(C_0\), we obtain
+\[
+\E[C_1]-2C_0
+=
+\frac{\cov(C_1,R_M)}{\cov(S_1,R_M)}
+\bigl(\E[S_1]-6\bigr).
+\]
+Equivalently,
+\[
+2C_0
+=
+\E[C_1]
+-
+\frac{\cov(C_1,R_M)}{\cov(S_1,R_M)}
+\bigl(\E[S_1]-6\bigr).
+\]
+
+Now let
+\[
+p_4=\P(S_1=4),
+\qquad
+p_6=\P(S_1=6),
+\qquad
+p_8=\P(S_1=8).
+\]
+Then
+\[
+\E[C_1]=0p_4+1p_6+3p_8=p_6+3p_8,
+\]
+and
+\[
+\E[S_1]-6
+=
+4p_4+6p_6+8p_8-6
+=
+2(p_8-p_4).
+\]
+
+Assume that the market return is increasing across the three stock states:
+\[
+R_M(4)<R_M(6)<R_M(8).
+\]
+Using the pairwise covariance identity,
+\[
+\cov(X,Y)
+=
+\sum_{i<j} p_i p_j (X_j-X_i)(Y_j-Y_i),
+\]
+we get
+\[
+\cov(C_1,R_M)
+=
+p_4p_6\bigl(R_M(6)-R_M(4)\bigr)
++
+2p_6p_8\bigl(R_M(8)-R_M(6)\bigr)
++
+3p_4p_8\bigl(R_M(8)-R_M(4)\bigr),
+\]
+while
+\[
+\cov(S_1,R_M)
+=
+2p_4p_6\bigl(R_M(6)-R_M(4)\bigr)
++
+2p_6p_8\bigl(R_M(8)-R_M(6)\bigr)
++
+4p_4p_8\bigl(R_M(8)-R_M(4)\bigr).
+\]
+
+Substituting these expressions into the CAPM pricing equation and simplifying gives
+\[
+2C_0-1
+=
+\frac{
+2p_4p_8\bigl(R_M(8)-R_M(4)\bigr)
+}{
+\cov(S_1,R_M)
+}.
+\]
+Since \(p_4,p_8>0\), \(R_M(8)>R_M(4)\), and \(\cov(S_1,R_M)>0\), this implies
+\[
+2C_0>1.
+\]
+Hence
+\[
+C_0>\frac12.
+\]
+
+Similarly, the same substitution gives
+\[
+\frac32-2C_0
+=
+\frac{
+p_6\left[
+p_4\bigl(R_M(6)-R_M(4)\bigr)
++
+p_8\bigl(R_M(8)-R_M(6)\bigr)
+\right]
+}{
+\cov(S_1,R_M)
+}.
+\]
+Again, the right-hand side is positive, so
+\[
+2C_0<\frac32.
+\]
+Therefore
+\[
+C_0<\frac34.
+\]
+
+Combining the two inequalities, CAPM implies
+\[
+\boxed{
+\frac12<C_0<\frac34.
+}
+\]
+
+Thus the CAPM calculation recovers the same interval of arbitrage-free prices as the trinomial no-arbitrage calculation.
+
+\end{document}
