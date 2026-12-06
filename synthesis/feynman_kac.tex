@@ -63,7 +63,7 @@ u(T,x) &= x^2.
 \end{align}
 Multiply both sides of the PDE by the integrating factor $e^{-t}$ to obtain
 \[
-\dpd{}{t}\!\del{e^{-t}u(t,x)} + \frac{1}{2}\dpd[2]{}{x}\!\del{e^{-t}u(t,x)} = 0.
+\dpd{}{t}\del{e^{-t}u(t,x)} + \frac{1}{2}\dpd[2]{}{x}\del{e^{-t}u(t,x)} = 0.
 \]
 This suggests the change of variables $v(t,x) := e^{-t}u(t,x)$, whereupon the PDE reads
 \begin{align*}
@@ -72,7 +72,7 @@ v(T,x) &= e^{-T}x^2.
 \end{align*}
 This is precisely the form of \cref{cOMb1EJSNr} with $g(x) = e^{-T}x^2$. Thus, we know that
 \[
-v(t,x) = \E\!\sbr{e^{-T}B_T^2 \,\middle|\, B_t = x} = e^{-T}\del{x^2 + T - t},
+v(t,x) = \E\sbr*{e^{-T}B_T^2 \,\middle|\, B_t = x} = e^{-T}\del{x^2 + T - t},
 \]
 but $v(t,x) = e^{-t}u(t,x)$, and so
 \[
@@ -83,40 +83,40 @@ but $v(t,x) = e^{-t}u(t,x)$, and so
 \begin{example}
 Consider the PDE
 \begin{align*}
-\dpd{u}{t}\!\del{t,x} + \frac{1}{2}\dpd[2]{u}{x}\!(t,x) - xu(t,x) &= 0 \\
+\dpd{u}{t}\del{t,x} + \frac{1}{2}\dpd[2]{u}{x}\!(t,x) - xu(t,x) &= 0 \\
 u(T,x) &= 1.
 \end{align*}
 Let $\cbr{B_t}$ denote as before a standard Brownian motion, and $u(t,x)$ a solution to the above PDE. We compute
 \begin{equation}
 \label{sORYsBQ1tI}
-\dif u(t,B_t) = \underbracket{\del{\dpd{u}{t}\!(t,B_t) + \frac{1}{2}\dpd[2]{u}{x}\!(t,B_t)}}_{B_t u(t,B_t)}\dif t + \dpd{u}{x}\!(t,B_t)\dif B_t.
+\dif u(t,B_t) = \underbracket{\del*{\dpd{u}{t}\!(t,B_t) + \frac{1}{2}\dpd[2]{u}{x}\!(t,B_t)}}_{B_t u(t,B_t)}\dif t + \dpd{u}{x}\!(t,B_t)\dif B_t.
 \end{equation}
 Introducing the integrating factor
 \[
-\exp\!\del{-\int_0^t B_s \dif s},
+\exp\del*{-\int_0^t B_s \dif s},
 \]
 \cref{sORYsBQ1tI} becomes
 \[
-\dif\del{\exp\del{-\int_0^t B_s \dif s} u(t,B_t)} = \exp\del{-\int_0^t B_s \dif s} \dpd{u}{x}\!(t,B_t)\dif B_t.
+\dif\del*{\exp\del*{-\int_0^t B_s \dif s} u(t,B_t)} = \exp\del*{-\int_0^t B_s \dif s} \dpd{u}{x}\!(t,B_t)\dif B_t.
 \]
 Integrating again from $r \in (0,T)$ to $T$, we find
 \[
 \begin{split}
-&\exp\!\del{-\int_0^T B_s \dif s}\underbracket{u(T,B_T)}_{1} - \exp\!\del{-\int_0^r B_s \dif s}u(r,B_r) \\ & \qquad = \int_r^T\exp\!\del{-\int_0^t B_s \dif s} \dpd{u}{x}\!(t,B_t)\dif B_t.
+&\exp\del*{-\int_0^T B_s \dif s}\underbracket{u(T,B_T)}_{1} - \exp\del*{-\int_0^r B_s \dif s}u(r,B_r) \\ & \qquad = \int_r^T\exp\del*{-\int_0^t B_s \dif s} \dpd{u}{x}\!(t,B_t)\dif B_t.
 \end{split}
 \]
 We apply $\E[\,\cdot \mid B_r = x]$ to both sides. The RHS integral vanishes, and after switching the dummy variable $r$ with $t$, we are left with
 \[
-u(t,x) = \E\!\sbr{\exp\!\del{-\int_t^T B_s \dif s} \,\middle|\, B_t = x}.
+u(t,x) = \E\sbr*{\exp\del*{-\int_t^T B_s \dif s} \,\middle|\, B_t = x}.
 \]
 This is the MGF of the random variable $\int_s^T B_s \dif s$ conditioned on $B_t = x$ and evaluated at $-1$. It turns out that conditioned on $\cbr{B_t = x}$,
 \begin{equation}
 \label{tIzoNWDNsF}
-\int_t^T B_s \dif s \sim \cN\!\del{x(T-t), \frac{1}{3}(T-t)^3},
+\int_t^T B_s \dif s \sim \cN\del*{x(T-t), \frac{1}{3}(T-t)^3},
 \end{equation}
 and so
 \[
-\boxed{u(t,x) = \exp\!\del{-x(T-t) + \frac{1}{6}(T-t)^3}}
+\boxed{u(t,x) = \exp\del*{-x(T-t) + \frac{1}{6}(T-t)^3}}
 \]
 \end{example}
 
@@ -127,7 +127,7 @@ To show \eqref{tIzoNWDNsF}, first integrate by parts to obtain
 \]
 by which we see that $\int_t^T B_s \dif s$ is Gaussian. Its mean is
 \[
-\E\!\sbr{\int_t^T B_s \dif s\,\middle|\, B_t = x} = \E\!\sbr{B_T T - B_t t - \int_t^T s \dif B_s\,\middle|\, B_t = x} = x(T-t).
+\E\sbr*{\int_t^T B_s \dif s\,\middle|\, B_t = x} = \E\sbr*{B_T T - B_t t - \int_t^T s \dif B_s\,\middle|\, B_t = x} = x(T-t).
 \]
 To compute its variance, introduce $0 = -B_t T + B_t T$, so that we may write
 \[
@@ -135,10 +135,10 @@ B_T T - B_t t - \int_t^T s \dif B_s = B_t(T-t) + \int_t^T (T-s)\dif B_s.
 \]
 The point is that the summands are now independent, and we may compute
 \begin{align*}
-\var\!\del{B_t(T-t) + \int_t^T (T-s)\dif B_s\,\middle|\, B_t = x} &= 
-\var\!\del{\int_t^T (T-s)\dif B_s} \\
-&= \E\!\sbr{\del{\int_t^T (T-s)\dif B_s}^{2}} \\
-&= \E\!\sbr{\int_t^T (T-s)^2\dif s} \\
+\var\del*{B_t(T-t) + \int_t^T (T-s)\dif B_s\,\middle|\, B_t = x} &= 
+\var\del*{\int_t^T (T-s)\dif B_s} \\
+&= \E\sbr*{\del*{\int_t^T (T-s)\dif B_s}^{2}} \\
+&= \E\sbr*{\int_t^T (T-s)^2\dif s} \\
 &= \frac{1}{3}(T-t)^3.
 \end{align*}
 \end{remark}
@@ -151,7 +151,7 @@ V(T,s) &= \max\cbr{s-K,0}.
 \end{align*}
 Introduce as in \cref{YZSbYlemSf} the integrating factor $e^{-rt}$. The PDE reads
 \[
-\dpd{}{t}\!\del{e^{-rt}V(t,s)} + rs \dpd{}{s}\!\del{e^{-rt}V(t,s)} + \frac{1}{2}\sigma^2 s^2 \dpd[2]{}{s}\!\del{e^{-rt}V(t,s)} = 0 
+\dpd{}{t}\del{e^{-rt}V(t,s)} + rs \dpd{}{s}\del{e^{-rt}V(t,s)} + \frac{1}{2}\sigma^2 s^2 \dpd[2]{}{s}\del{e^{-rt}V(t,s)} = 0 
 \]
 which suggests the change of variables $U(t,s) := e^{-rt}V(t,s)$. The PDE becomes
 \begin{align*}
@@ -164,7 +164,7 @@ Now, let $\cbr{S_t}$ be a geometric Brownian motion which diffuses according to
 \]
 If $U$ is a solution to the PDE, then It\^o's lemma gives
 \[
-\dif U(t,S_t) = \underbracket{\del{\dpd{U}{t}\!(t,S_t) + rS_t \dpd{U}{s}\!(t,S_t) + \frac{1}{2}\sigma^2 S_t^2 \dpd[2]{U}{s}\!(t,S_t)}}_{0} \dif t + \sigma S_t\dpd{U}{s}\!(t,S_t)\dif B_t.
+\dif U(t,S_t) = \underbracket{\del*{\dpd{U}{t}\!(t,S_t) + rS_t \dpd{U}{s}\!(t,S_t) + \frac{1}{2}\sigma^2 S_t^2 \dpd[2]{U}{s}\!(t,S_t)}}_{0} \dif t + \sigma S_t\dpd{U}{s}\!(t,S_t)\dif B_t.
 \]
 Integrating from $r \in (0,T)$ to $T$, we find
 \[
@@ -172,11 +172,11 @@ Integrating from $r \in (0,T)$ to $T$, we find
 \]
 Applying $\E[\,\cdot \mid S_t = s]$, the stochastic integral vanishes, and are are left with
 \[
-U(t,s) = \E\!\sbr{e^{-rT}\max\!\cbr{S_T - K, 0} \,\middle|\, S_t = s},
+U(t,s) = \E\sbr*{e^{-rT}\max\cbr{S_T - K, 0} \,\middle|\, S_t = s},
 \]
 or, since $U(t,s) := e^{-rt}V(t,s)$,
 \[
-V(t,s) = e^{-r(T-t)}\E\!\sbr{\max\!\cbr{S_T - K, 0} \,\middle|\, S_t = s}.
+V(t,s) = e^{-r(T-t)}\E\sbr*{\max\cbr{S_T - K, 0} \,\middle|\, S_t = s}.
 \]
 From here, we can show that
 $$
@@ -185,8 +185,8 @@ V(t,s) = sN(d_1) - Ke^{-r(T-t)}N(d_2)}
 $$
 where
 \begin{align*}
-d_1 &= \frac{\log\frac{S}{K}+\del{r+\frac{\sigma^2}{2}}(T-t)}{\sigma\sqrt{T-t}} \\
-d_2 &= \frac{\log\frac{S}{K}+\del{r-\frac{\sigma^2}{2}}(T-t)}{\sigma\sqrt{T-t}}.
+d_1 &= \frac{\log\frac{S}{K}+\del*{r+\frac{\sigma^2}{2}}(T-t)}{\sigma\sqrt{T-t}} \\
+d_2 &= \frac{\log\frac{S}{K}+\del*{r-\frac{\sigma^2}{2}}(T-t)}{\sigma\sqrt{T-t}}.
 \end{align*}
 \end{example}
 

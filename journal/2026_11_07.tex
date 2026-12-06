@@ -1,0 +1,178 @@
+% tags: #optimization #convex-analysis
+\documentclass[12pt]{article}
+
+\input{preamble.sty}
+
+\title{Nemirovski's guarantee bounds the Minty gap}
+\author{Builds on 2026-10-27, 2026-10-30 \and cf.\ Nemirovski}
+\date{Saturday, November 7, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{theorem}
+\label{thm:bregman_fixed_point}
+Let $C \subset \R^n$ be convex. Fix any differentiable and convex $\omega$ and let
+\[
+D_\omega(\bz, \bx) = \omega(\bz) - \omega(\bx) - \inner{\nabla\omega(\bx)}{\bz - \bx}
+\]
+denote its Bregman divergence. Then, $\bx^* \in C$ satisfies the variational inequality
+\[
+\inner{T(\bx^*)}{\bz - \bx^*} \geq 0, \qquad \forall \bz \in C
+\]
+if and only if $\bx^*$ satisfies the fixed-point condition
+\[
+\bx^* \in \argmin_{\bz \in C} \cbr{\inner{T(\bx^*)}{\bz} + D_\omega(\bz, \bx^*)}
+\]
+\end{theorem}
+
+\begin{proof}
+First suppose that $\bx^* \in C$ satisfies the variational inequality. Fix $\bz \in C$. Then,
+\[
+\inner{T(\bx^*)}{\bz - \bx^*} \geq 0
+\]
+implies
+\[
+\inner{T(\bx^*)}{\bz} \geq \inner{T(\bx^*)}{\bx^*}
+\]
+we add $D_\omega(\bz, \bx^*) \geq D_\omega(\bx^*, \bx^*)$ to both sides of the above and obtain
+\[
+\inner{T(\bx^*)}{\bz} + D_\omega(\bz, \bx^*) \geq \inner{T(\bx^*)}{\bx^*} + D_\omega(\bx^*, \bx^*)
+\]
+Thus $\bx^*$ minimizes $\bz \mapsto \inner{T(\bx^*)}{\bz} + D_\omega(\bz, \bx^*)$.
+
+Now suppose $\bx^* \in C$ minimizes $\bz \mapsto \inner{T(\bx^*)}{\bz} + D_\omega(\bz, \bx^*)$. Fix $\bz \in C$. Since $C$ is convex,
+\[
+t\bz + (1 - t)\bx^* \in C
+\]
+for every $t \in (0, 1]$. Since $\bx^* \in C$ minimizes $\bz \mapsto \inner{T(\bx^*)}{\bz} + D_\omega(\bz, \bx^*)$,
+\[
+\inner{T(\bx^*)}{t\bz + (1 - t)\bx^*} + D_\omega\bigl(t\bz + (1 - t)\bx^*, \bx^*\bigr) \geq \inner{T(\bx^*)}{\bx^*} + D_\omega(\bx^*, \bx^*)
+\]
+Now, $D_\omega(\bx^*, \bx^*) = 0$ and so rearranging gives
+\[
+\inner{T(\bx^*)}{\bz - \bx^*} + \frac{D_\omega\bigl(\bx^* + t(\bz - \bx^*), \bx^*\bigr)}{t} \geq 0
+\]
+This holds for every $t \in (0, 1]$, so it holds as we take $t \to 0$. In fact, letting $t \to 0$ forces the second LHS term to vanish. To see this, write
+\[
+\frac{D_\omega\bigl(\bx^* + t(\bz - \bx^*), \bx^*\bigr)}{t} = \frac{\omega\bigl(\bx^* + t(\bz - \bx^*)\bigr) - \omega(\bx^*)}{t} - \inner{\nabla\omega(\bx^*)}{\bz - \bx^*}
+\]
+Then, as $t \to 0$,
+\[
+\lim_{t \to 0} \frac{D_\omega\bigl(\bx^* + t(\bz - \bx^*), \bx^*\bigr)}{t} = \inner{\nabla\omega(\bx^*)}{\bz - \bx^*} - \inner{\nabla\omega(\bx^*)}{\bz - \bx^*} = 0
+\]
+This means $\inner{T(\bx^*)}{\bz - \bx^*} \geq 0$. Since $\bz \in C$ is arbitrary, this means $\bx^*$ satisfies the variational inequality.
+\end{proof}
+
+\begin{remark}
+Nowhere in this proof did we need an inner product. Let $X$ be a normed vector space and take $T \colon C \to X^*$. Define the dual pairing $\inner{\ell}{h} \coloneqq \ell(h)$ for $h \in X$ and $\ell \in X^*$.
+\end{remark}
+
+\paragraph{Proposed algorithm.} Recall the extragradient algorithm:
+\begin{align*}
+\hat{\bx}_{k+1} &= \Pi_C\bigl(\bx_k - \lambda T(\bx_k)\bigr) \\
+\bx_{k+1} &= \Pi_C\bigl(\bx_k - \lambda T(\hat{\bx}_{k+1})\bigr)
+\end{align*}
+initiated from some $\bx_0 \in C$. This motivates the two-step scheme
+\begin{align*}
+\hat{\bx}_{k+1} &\in \argmin_{\bz \in C} \cbr{\inner{\lambda T(\bx_k)}{\bz} + D_\omega(\bz, \bx_k)} \\
+\bx_{k+1} &\in \argmin_{\bz \in C} \cbr{\inner{\lambda T(\hat{\bx}_{k+1})}{\bz} + D_\omega(\bz, \bx_k)}
+\end{align*}
+In Nemirovski, it is claimed that if
+\begin{enumerate}
+\item $C$ is convex and compact
+\item $T$ is monotone: $\inner{T(\bx) - T(\by)}{\bx - \by} \geq 0$ for all $\bx, \by \in C$
+\item $T$ is $L$-Lipschitz: $\norm{T(\bx) - T(\by)}_{X^*} \leq L\norm{\bx - \by}_X$ for all $\bx, \by \in C$
+\item $\omega$ is $\alpha > 0$ strongly convex: $\inner{\nabla\omega(\bx) - \nabla\omega(\by)}{\bx - \by} \geq \alpha\norm{\bx - \by}_X^2$ for all $\bx, \by \in C$
+\item $\lambda = \alpha/(\sqrt{2}L)$
+\end{enumerate}
+then the estimate $\bar{\bx}_N \coloneqq \frac{1}{N}\sum_{k=0}^{N-1}\hat{\bx}_{k+1}$ satisfies
+\[
+\max_{\bz \in C} \inner{T(\bz)}{\bar{\bx}_N - \bz} \leq \frac{\sqrt{2}L}{\alpha N} \max_{\bz \in C} D_\omega(\bz, \bx_0)
+\]
+Let's be clear about what this estimate does \textbf{not} say.
+
+It is \textbf{not} a bound on $\norm{\bar{\bx}_N - \bx^*}_X$. It does \textbf{not} give any information about the distance between the best estimate $\bar{\bx}_N$ and the VI solution $\bx^*$.
+
+It does \textbf{not} tell us how well $\bar{\bx}_N$ satisfies the variational inequality. Ideally, we'd like something of the form
+\[
+\inner{T(\bar{\bx}_N)}{\bz - \bar{\bx}_N} \geq -\varepsilon_N \quad \text{for all } \bz \in C
+\]
+with $\varepsilon_N \to 0$. However, that is not what we have. Instead, we have
+\[
+\inner{T(\bz)}{\bz - \bar{\bx}_N} \geq -\varepsilon_N \quad \text{for all } \bz \in C
+\]
+with $\varepsilon_N \coloneqq \frac{\sqrt{2}L}{\alpha N} \max_{\bz \in C} D_\omega(\bz, \bx_0)$. The difference is between the Stampacchia gap and the Minty gap.
+
+\begin{definition}
+\label{def:gaps}
+Given a normed vector space $X$, a compact convex subset $C \subset X$, and a continuous operator $T \colon C \to X^*$, the \emph{Stampacchia gap} is
+\[
+G_S(\bx) \coloneqq \max_{\bz \in C} \inner{T(\bx)}{\bx - \bz}
+\]
+and the \emph{Minty gap} is
+\[
+G_M(\bx) \coloneqq \max_{\bz \in C} \inner{T(\bz)}{\bx - \bz}
+\]
+\end{definition}
+
+Some properties of $G_S$ and $G_M$ are immediate:
+
+\begin{proposition}
+\label{prop:gaps_nonnegative}
+$G_M(\bx) \geq 0$ and $G_S(\bx) \geq 0$ for all $\bx \in C$.
+\end{proposition}
+
+\begin{proof}
+For fixed $\bx \in C$, take $\bz = \bx$ and we obtain
+\begin{align*}
+G_S(\bx) &= \max_{\bz \in C} \inner{T(\bx)}{\bx - \bz} \geq \inner{T(\bx)}{\bx - \bx} = 0 \\
+G_M(\bx) &= \max_{\bz \in C} \inner{T(\bz)}{\bx - \bz} \geq \inner{T(\bx)}{\bx - \bx} = 0 \qedhere
+\end{align*}
+\end{proof}
+
+\begin{proposition}
+\label{prop:stampacchia_zero}
+If $\bx^* \in C$ solves the variational inequality, then $G_S(\bx^*) = 0$.
+\end{proposition}
+
+\begin{proof}
+If $\bx^*$ solves the variational inequality, then
+\[
+\inner{T(\bx^*)}{\bz - \bx^*} \geq 0, \qquad \forall \bz \in C
+\]
+which means
+\[
+\inner{T(\bx^*)}{\bx^* - \bz} \leq 0, \qquad \forall \bz \in C
+\]
+Thus, the maximum over $\bz$ satisfies
+\[
+{\underbrace{\max_{\bz \in C} \inner{T(\bx^*)}{\bx^* - \bz}}_{G_S(\bx^*)}} \leq 0
+\]
+On the other hand, we have $G_S(\bx^*) \geq 0$ by the previous proposition. Thus $G_S(\bx^*) = 0$.
+\end{proof}
+
+\begin{proposition}
+\label{prop:minty_below_stampacchia}
+If $T$ is monotone, $G_M(\bx) \leq G_S(\bx)$ for all $\bx \in C$.
+\end{proposition}
+
+\begin{proof}
+For all $\bx, \bz \in C$, we have $\inner{T(\bx) - T(\bz)}{\bx - \bz} \geq 0$ which implies
+\[
+\inner{T(\bx)}{\bx - \bz} \geq \inner{T(\bz)}{\bx - \bz}
+\]
+Taking maximums over $\bz \in C$, we have
+\[
+{\underbrace{\max_{\bz \in C} \inner{T(\bx)}{\bx - \bz}}_{G_S(\bx)}} \geq {\underbrace{\max_{\bz \in C} \inner{T(\bz)}{\bx - \bz}}_{G_M(\bx)}} \qedhere
+\]
+\end{proof}
+
+Thus, a bound on the Stampacchia gap is a bound on the Minty gap, but a bound on the Minty gap is not a bound on the Stampacchia gap.
+
+\begin{corollary}
+\label{cor:gaps_vanish}
+If $T$ is monotone and $\bx^* \in C$ solves VI, then $G_S(\bx^*) = G_M(\bx^*) = 0$.
+\end{corollary}
+
+\end{document}

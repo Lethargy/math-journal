@@ -1,0 +1,113 @@
+% tags: #optimization
+\documentclass[12pt]{article}
+
+\input{preamble.sty}
+
+\title{Extragradient as an approximate implicit step}
+\author{Builds on 2026-10-27}
+\date{Friday, October 30, 2026}
+
+\begin{document}
+\maketitle
+
+\paragraph{First algorithm.} Yesterday, we showed that $\bx^*$ solves the variational inequality
+\[
+\inner{T(\bx^*)}{\bx - \bx^*} \geq 0, \qquad \forall \bx \in C
+\]
+if and only if $\bx^*$ solves the fixed-point condition
+\[
+\bx^* = \Pi_C\bigl(\bx^* - T(\bx^*)\bigr)
+\]
+Multiplying both sides of $\inner{T(\bx^*)}{\bx - \bx^*} \geq 0$ by some positive $\lambda > 0$ produces an equally valid variational inequality
+\[
+\inner{\lambda T(\bx^*)}{\bz - \bx^*} \geq 0
+\]
+and the same steps lead us to the fixed-point condition $\bx^* = \Pi_C\bigl(\bx^* - \lambda T(\bx^*)\bigr)$. This second form directly translates into an algorithm. A natural first attempt is
+\[
+\bx_{k+1} = \Pi_C\bigl(\bx_k - \lambda T(\bx_k)\bigr)
+\]
+initiated from any $\bx_0 \in C$. However, this can fail even in the simplest cases, as the following example shows.
+
+\begin{example}
+\label{ex:antisymmetric}
+Choose $C = \R^n$ and $T(\bx) = \bA\bx$, where $\bA \in \R^{n \times n}$ is antisymmetric ($\bA^{\top} = -\bA$) and nonsingular. Then, the unique solution to the variational inequality
+\[
+\inner{\bA\bx^*}{\bx - \bx^*} \geq 0, \qquad \forall \bx \in \R^n
+\]
+is $\bx^* = \bzero$.
+\end{example}
+
+\begin{proof}
+Note that $\inner{\bA\bx^*}{\bx - \bx^*} = \inner{\bA\bx^*}{\bx}$ because
+\[
+\inner{\bA\bx^*}{\bx^*} = \inner{\bx^*}{\bA^{\top}\bx^*} = \inner{\bx^*}{-\bA\bx^*} = -\inner{\bx^*}{\bA\bx^*} = -\inner{\bA\bx^*}{\bx^*}
+\]
+and so $\inner{\bA\bx^*}{\bx^*} = 0$. Thus, the variational inequality reduces to
+\[
+\inner{\bA\bx^*}{\bx} \geq 0, \qquad \forall \bx \in \R^n
+\]
+Taking $\bx = -\bA\bx^*$, we see that $\inner{\bA\bx^*}{\bA\bx^*} \leq 0$, which forces $\bA\bx^* = \bzero$. Since $\bA$ is nonsingular, this means $\bx^* = \bzero$.
+\end{proof}
+
+However, the sequence $(\bx_k)_{k \geq 0}$ as defined by
+\[
+\bx_{k+1} = \bx_k - \lambda\bA\bx_k
+\]
+initiated from any $\bx_0 \neq \bzero$ cannot converge to $\bx^* = \bzero$, regardless of $\lambda$. Compute:
+\[
+\norm{\bx_{k+1}}^2 = \norm{\bx_k - \lambda\bA\bx_k}^2 = \inner{\bx_k}{\bx_k} - 2\lambda{\underbrace{\inner{\bx_k}{\bA\bx_k}}_{0}} + \lambda^2\inner{\bA\bx_k}{\bA\bx_k} \geq \norm{\bx_k}^2
+\]
+Iterating backwards, $\norm{\bx_k}^2 \geq \norm{\bx_0}^2$ for all $k \geq 0$. Thus $(\bx_k)_{k \geq 0}$ is always bounded away from $\bx^* = \bzero$.
+
+\paragraph{Second algorithm.} Perhaps instead of $\bx_{k+1} = \Pi_C\bigl(\bx_k - \lambda T(\bx_k)\bigr)$, we can try the \emph{implicit} scheme
+\[
+\bx_{k+1} = \Pi_C\bigl(\bx_k - \lambda T(\bx_{k+1})\bigr)
+\]
+This scheme is not exactly easy to solve, most notably because of the projection. The correct way to read this is the following: Fix $\bx_k$. Then, $\bx_{k+1}$ is the fixed point of the map
+\[
+\bu \mapsto \Pi_C\bigl(\bx_k - \lambda T(\bu)\bigr)
+\]
+As always, when we want to find fixed points, we try $\bx_{k+1} = f(\bx_k)$. This gives:
+\[
+\hat{\bx}_{k+1} = \Pi_C\bigl(\bx_k - \lambda T(\bx_k)\bigr)
+\]
+Take this and put it into
+\[
+\bx_{k+1} = \Pi_C\bigl(\bx_k - \lambda T(\hat{\bx}_{k+1})\bigr)
+\]
+This gives the extragradient algorithm:
+\begin{align*}
+\hat{\bx}_{k+1} &= \Pi_C\bigl(\bx_k - \lambda T(\bx_k)\bigr) \\
+\bx_{k+1} &= \Pi_C\bigl(\bx_k - \lambda T(\hat{\bx}_{k+1})\bigr)
+\end{align*}
+initiated from some $\bx_0 \in C$.
+
+\begin{remark}
+When $C = \R^n$ and $T(\bx) = \bA\bx$ is linear, the extragradient step has an interpretation as a second order Taylor approximation. Start with
+\[
+\bx_{k+1} = \bx_k - \lambda\bA\bx_{k+1}
+\]
+Rearranging,
+\[
+\bx_k = \bx_{k+1} + \lambda\bA\bx_{k+1} = (\bI + \lambda\bA)\bx_{k+1}
+\]
+so that
+\[
+\bx_{k+1} = (\bI + \lambda\bA)^{-1}\bx_k
+\]
+If $\lambda$ is sufficiently small (say $\lambda < \norm{\bA}$),
+\[
+(\bI + \lambda\bA)^{-1} = \bI - \lambda\bA + \lambda^2\bA^2 + O(\lambda^3)
+\]
+This means
+\[
+\bx_{k+1} \approx (\bI - \lambda\bA + \lambda^2\bA^2)\bx_k = \bigl(\bI - \lambda\bA(\bI - \lambda\bA)\bigr)\bx_k = \bx_k - \lambda\bA{\underbrace{(\bI - \lambda\bA)\bx_k}_{\hat{\bx}_{k+1}}}
+\]
+and we again recover the sequence
+\begin{align*}
+\hat{\bx}_{k+1} &= \bx_k - \lambda\bA\bx_k \\
+\bx_{k+1} &= \bx_k - \lambda\bA\hat{\bx}_{k+1}
+\end{align*}
+\end{remark}
+
+\end{document}

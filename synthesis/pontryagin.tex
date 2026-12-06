@@ -10,7 +10,7 @@
 \begin{document}
 \maketitle
 
-\section{Constrained Optimization in $\R^n$}
+\section{Constrained Optimization in \texorpdfstring{$\R^n$}{ℝⁿ}}
 \paragraph{Problem.}
 Consider the constrained optimization problem
 \begin{equation}\tag{P}\label{eq:P}
@@ -48,7 +48,7 @@ In this way, the constrained optimization over
 \]
 becomes a saddle point problem over \(\R^n \times \R^m\).
 
-\subsection{Saddle Point $\implies$ Optimizer}
+\subsection{Saddle Point \texorpdfstring{$\implies$}{⇒} Optimizer}
 
 \begin{theorem}\label{thm:saddle-implies-optimal}
 Take \(f\) and \(g\) as above, and define the Lagrangian \(L:\R^n \times \R^m \to \R\) by
@@ -190,7 +190,7 @@ However, under additional assumptions on \(f\) and \(g\), the converse does hold
 \end{example}
 
 
-\subsection{Optimizer + Convex + Affine $\implies$ Saddle Point}
+\subsection{Optimizer + Convex + Affine \texorpdfstring{$\implies$}{⇒} Saddle Point}
 We start with a lemma.
 \begin{lemma}\label{lem:lagrange-multiplier-existence}
 Let \(f:\R^n\to\R\) be differentiable, and let \(g:\R^n\to\R^m\) be given by
@@ -308,7 +308,7 @@ there are only equality constraints, so the general KKT framework reduces to the
 Lagrangian.
 \end{remark}
 
-\subsection{Saddle Point $\implies$ FOC}
+\subsection{Saddle Point \texorpdfstring{$\implies$}{⇒} FOC}
 \begin{theorem}\label{thm:saddle-implies-foc}
 Let \((x^*,\lambda^*)\) be a saddle point of the Lagrangian
 \[
@@ -436,7 +436,7 @@ L(x,-1)=-x^2
 is not minimized at \(x=0\).
 \end{example}
 
-\subsection{FOC + Convex + Affine $\implies$ Saddle Point}
+\subsection{FOC + Convex + Affine \texorpdfstring{$\implies$}{⇒} Saddle Point}
 But again, with extra assumptions on $f$ and $g$, the converse is true.
 \begin{theorem}
 Suppose \(f:\R^n\to\R\) is convex and differentiable, and suppose
@@ -498,7 +498,7 @@ L(x^*,\lambda)\le L(x^*,\lambda^*),
 Thus \((x^*,\lambda^*)\) is a saddle point of \(L\).
 \end{proof}
 
-\subsection{Convex + Affine $\implies$ ((SP) $\iff$ (P) $\iff$ (FOC))}
+\subsection{Convex + Affine \texorpdfstring{$\implies$}{⇒} ((SP) \texorpdfstring{$\iff$}{⇔} (P) \texorpdfstring{$\iff$}{⇔} (FOC))}
 We summarize the results above into the following theorem:
 \begin{theorem}
 Suppose \(f:\R^n\to\R\) is convex and differentiable, and suppose
@@ -554,7 +554,7 @@ and
 u\in L^2([0,T];\R).
 \]
 
-\subsection{Saddle Point $\implies$ Optimizer}
+\subsection{Saddle Point \texorpdfstring{$\implies$}{⇒} Optimizer}
 \begin{theorem}
 Take \(\ell\), \(\phi\), \(b\), and \(x_0\) as above. Define the Lagrangian
 \[
@@ -676,7 +676,7 @@ It is helpful to think of the Lagrangian as an auxiliary object whose saddle poi
 because this constraint is enforced implicitly by the Lagrange multiplier \(p\). Thus, in the Lagrangian formulation, one may perturb \(u\in \cU\) without simultaneously perturbing \(x\in \mathcal{X}\).
 \end{remark}
 
-\subsection{Saddle Point $\implies$ FOC}
+\subsection{Saddle Point \texorpdfstring{$\implies$}{⇒} FOC}
 
 \begin{definition}
 We define the Hamiltonian
@@ -827,7 +827,7 @@ H_u\bigl(t,x^*(t),u^*(t),p^*(t)\bigr)=0
 \]
 \end{proof}
 
-\subsection{Optimizer + Convexity $\implies$ FOC}
+\subsection{Optimizer + Convexity \texorpdfstring{$\implies$}{⇒} FOC}
 \begin{theorem}
 Suppose $(x^*, u^*)$ solves \eqref{eq:CP}. Define $p^*$ as the solution to the adjoint equation
 \begin{equation}\tag{AE}

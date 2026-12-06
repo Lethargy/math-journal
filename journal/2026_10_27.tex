@@ -12,13 +12,13 @@
 
 \begin{problem}
 \label{prob:vi}
-Let $T \colon \R^n \to \R^n$ be a (possibly nonlinear) operator and $C \subset \R^n$ a closed convex set. Find $\bx^* \in C$ satisfying $\inner{T(\bx^*), \bz - \bx^*} \geq 0$ for all $\bz \in C$.
+Let $T \colon \R^n \to \R^n$ be a (possibly nonlinear) operator and $C \subset \R^n$ a closed convex set. Find $\bx^* \in C$ satisfying $\inner{T(\bx^*)}{\bz - \bx^*} \geq 0$ for all $\bz \in C$.
 \end{problem}
 
 \begin{example}
 Let $X \subset \R^n$ be closed, nonempty, and convex. Consider the problem of minimizing $\varphi \colon X \to \R$, where $\varphi$ is a differentiable convex function. If $\bx^* \in X$ is a minimizer, then
 \[
-\inner{\nabla_{\bx}\varphi(\bx^*), \bx - \bx^*} \geq 0, \qquad \forall \bx \in X
+\inner{\nabla_{\bx}\varphi(\bx^*)}{\bx - \bx^*} \geq 0, \qquad \forall \bx \in X
 \]
 so minimizing $\varphi$ amounts to solving a variational inequality with $T(\bx) = \nabla_{\bx}\varphi(\bx)$ and $X = C$.
 \end{example}
@@ -35,12 +35,12 @@ We say that $(\bx^*, \by^*) \in X \times Y$ is a saddle point of $\varphi$ if
 \]
 for all $\bx \in X$ and $\by \in Y$. When $\varphi$ is differentiable, a sufficient and necessary condition for $(\bx^*, \by^*)$ to be a saddle point is
 \begin{alignat*}{2}
-&\inner{\nabla_{\bx}\varphi(\bx^*, \by^*), \bx - \bx^*} \geq 0, &\qquad& \forall \bx \in X \\
-&\inner{\nabla_{\by}\varphi(\bx^*, \by^*), \by - \by^*} \leq 0, && \forall \by \in Y
+&\inner{\nabla_{\bx}\varphi(\bx^*, \by^*)}{\bx - \bx^*} \geq 0, &\qquad& \forall \bx \in X \\
+&\inner{\nabla_{\by}\varphi(\bx^*, \by^*)}{\by - \by^*} \leq 0, && \forall \by \in Y
 \end{alignat*}
 We can combine them into the single variational inequality
 \[
-\inner{T(\bx^*, \by^*), (\bx, \by) - (\bx^*, \by^*)} \geq 0, \qquad \forall (\bx, \by) \in C
+\inner{T(\bx^*, \by^*)}{(\bx, \by) - (\bx^*, \by^*)} \geq 0, \qquad \forall (\bx, \by) \in C
 \]
 where
 \[
@@ -85,21 +85,21 @@ Altogether, these give $\bc^{\top}\bx^* \leq \bc^{\top}\bx$. Thus, solving linea
 
 \begin{theorem}
 \label{thm:vi_fixed_point}
-Define by $\Pi_C(\bx) \coloneqq \arg\min_{\bp \in C} \lVert \bp - \bx \rVert$ the orthogonal projection of $\bx \in \R^n$ onto $C$. Then, $\bx^*$ solves the variational inequality if and only if $\bx^*$ solves the fixed point $\bx^* = \Pi_C\bigl(\bx^* - T(\bx^*)\bigr)$.
+Define by $\Pi_C(\bx) \coloneqq \argmin_{\bp \in C} \lVert \bp - \bx \rVert$ the orthogonal projection of $\bx \in \R^n$ onto $C$. Then, $\bx^*$ solves the variational inequality if and only if $\bx^*$ solves the fixed point $\bx^* = \Pi_C\bigl(\bx^* - T(\bx^*)\bigr)$.
 \end{theorem}
 
 \begin{proof}
 We use the following standard fact from convex analysis: for $\bp \in C$,
 \[
-\bp = \Pi_C(\bx) \iff \inner{\bx - \bp, \bz - \bp} \leq 0, \qquad \forall \bz \in C
+\bp = \Pi_C(\bx) \iff \inner{\bx - \bp}{\bz - \bp} \leq 0, \qquad \forall \bz \in C
 \]
 The trick is to make the correct identifications. First, write
 \[
-\inner{\Pi_C(\bx) - \bx, \bz - \Pi_C(\bx)} \geq 0, \qquad \forall \bz \in C
+\inner{\Pi_C(\bx) - \bx}{\bz - \Pi_C(\bx)} \geq 0, \qquad \forall \bz \in C
 \]
 Comparing with
 \[
-\inner{T(\bx^*), \bz - \bx^*} \geq 0, \qquad \forall \bz \in C
+\inner{T(\bx^*)}{\bz - \bx^*} \geq 0, \qquad \forall \bz \in C
 \]
 we see that we should identify
 \begin{align*}

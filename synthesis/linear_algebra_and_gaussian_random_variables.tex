@@ -69,7 +69,7 @@ Z \coloneqq X-\mu_X-\Sigma_{XY}\Sigma_Y^{-1}(Y-\mu_Y).
 Since \((X,Y)\) is jointly Gaussian, the pair \((Z,Y)\) is jointly Gaussian. Moreover,
 \begin{align*}
 \cov(Z,Y)
-&= \cov\!\del{X-\mu_X-\Sigma_{XY}\Sigma_Y^{-1}(Y-\mu_Y),Y} \\
+&= \cov\del{X-\mu_X-\Sigma_{XY}\Sigma_Y^{-1}(Y-\mu_Y),Y} \\
 &= \cov(X,Y)-\Sigma_{XY}\Sigma_Y^{-1}\cov(Y,Y) \\
 &= \Sigma_{XY}-\Sigma_{XY}\Sigma_Y^{-1}\Sigma_Y \\
 &= 0.
@@ -79,7 +79,7 @@ Thus \(Z\) and \(Y\) are independent.
 Also, \(\E[Z]=0\) and
 \begin{align*}
 \var(Z)
-&= \var\!\del{X-\Sigma_{XY}\Sigma_Y^{-1}Y} \\
+&= \var\del{X-\Sigma_{XY}\Sigma_Y^{-1}Y} \\
 &= \Sigma_X-\Sigma_{XY}\Sigma_Y^{-1}\Sigma_{YX}.
 \end{align*}
 
@@ -89,15 +89,15 @@ X=\mu_X+\Sigma_{XY}\Sigma_Y^{-1}(Y-\mu_Y)+Z,
 \]
 so for any \(t\in\R^n\),
 \begin{align*}
-\E\!\sbr{e^{t^{\top} X}\,\middle|\, Y}
-&= \E\!\sbr{\exp\!\del{t^{\top}\mu_X+t^{\top}\Sigma_{XY}\Sigma_Y^{-1}(Y-\mu_Y)+t^{\top} Z}\,\middle|\, Y} \\
-&= \exp\!\del{t^{\top}\mu_X+t^{\top}\Sigma_{XY}\Sigma_Y^{-1}(Y-\mu_Y)}
-   \E\!\sbr{e^{t^{\top} Z}\,\middle|\, Y} \\
-&= \exp\!\del{t^{\top}\mu_X+t^{\top}\Sigma_{XY}\Sigma_Y^{-1}(Y-\mu_Y)}
-   \E\!\sbr{e^{t^{\top} Z}} \\
-&= \exp\!\del{
-    t^{\top}\!\del{\mu_X+\Sigma_{XY}\Sigma_Y^{-1}(Y-\mu_Y)}
-    +\frac{1}{2} t^{\top}\!\del{\Sigma_X-\Sigma_{XY}\Sigma_Y^{-1}\Sigma_{YX}}t
+\E\sbr*{e^{t^{\top} X}\,\middle|\, Y}
+&= \E\sbr*{\exp\del{t^{\top}\mu_X+t^{\top}\Sigma_{XY}\Sigma_Y^{-1}(Y-\mu_Y)+t^{\top} Z}\,\middle|\, Y} \\
+&= \exp\del{t^{\top}\mu_X+t^{\top}\Sigma_{XY}\Sigma_Y^{-1}(Y-\mu_Y)}
+   \E\sbr*{e^{t^{\top} Z}\,\middle|\, Y} \\
+&= \exp\del{t^{\top}\mu_X+t^{\top}\Sigma_{XY}\Sigma_Y^{-1}(Y-\mu_Y)}
+   \E\sbr{e^{t^{\top} Z}} \\
+&= \exp\del*{
+    t^{\top}\del{\mu_X+\Sigma_{XY}\Sigma_Y^{-1}(Y-\mu_Y)}
+    +\frac{1}{2} t^{\top}\del{\Sigma_X-\Sigma_{XY}\Sigma_Y^{-1}\Sigma_{YX}}t
 }.
 \end{align*}
 This is the moment generating function of a Gaussian random vector with mean
@@ -110,7 +110,7 @@ and covariance matrix
 \]
 Therefore,
 \[
-X \mid Y \sim \cN\!\del{
+X \mid Y \sim \cN\del{
     \mu_X+\Sigma_{XY}\Sigma_Y^{-1}(Y-\mu_Y),
     \Sigma_X-\Sigma_{XY}\Sigma_Y^{-1}\Sigma_{YX}
 },
@@ -134,13 +134,13 @@ But $\bA^2\bx = \bA\bx$ because $\bA$ is idempotent and $\bA\bx = \lambda \bx$ b
 \]
 which is
 \[
-\lambda(1-\lambda)\bx = {\bf 0}.
+\lambda(1-\lambda)\bx = \bzero.
 \]
-Since $\bx \neq {\bf 0}$, this means $\lambda = 0$ or $\lambda = 1$.
+Since $\bx \neq \bzero$, this means $\lambda = 0$ or $\lambda = 1$.
 \end{proof}
 
 \begin{lemma}
-If $\bz = \del{Z_1,\dots,Z_n}^{\top} \sim \cN({\bf 0}, \bI)$ and $\bQ \in \R^{n \times n}$ is orthogonal, $\bQ\bz \sim \cN({\bm 0}, \bI)$.
+If $\bz = \del{Z_1,\dots,Z_n}^{\top} \sim \cN(\bzero, \bI)$ and $\bQ \in \R^{n \times n}$ is orthogonal, $\bQ\bz \sim \cN({\bm 0}, \bI)$.
 \end{lemma}
 
 \begin{proof}
@@ -174,11 +174,11 @@ but each $\tilde{Z}_i^2 \sim \chi^2_1$ and $\lambda_i$ is either $0$ or $1$ sinc
 Which matrices are symmetric and idempotent? Orthogonal projection matrices.
 
 \begin{definition}
-Let $\bx_1,\dots,\bx_k \in \R^{n}$. The orthogonal projection of $\by \in \R^n$ onto $\Span\!\cbr{\bx_1,\dots,\bx_n}$ is the point $\bz \in \Span\!\cbr{\bx_1,\dots,\bx_k}$ which minimizes $\bz \mapsto \lVert \by - \bz \rVert^2$.
+Let $\bx_1,\dots,\bx_k \in \R^{n}$. The orthogonal projection of $\by \in \R^n$ onto $\Span\cbr{\bx_1,\dots,\bx_n}$ is the point $\bz \in \Span\cbr{\bx_1,\dots,\bx_k}$ which minimizes $\bz \mapsto \lVert \by - \bz \rVert^2$.
 \end{definition}
 
 \begin{theorem}
-When $\bx_1,\dots,\bx_k \in \R^{n}$ are linearly independent, the orthogonal projection of $\by \in \R^n$ onto $\Span\!\cbr{\bx_1,\dots,\bx_n}$ is given by
+When $\bx_1,\dots,\bx_k \in \R^{n}$ are linearly independent, the orthogonal projection of $\by \in \R^n$ onto $\Span\cbr{\bx_1,\dots,\bx_n}$ is given by
 \[
 \bX(\bX^{\top}\bX)^{-1}\bX^{\top}\by
 \]
@@ -193,7 +193,7 @@ The usual uncentered sum of squares $\sum_{i=1}^n Z_i^2$ can be written as $\bz^
 The sample mean $\bar{Z} = \frac{1}{n}\sum_{i=1}^n Z_i$ has an interpretation in terms of orthogonal projections.
 
 \begin{lemma}
-Fix $\omega \in \Omega$, so that $\bz(\omega) = \big(Z_1(\omega),\dots,Z_n(\omega)\big)^{\top}$ is a fixed vector in $\R^n$. Then, $\bar{Z}(\omega)\bone = \big(\bar{Z}(\omega),\dots,\bar{Z}(\omega)\big)^{\top}$ is the orthogonal projection of $\bz(\omega)$ (in the $\R^n$ sense) onto $\Span\!\cbr{\bone}$.
+Fix $\omega \in \Omega$, so that $\bz(\omega) = \big(Z_1(\omega),\dots,Z_n(\omega)\big)^{\top}$ is a fixed vector in $\R^n$. Then, $\bar{Z}(\omega)\bone = \big(\bar{Z}(\omega),\dots,\bar{Z}(\omega)\big)^{\top}$ is the orthogonal projection of $\bz(\omega)$ (in the $\R^n$ sense) onto $\Span\cbr{\bone}$.
 \end{lemma}
 
 \begin{proof}
@@ -231,7 +231,7 @@ This is a quadratic form around the orthogonal projection matrix $\bP_{\bone}$, 
 \begin{remark}
 This is consistent with statistical theory: since $\bar{Z} \sim \cN(0,\frac{1}{n})$,
 \[
-\frac{\bar{Z}-0}{1/\sqrt{n}} \sim \cN(0,1) \implies \underbrace{\del{\frac{\bar{Z}-0}{1/\sqrt{n}}}^2}_{n\bar{Z}^2} \sim \chi^2_1
+\frac{\bar{Z}-0}{1/\sqrt{n}} \sim \cN(0,1) \implies \underbrace{\del*{\frac{\bar{Z}-0}{1/\sqrt{n}}}^2}_{n\bar{Z}^2} \sim \chi^2_1
 \]
 \end{remark}
 

@@ -1,41 +1,61 @@
 % ---------- Packages ----------
-\usepackage{graphicx}
-\usepackage[margin=1in]{geometry}
-\usepackage[utf8]{inputenc}
 \usepackage[english]{babel}
-\usepackage{enumitem}
-\usepackage{amsmath,amssymb,amsthm}
-\usepackage{tikz}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
 \usepackage{float}
+\usepackage{enumitem}
+\usepackage{tikz}
 \usetikzlibrary{calc}
-\usepackage{mathtools}
-\usepackage[nameinlink]{cleveref}
-\usepackage{commath}
+\usepackage{mathtools}   % loads amsmath
+\usepackage{amssymb}
+\usepackage{amsthm}      % after amsmath, so \qedhere works in displays
 \usepackage{mathrsfs}
 \usepackage{bm}
-\usepackage{bbm}
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise,nameinlink]{cleveref}   % load last
 
 % ---------- Theorem environments ----------
+% Numbered environments share one counter (Theorem 1, Lemma 2, ...).
+% Each has an unnumbered starred twin, e.g. \begin{lemma*}...\end{lemma*}.
 \theoremstyle{plain}
 \newtheorem{theorem}{Theorem}
-\newtheorem*{lemma}{Lemma}
-\newtheorem*{proposition}{Proposition}
-\newtheorem*{corollary}{Corollary}
-\newtheorem*{claim}{Claim}
-\newtheorem*{axiom}{Axiom}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{claim}[theorem]{Claim}
+\newtheorem{axiom}[theorem]{Axiom}
+\newtheorem*{theorem*}{Theorem}
+\newtheorem*{lemma*}{Lemma}
+\newtheorem*{proposition*}{Proposition}
+\newtheorem*{corollary*}{Corollary}
+\newtheorem*{claim*}{Claim}
+\newtheorem*{axiom*}{Axiom}
 
 \theoremstyle{definition}
-\newtheorem*{definition}{Definition}
-\newtheorem*{assumption}{Assumption}
-\newtheorem*{example}{Example}
-\newtheorem*{problem}{Problem}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{assumption}[theorem]{Assumption}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{problem}[theorem]{Problem}
+\newtheorem*{definition*}{Definition}
+\newtheorem*{assumption*}{Assumption}
+\newtheorem*{example*}{Example}
+\newtheorem*{problem*}{Problem}
 \newtheorem*{question}{Question}
 \newtheorem*{solution}{Solution}
 \newtheorem*{answer}{Answer}
 \newtheorem*{idea}{Idea}
-\newtheorem*{remark}{Remark}
 
-% ---------- Operators (no arguments) ----------
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem*{remark*}{Remark}
+
+% cleveref has no built-in names for these
+\crefname{claim}{claim}{claims}
+\crefname{axiom}{axiom}{axioms}
+\crefname{assumption}{assumption}{assumptions}
+\crefname{problem}{problem}{problems}
+
+% ---------- Operators ----------
 \DeclareMathOperator{\var}{var}
 \DeclareMathOperator{\cov}{cov}
 \DeclareMathOperator{\tr}{tr}
@@ -45,10 +65,25 @@
 \DeclareMathOperator{\id}{id}
 \DeclareMathOperator{\ran}{ran}
 \DeclareMathOperator{\nullity}{null}  % \null is already a LaTeX command
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
 
-% ---------- Inner products / brackets (still take arguments) ----------
-\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+% ---------- Paired delimiters (mathtools) ----------
+% \del{x} -> (x) at normal size;  \del*{x} grows to fit;  \del[\big]{x} picks a size.
+% Same for every command below. No \! is needed before them.
+\DeclarePairedDelimiter{\del}{(}{)}
+\DeclarePairedDelimiter{\sbr}{[}{]}
+\DeclarePairedDelimiter{\cbr}{\{}{\}}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiterX{\inner}[2]{\langle}{\rangle}{#1, #2}   % \inner{x}{y} -> <x, y>
 \DeclarePairedDelimiter{\qvar}{\langle}{\rangle}
+
+% ---------- Calculus (replacing commath) ----------
+\newcommand{\dif}{\mathop{}\!\mathrm{d}}                          % \int f(x) \dif x
+\newcommand{\pd}[3][]{\frac{\partial^{#1} #2}{\partial #3^{#1}}}   % \pd[2]{u}{x}
+\newcommand{\dpd}[3][]{\dfrac{\partial^{#1} #2}{\partial #3^{#1}}} % display-size \pd
+\newcommand{\dod}[3][]{\dfrac{\dif^{#1} #2}{\dif #3^{#1}}}         % \dod{X}{t}
 
 % ---------- Blackboard bold ----------
 % Single-letter convention. Exceptions: \S, \H, \L, \O collide with LaTeX
@@ -84,22 +119,35 @@
 % ---------- Calligraphic ----------
 \newcommand{\cA}{\mathcal{A}}
 \newcommand{\cB}{\mathcal{B}}
+\newcommand{\cC}{\mathcal{C}}
+\newcommand{\cD}{\mathcal{D}}
+\newcommand{\cE}{\mathcal{E}}
 \newcommand{\cF}{\mathcal{F}}
 \newcommand{\cG}{\mathcal{G}}
 \newcommand{\cH}{\mathcal{H}}
+\newcommand{\cI}{\mathcal{I}}
+\newcommand{\cJ}{\mathcal{J}}
+\newcommand{\cK}{\mathcal{K}}
 \newcommand{\cL}{\mathcal{L}}
 \newcommand{\cM}{\mathcal{M}}
 \newcommand{\cN}{\mathcal{N}}
+\newcommand{\cO}{\mathcal{O}}
 \newcommand{\cP}{\mathcal{P}}
+\newcommand{\cQ}{\mathcal{Q}}
+\newcommand{\cR}{\mathcal{R}}
 \newcommand{\cS}{\mathcal{S}}
 \newcommand{\cT}{\mathcal{T}}
 \newcommand{\cU}{\mathcal{U}}
 \newcommand{\cV}{\mathcal{V}}
+\newcommand{\cW}{\mathcal{W}}
+\newcommand{\cX}{\mathcal{X}}
+\newcommand{\cY}{\mathcal{Y}}
+\newcommand{\cZ}{\mathcal{Z}}
 
 % ---------- Script ----------
 \newcommand{\sF}{\mathscr{F}}
 
-% ---------- Boldface (all \boldsymbol, prefix \b) ----------
+% ---------- Boldface (prefix \b): \mathbf for Latin and digits, \boldsymbol (= \bm) for Greek ----------
 % numbers
 \newcommand{\bone}{\mathbf{1}}
 \newcommand{\bzero}{\mathbf{0}}
