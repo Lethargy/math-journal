@@ -1,0 +1,115 @@
+% tags: #probability
+\documentclass[12pt]{article}
+
+\input{preamble.sty}
+
+\title{$\E\sbr{X \mid Y}$ minimizes mean squared error}
+\author{}
+\date{Saturday, October 10, 2026}
+
+\begin{document}
+\maketitle
+
+First take $X$ and $Y$ to be finite, so that $X$ takes on values $\cbr{x_1, \ldots, x_n}$ and $Y$ takes on values $\cbr{y_1, \ldots, y_m}$. We claim that the minimizer of
+\[
+\E\sbr*{\bigl(X - m(Y)\bigr)^2} = \sum_{i=1}^n \sum_{j=1}^m \bigl(x_i - m(y_j)\bigr)^2 \P(X = x_i, Y = y_j)
+\]
+over all functions $m \colon \cbr{y_1, \ldots, y_m} \to \R$ is the function $m^*$ defined by
+\[
+m^*(y_j) = \sum_{i=1}^n x_i \frac{\P(X = x_i, Y = y_j)}{\P(Y = y_j)}
+\]
+so that $m^*(y_j)$ is the familiar $\E\sbr{X \mid Y = y_j}$.
+
+\begin{proof}
+Write $m_j \coloneqq m(y_j)$ and take the gradient of
+\[
+\sum_{i=1}^n \sum_{j=1}^m (x_i - m_j)^2 \P(X = x_i, Y = y_j)
+\]
+in $m_j$ to obtain
+\[
+-2\sum_{i=1}^n (x_i - m_j) \P(X = x_i, Y = y_j)
+\]
+Set this to $0$ and solve for $m_j^*$ to find
+\[
+m_j^* = \frac{\sum_{i=1}^n x_i \P(X = x_i, Y = y_j)}{\sum_{i=1}^n \P(X = x_i, Y = y_j)} = \frac{\sum_{i=1}^n x_i \P(X = x_i, Y = y_j)}{\P(Y = y_j)} = \sum_{i=1}^n x_i \frac{\P(X = x_i, Y = y_j)}{\P(Y = y_j)}
+\]
+so that $m_j^* = \E\sbr{X \mid Y = y_j}$.
+\end{proof}
+
+Now if $X$ and $Y$ are continuous with $\E\sbr{X^2} < \infty$ and $\E\sbr{Y^2} < \infty$, the same logic can be applied, but we need calculus of variations to minimize over the function $m$. Suppose $(X, Y)$ are supported over $\R^2$ and have joint density $p(x, y)$. Then, we minimize
+\[
+\E\sbr*{\bigl(X - m(Y)\bigr)^2} = \iint_{\R^2} \bigl(x - m(y)\bigr)^2 p(x, y) \dif x \dif y
+\]
+over all Borel measurable functions $m \colon \R \to \R$ satisfying $\E\sbr{m(Y)^2} < \infty$. The minimizer is
+\[
+m^*(y) = \int_\R x \frac{p(x, y)}{p_Y(y)} \dif x
+\]
+
+\begin{proof}
+The key now is to write the RHS as a functional, which takes in functions and spits out numbers. Write
+\[
+J(m) \coloneqq \int_\R L\bigl(y, m(y)\bigr) \dif y, \qquad L\bigl(y, m(y)\bigr) = \int_\R \bigl(x - m(y)\bigr)^2 p(x, y) \dif x
+\]
+The Euler-Lagrange equation reads
+\[
+\pd{}{m} L\bigl(y, m^*(y)\bigr) = 0
+\]
+which is
+\[
+\int_\R \bigl(x - m^*(y)\bigr) p(x, y) \dif x = 0
+\]
+Solving for $m^*(y)$ gives
+\[
+m^*(y) = \frac{\int_\R x p(x, y) \dif x}{\int_\R p(x, y) \dif x} = \frac{\int_\R x p(x, y) \dif x}{p_Y(y)} = \int_\R x \frac{p(x, y)}{p_Y(y)} \dif x
+\]
+from which we see that $m^*(y) = \E\sbr{X \mid Y = y}$.
+\end{proof}
+
+In the graduate version, we also see the condition
+\[
+\int_A \E\sbr{X \mid Y} \dif \P = \int_A X \dif \P, \qquad \forall A \in \sigma(Y)
+\]
+This comes from the variational calculation. Take an admissible perturbation $h$ (which is a Borel measurable function with $\E\sbr{h(Y)^2} < \infty$). Since $m^*$ is optimal and $J$ is convex, we have
+\[
+0 = \dod{}{\varepsilon} J(m^* + \varepsilon h) \Big|_{\varepsilon = 0} = -2\E\sbr*{\bigl(X - m^*(Y)\bigr) h(Y)}
+\]
+Now take $h(Y) = \I_B(Y)$ for a Borel set $B$ to recover
+\[
+\int_{\cbr{Y \in B}} \E\sbr{X \mid Y} \dif \P = \int_{\cbr{Y \in B}} X \dif \P, \qquad \forall B \in \cB
+\]
+Due to $Y$ measurability, this is precisely the usual definition with $A = \cbr{Y \in B}$.
+
+As an application, let us derive the Gaussian projection theorem using conditional expectations. Let $(X, Y)$ be jointly Gaussian, so that the joint density is
+\[
+p(x, y) = \frac{1}{2\pi\sqrt{\det \Sigma}} \exp\del*{-\frac{1}{2} \del*{\begin{bmatrix} x \\ y \end{bmatrix} - \mu}^\top \Sigma^{-1} \del*{\begin{bmatrix} x \\ y \end{bmatrix} - \mu}}
+\]
+with $\Sigma$ assumed positive definite. Then, the minimizer of
+\[
+\E\sbr*{\bigl(X - m(Y)\bigr)^2} = \iint_{\R^2} \bigl(x - m(y)\bigr)^2 p(x, y) \dif x \dif y
+\]
+over all $m$ Borel measurable is
+\[
+m^*(y) = \frac{\int_\R x p(x, y) \dif x}{\int_\R p(x, y) \dif x}
+\]
+Performing the calculations explicitly, we find
+\[
+m^*(y) = \E\sbr{X} + \frac{\cov(X, Y)}{\var(Y)} \bigl(y - \E\sbr{Y}\bigr)
+\]
+In fact, to recover the distribution, we instead compute $\E\sbr{e^{tX} \mid Y}$ or $\E\sbr{e^{itX} \mid Y}$. Both $e^{tX}$ and $e^{itX}$ are $L^2$ in this case, but in general the second alternative is safer because it's always $L^2$. But to avoid discussing complex valued nonsense, we look at the first. The minimization is
+\[
+\E\sbr{e^{tX} \mid Y} = \argmin_h \E\sbr*{\bigl(e^{tX} - h(Y)\bigr)^2} = \argmin_h \iint_{\R^2} \bigl(e^{tx} - h(y)\bigr)^2 p(x, y) \dif x \dif y
+\]
+The Euler-Lagrange equation now reads
+\[
+\int_\R \bigl(e^{tx} - h^*(y)\bigr) p(x, y) \dif x = 0 \implies h^*(y) = \frac{\int_\R e^{tx} p(x, y) \dif x}{\int_\R p(x, y) \dif x}
+\]
+and this comes out to
+\[
+h^*(y) = \exp\del*{t m^*(y) + \frac{1}{2} t^2 v^2}, \qquad v^2 = \var(X) - \frac{\cov(X, Y)^2}{\var(Y)}
+\]
+so that
+\[
+X \mid Y \sim N\del*{\E\sbr{X} + \frac{\cov(X, Y)}{\var(Y)} \bigl(Y - \E\sbr{Y}\bigr), \var(X) - \frac{\cov(X, Y)^2}{\var(Y)}}
+\]
+
+\end{document}

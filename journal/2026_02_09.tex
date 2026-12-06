@@ -1,0 +1,60 @@
+% tags: #probability #math-finance
+\documentclass[12pt]{article}
+
+\input{preamble.sty}
+
+\title{Merton's optimal fraction via Girsanov}
+\author{}
+\date{Monday, February 9, 2026}
+
+\begin{document}
+\maketitle
+
+\paragraph{Merton's Problem.} Merton's portfolio optimization problem is
+\[
+\sup_{\alpha_{[0, T]}} \E\sbr*{\frac{X_T^p}{p}}, \qquad p \in (0, 1)
+\]
+where the controlled state variable is
+\[
+\dif X_t = \bigl(\alpha_t\mu + (1 - \alpha_t)r\bigr) X_t \dif t + \alpha_t\sigma X_t \dif B_t.
+\]
+The optimal control is
+\[
+\alpha_t^* = \frac{\mu - r}{\sigma^2(1 - p)}.
+\]
+To show this, fix a candidate $\alpha_t$ for which $p\sigma\alpha_t$ lies in the Novikov class. Note first that $X_t$ admits the representation
+\[
+X_t = X_0 \exp\del*{\int_0^t \del*{\alpha_s\mu + (1 - \alpha_s)r - \frac{\alpha_s^2\sigma^2}{2}} \dif s + \int_0^t \alpha_s\sigma \dif B_s}.
+\]
+Thus, the objective is
+\[
+\E\sbr*{\frac{X_T^p}{p}} = \frac{X_0^p}{p} \E\sbr*{\exp\del*{\int_0^T p\del*{\alpha_s\mu + (1 - \alpha_s)r - \frac{\alpha_s^2\sigma^2}{2}} \dif s + \int_0^T p\alpha_s\sigma \dif B_s}}.
+\]
+Now, decompose the exponent into the factors
+\[
+\exp\del*{\int_0^T p\alpha_s\sigma \dif B_s - \frac{1}{2}\int_0^T p^2\alpha_s^2\sigma^2 \dif s}
+\]
+and
+\[
+\exp\del*{\int_0^T \sbr*{pr + p\alpha_s(\mu - r) - \frac{\alpha_s^2}{2} p\sigma^2(1 - p)} \dif s}.
+\]
+The first factor will be our RN derivative. Then, an invocation of Girsanov's theorem produces
+\begin{align*}
+\E\sbr*{\frac{X_T^p}{p}} &= \frac{X_0^p}{p} \E^{\Q(\alpha)}\sbr*{\exp\del*{\int_0^T \sbr*{pr + p\alpha_s(\mu - r) - \frac{\alpha_s^2}{2} p\sigma^2(1 - p)} \dif s}} \\
+&= \frac{X_0^p}{p} \E^{\Q(\alpha)}\sbr*{\exp\del*{\int_0^T f(\alpha_s) \dif s}}
+\end{align*}
+where $f(x) \coloneqq pr + px(\mu - r) - \frac{x^2}{2} p\sigma^2(1 - p)$. Note that $f(x)$ is concave quadratic and admits the uniform upper bound
+\[
+f(x) \leq f\del*{\frac{\mu - r}{\sigma^2(1 - p)}}
+\]
+Thus, it follows that
+\begin{align*}
+\E^{\Q(\alpha)}\sbr*{\exp\del*{\int_0^T f(\alpha_s) \dif s}} &\leq \E^{\Q(\alpha)}\sbr*{\exp\del*{\int_0^T f\del*{\frac{\mu - r}{\sigma^2(1 - p)}} \dif s}} \\
+&= \exp\del*{\del*{pr + \frac{p}{2(1 - p)} \frac{(\mu - r)^2}{\sigma^2}} T}
+\end{align*}
+and attains this value at the pointwise maximizer
+\[
+\alpha_s^* = \frac{\mu - r}{\sigma^2(1 - p)}.
+\]
+
+\end{document}

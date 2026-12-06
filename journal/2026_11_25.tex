@@ -1,0 +1,75 @@
+% tags: #optimization #math-finance
+\documentclass[12pt]{article}
+
+\input{preamble.sty}
+
+\title{Finding arbitrage with a linear program}
+\author{}
+\date{Wednesday, November 25, 2026}
+
+\begin{document}
+\maketitle
+
+Recall the finite state single period model consisting of a bond
+\[
+B_0 = 1, \qquad B_1 = 1 + r
+\]
+and $d$ stocks
+\[
+(S_0^1, \ldots, S_0^d) > 0, \qquad (S_1^1, \ldots, S_1^d) =
+\begin{cases}
+\bigl(S_1^1(\omega_1), \ldots, S_1^d(\omega_1)\bigr) & p_1 \\
+\qquad\vdots & \vdots \\
+\bigl(S_1^1(\omega_n), \ldots, S_1^d(\omega_n)\bigr) & p_n
+\end{cases}
+\]
+An arbitrage is a portfolio $\bar{\bh} \in \R^{d+1}$ satisfying
+\begin{enumerate}
+\item $\bar{\bh} \cdot \bar{\bS}_0 = 0$
+\item $\P(\bar{\bh} \cdot \bar{\bS}_1 \geq 0) = 1$
+\item $\P(\bar{\bh} \cdot \bar{\bS}_1 > 0) > 0$
+\end{enumerate}
+How do we find an arbitrage in the finite state single period model? I realized today we can define the \emph{value variables}
+\[
+v_i \coloneqq \bar{\bh} \cdot \bar{\bS}_1(\omega_i)
+\]
+and consider the problem of maximizing $v_1 + \cdots + v_n$. We should require $v_i \geq 0$ to satisfy the no loss condition $\P(\bar{\bh} \cdot \bar{\bS}_1 \geq 0) = 1$. The linear program is:
+\[
+\max_{\bv, \bar{\bh}} \bone^\top \bv
+\]
+subject to
+\begin{gather*}
+\bar{\bh} \cdot \bar{\bS}_0 = 0 \\
+\bar{\bh} \cdot \bar{\bS}_1(\omega_i) = v_i, \qquad i = 1, \ldots, n \\
+v_i \geq 0, \qquad i = 1, \ldots, n
+\end{gather*}
+Observe that $\bv = \bzero$ and $\bar{\bh} = \bzero$ is a feasible point, and so the feasible set is not empty.
+
+If there is no arbitrage, we would have $v_i = 0$ for all $i = 1, \ldots, n$, and the objective is $0$. This is because we have enforced the first two arbitrage requirements $\bar{\bh} \cdot \bar{\bS}_0 = 0$ and $\bar{\bh} \cdot \bar{\bS}_1 \geq 0$ a.s.\ in our constraints, so the only requirement that may possibly fail is $\P(\bar{\bh} \cdot \bar{\bS}_1 > 0) > 0$, which is to say that $\bar{\bh} \cdot \bar{\bS}_1(\omega_i) = v_i = 0$ in all states.
+
+If there is arbitrage, the objective is $+\infty$. Indeed, if $(\bar{\bh}, \bv)$ is an admissible nonzero pair, then so is any positive scalar multiple of $(\bar{\bh}, \bv)$. This means then there is no solution $\bar{\bh}^*$. If we needed to return an arbitrage, we just choose a convenient upper bound on the earnings, say $1$, so that our new linear program reads
+\[
+\max_{\bv, \bar{\bh}} \bone^\top \bv
+\]
+subject to
+\begin{gather*}
+\bar{\bh} \cdot \bar{\bS}_0 = 0 \\
+\bar{\bh} \cdot \bar{\bS}_1(\omega_i) = v_i, \qquad i = 1, \ldots, n \\
+0 \leq v_i \leq 1, \qquad i = 1, \ldots, n
+\end{gather*}
+In fact, the introduction of $v_i \coloneqq \bar{\bh} \cdot \bar{\bS}_1(\omega_i)$ was pedagogical. Define the payoff matrix
+\[
+\bD \coloneqq
+\begin{bmatrix}
+1 + r & S_1^1(\omega_1) & \cdots & S_1^d(\omega_1) \\
+\vdots & \vdots & \ddots & \vdots \\
+1 + r & S_1^1(\omega_n) & \cdots & S_1^d(\omega_n)
+\end{bmatrix}
+\]
+Then, $\bv = \bD\bar{\bh}$, so the linear program becomes
+\[
+\max_{\bar{\bh}} \bone^\top \bD\bar{\bh}
+\]
+subject to $\bar{\bh} \cdot \bar{\bS}_0 = 0$ and $\bD\bar{\bh} \geq 0$.
+
+\end{document}

@@ -1,0 +1,108 @@
+% tags: #optimization #convex-analysis
+\documentclass[12pt]{article}
+
+\input{preamble.sty}
+
+\title{Minty bound gives an $O(1/\sqrt{N})$ Stampacchia gap}
+\author{Builds on 2026-11-07 \and cf.\ Nemirovski}
+\date{Sunday, November 8, 2026}
+
+\begin{document}
+\maketitle
+
+Recall yesterday that we introduced the \emph{Stampacchia gap} and the \emph{Minty gap} as
+\[
+G_S(\bx) \coloneqq \max_{\bz \in C} \inner{T(\bx)}{\bx - \bz}, \qquad G_M(\bx) \coloneqq \max_{\bz \in C} \inner{T(\bz)}{\bx - \bz}
+\]
+We saw that if $T$ is monotone, then $G_M(\bx) \leq G_S(\bx)$ for all $\bx \in C$. The reason is that monotonicity gave us a lower bound on $\inner{T(\bx) - T(\bz)}{\bx - \bz} \geq 0$. If we want an inequality in the opposite direction, we'd need an upper bound. Cauchy-Schwarz, or the dual-pairing inequality, gives us that upper bound.
+
+A first attempt is the following:
+
+\begin{lemma}
+\label{lem:stampacchia_minty_constant}
+Suppose $T$ is monotone and $L$-Lipschitz. For $\bx \in C$, we have
+\[
+G_S(\bx) \leq G_M(\bx) + L(\operatorname{diam} C)^2
+\]
+\end{lemma}
+
+\begin{proof}
+Fix $\bx, \bz \in C$. The dual-pairing inequality asserts that
+\[
+\inner{T(\bx) - T(\bz)}{\bx - \bz} \leq \norm{T(\bx) - T(\bz)}_{X^*} \norm{\bx - \bz}_X
+\]
+Since $T$ is $L$-Lipschitz, $\norm{T(\bx) - T(\bz)}_{X^*} \leq L\norm{\bx - \bz}_X$, and so
+\[
+\inner{T(\bx) - T(\bz)}{\bx - \bz} \leq L\norm{\bx - \bz}_X^2
+\]
+This is
+\[
+\inner{T(\bx)}{\bx - \bz} \leq \inner{T(\bz)}{\bx - \bz} + L\norm{\bx - \bz}_X^2
+\]
+Taking the maximum over $\bz \in C$, this is
+\[
+{\underbrace{\max_{\bz \in C} \inner{T(\bx)}{\bx - \bz}}_{G_S(\bx)}} \leq {\underbrace{\max_{\bz \in C} \inner{T(\bz)}{\bx - \bz}}_{G_M(\bx)}} + L{\underbrace{\max_{\bz \in C} \norm{\bx - \bz}_X^2}_{\leq (\operatorname{diam} C)^2}} \qedhere
+\]
+\end{proof}
+
+The issue with this upper bound is that $L(\operatorname{diam} C)^2$ is constant. We can do better by taking convex combinations of $\bz$ and $\bx$.
+
+\begin{proposition}
+\label{prop:stampacchia_minty_t}
+Suppose $C$ is convex. Fix $t \in (0, 1]$. We have
+\[
+G_S(\bx) \leq \frac{G_M(\bx)}{t} + Lt(\operatorname{diam} C)^2
+\]
+\end{proposition}
+
+\begin{proof}
+Fix $\bx, \bz \in C$. Put $\bz_t \coloneqq t\bz + (1 - t)\bx$. Then,
+\[
+\inner{T(\bx) - T(\bz_t)}{\bx - \bz_t} \leq L\norm{\bx - \bz_t}_X^2
+\]
+becomes
+\[
+\inner{T(\bx) - T(\bz_t)}{\bx - \bz} \leq Lt\norm{\bx - \bz}_X^2
+\]
+Now,
+\begin{align*}
+G_M(\bx) \coloneqq \max_{\bz \in C} \inner{T(\bz)}{\bx - \bz} &\geq \inner{T(\bz_t)}{\bx - \bz_t} = t\inner{T(\bz_t)}{\bx - \bz} \\
+&= t\inner{T(\bx)}{\bx - \bz} + t\inner{T(\bz_t) - T(\bx)}{\bx - \bz} \\
+&\geq t\inner{T(\bx)}{\bx - \bz} - Lt^2\norm{\bx - \bz}_X^2
+\end{align*}
+which is
+\[
+\inner{T(\bx)}{\bx - \bz} \leq \frac{G_M(\bx)}{t} + Lt\norm{\bx - \bz}_X^2
+\]
+Taking the maximum over $\bz \in C$, we get
+\[
+{\underbrace{\max_{\bz \in C} \inner{T(\bx)}{\bx - \bz}}_{G_S(\bx)}} \leq \frac{G_M(\bx)}{t} + Lt{\underbrace{\max_{\bz \in C} \norm{\bx - \bz}_X^2}_{\leq (\operatorname{diam} C)^2}} \qedhere
+\]
+\end{proof}
+
+In Nemirovski, it is claimed that if
+\begin{enumerate}
+\item $C$ is convex and compact
+\item $T$ is monotone: $\inner{T(\bx) - T(\by)}{\bx - \by} \geq 0$ for all $\bx, \by \in C$
+\item $T$ is $L$-Lipschitz: $\norm{T(\bx) - T(\by)}_{X^*} \leq L\norm{\bx - \by}_X$ for all $\bx, \by \in C$
+\item $\omega$ is $\alpha > 0$ strongly convex: $\inner{\nabla\omega(\bx) - \nabla\omega(\by)}{\bx - \by} \geq \alpha\norm{\bx - \by}_X^2$ for all $\bx, \by \in C$
+\item $\lambda = \alpha/(\sqrt{2}L)$
+\end{enumerate}
+then the estimate $\bar{\bx}_N \coloneqq \frac{1}{N}\sum_{k=0}^{N-1}\hat{\bx}_{k+1}$ satisfies
+\[
+{\underbrace{\max_{\bz \in C} \inner{T(\bz)}{\bar{\bx}_N - \bz}}_{G_M(\bar{\bx}_N)}} \leq \frac{\sqrt{2}L}{\alpha N} \max_{\bz \in C} D_\omega(\bz, \bx_0)
+\]
+Combining this with our earlier estimate
+\[
+G_S(\bar{\bx}_N) \leq \frac{G_M(\bar{\bx}_N)}{t} + Lt(\operatorname{diam} C)^2
+\]
+we obtain
+\[
+G_S(\bar{\bx}_N) \leq \frac{\sqrt{2}L}{t\alpha N} \max_{\bz \in C} D_\omega(\bz, \bx_0) + Lt(\operatorname{diam} C)^2
+\]
+This holds for all $t \in (0, 1]$, so it holds for $t = 1/\sqrt{N}$ and we get
+\[
+G_S(\bar{\bx}_N) \leq \frac{L}{\sqrt{N}} \del*{\frac{\sqrt{2}}{\alpha} \max_{\bz \in C} D_\omega(\bz, \bx_0) + (\operatorname{diam} C)^2}
+\]
+
+\end{document}

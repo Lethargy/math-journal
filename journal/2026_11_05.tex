@@ -1,0 +1,193 @@
+% tags: #measure-theory #topology #probability
+\documentclass[12pt]{article}
+
+\input{preamble.sty}
+
+\title{A.e.\ equality of continuous maps is equality}
+\author{Builds on 2026-11-04}
+\date{Thursday, November 5, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{question}
+When does having full measure guarantee denseness?
+\end{question}
+
+\begin{answer}
+When every nonempty open set has positive measure.
+\end{answer}
+
+\section*{Basic Topology}
+
+Yesterday, we used this definition of denseness:
+
+\begin{definition}
+A set $E \subset X$ is \emph{dense} relative to the topology $\cT$ if $E \cap G \neq \varnothing$ for every nonempty $G \in \cT$.
+\end{definition}
+
+However, here is another equivalent definition:
+
+\begin{definition}
+A set $E \subset X$ is dense relative to the topology $\cT$ if $\overline{E} = X$.
+\end{definition}
+
+The equivalence of the two definitions is easy to show by contrapositive. First, suppose $\overline{E} \neq X$. Then, $G \coloneqq X \setminus \overline{E}$ is a nonempty open set disjoint from $E$. Conversely, suppose there is a nonempty $G \in \cT$ for which $E \cap G = \varnothing$. Then, $F \coloneqq X \setminus G$ is a closed set containing $E$ and a strict subset of $X$. Therefore, $\overline{E} \subset F \neq X$.
+
+\begin{definition}
+The closure of $E \subset X$ is $\overline{E} \coloneqq \bigcap_{F \supset E} F$. The intersection is taken over all closed sets $F$ which contain $E$.
+\end{definition}
+
+\begin{definition}
+A set $F \subset X$ is closed if it is the complement of an open set $G$.
+\end{definition}
+
+\begin{theorem}
+A set $E \subset X$ is closed if and only if $E = \overline{E}$.
+\end{theorem}
+
+\begin{proof}
+$\implies$ Suppose $E$ is closed. Since $E$ is closed and contains itself, it appears in the intersection which defines $\overline{E}$. Thus $\overline{E} \subset E$. On the other hand, we always have $E \subset \overline{E}$, so $E = \overline{E}$.
+
+$\impliedby$ Suppose $E = \overline{E}$. Then, $E^c = \overline{E}^c = \bigl(\bigcap_{F \supset E} F\bigr)^c = \bigcup_{F \supset E} F^c$. Each $F^c$ is open, and so the union is open.
+\end{proof}
+
+\section*{Main Theorem}
+
+\begin{theorem}
+Let $(X, \cT)$ be a topological space. Let $\mu$ be a measure defined on a sigma algebra containing $\cT$ (so that every $G \in \cT$ is measurable). The following are equivalent:
+\begin{enumerate}[label=(\arabic*)]
+\item $\mu(G) > 0$ for every nonempty $G \in \cT$
+\item Every $E \subset X$ with full $\mu$ measure is dense in $X$ with respect to $\cT$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) $\implies$ (2) Suppose $E \subset X$ has full measure. Then,
+\[
+0 = \mu(X \setminus E) \geq \mu(X \setminus \overline{E})
+\]
+so $\mu(X \setminus \overline{E}) = 0$. Note that $X \setminus \overline{E}$ is measurable because it is open. Now, since $X \setminus \overline{E}$ is open with measure $0$, we have by our hypothesis that $X \setminus \overline{E} = \varnothing$. Thus $\overline{E} = X$.
+
+(2) $\implies$ (1) We will prove the contrapositive: $\neg(1) \implies \neg(2)$. Suppose (1) fails, so that there is some nonempty $G \in \cT$ with $\mu(G) = 0$. Then, $G^c$ is a closed set with full $\mu$ measure. However, $G^c$ is not dense in $X$ because $\overline{G^c} = G^c$ (since $G^c$ is closed), and $G^c$ is strictly smaller than $X$ because $X \setminus G^c = G \neq \varnothing$.
+\end{proof}
+
+\section*{Applications}
+
+\begin{proposition}
+If $f = g$ a.e.\ on $[a, b]$ and $f$ and $g$ are continuous, then in fact $f = g$ everywhere on $[a, b]$.
+\end{proposition}
+
+\begin{proof}
+Identify $\mu$ as Lebesgue measure and $\cT$ as the usual topology on $\R$ restricted to $[a, b]$. Choose
+\[
+E \coloneqq (f - g)^{-1}\bigl(\cbr{0}\bigr) = \cbr{x \in [a, b] : (f - g)(x) = 0}
+\]
+Since $f = g$ a.e., we know that $E$ has full Lebesgue measure on $[a, b]$. By the theorem, $E$ is dense in $[a, b]$. This means $\overline{E} = [a, b]$. Since $f$ and $g$ are continuous, so is $f - g$. Thus, $E$ being the inverse image of the closed set $\cbr{0}$ under the continuous map $f - g$ is closed in $[a, b]$. Since $E$ is closed, $E = \overline{E}$. Thus $E = [a, b]$, proving that $f = g$ everywhere on $[a, b]$.
+\end{proof}
+
+Analyzing the above proof, we see that we could replace the set $\cbr{0}$ with any other closed set. For example:
+
+\begin{proposition}
+If $f \leq g$ a.e.\ on $[a, b]$ and $f$ and $g$ are continuous, then in fact $f \leq g$ everywhere on $[a, b]$.
+\end{proposition}
+
+The proof is almost identical:
+
+\begin{proof}
+Identify $\mu$ as Lebesgue measure and $\cT$ as the usual topology on $\R$ restricted to $[a, b]$. Choose
+\[
+E \coloneqq (f - g)^{-1}\bigl((-\infty, 0]\bigr) = \cbr{x \in [a, b] : (f - g)(x) \leq 0}
+\]
+Since $f \leq g$ a.e., we know that $E$ has full Lebesgue measure on $[a, b]$. By the theorem, $E$ is dense in $[a, b]$. This means $\overline{E} = [a, b]$. Since $f$ and $g$ are continuous, so is $f - g$. Thus, $E$ being the inverse image of the closed set $(-\infty, 0]$ under $f - g$ is closed in $[a, b]$. Since $E$ is closed, $E = \overline{E}$. Thus $E = [a, b]$, proving that $f \leq g$ everywhere on $[a, b]$.
+\end{proof}
+
+In greater generality, the statement is:
+
+\begin{proposition}
+Let $(X, \cT)$ and $(Y, \cS)$ be topological spaces and $f \colon X \to Y$ a continuous map. Let $\mu$ be a measure defined on a sigma algebra containing $\cT$ with $\mu(G) > 0$ for all nonempty $G \in \cT$. Let $F \subset Y$ be a closed set relative to $\cS$. If $f^{-1}(F)$ has full $\mu$ measure, then $f^{-1}(F) = X$.
+\end{proposition}
+
+\begin{proof}
+Since $f^{-1}(F) \subset X$ has full $\mu$ measure and $\mu(G) > 0$ for all nonempty $G \in \cT$, our theorem says that $f^{-1}(F)$ is dense in $X$. Thus $\overline{f^{-1}(F)} = X$. On the other hand, since $f$ is continuous and $F$ is closed in $Y$, $f^{-1}(F)$ is closed in $X$. Thus $f^{-1}(F) = \overline{f^{-1}(F)}$. Together, these imply $f^{-1}(F) = X$.
+\end{proof}
+
+An application from calculus of variations:
+
+\begin{proposition}
+If $M \in C[a, b]$ (with $a < b$) and if
+\[
+\int_a^b M(x) \eta(x) \dif x = 0, \qquad \forall \eta \in C[a, b]
+\]
+then $M = 0$ everywhere on $[a, b]$.
+\end{proposition}
+
+\begin{proof}
+Again identify $\mu$ as Lebesgue measure and $\cT$ as the usual topology on $\R$ restricted to $[a, b]$. Choose $\eta = M$. Then, $\int_a^b [M(x)]^2 \dif x = 0$, which means $M = 0$ a.e.\ on $[a, b]$. Thus
+\[
+E \coloneqq M^{-1}\bigl(\cbr{0}\bigr) = \cbr{x \in [a, b] : M(x) = 0}
+\]
+has full measure in $[a, b]$. Invoking the theorem, $E$ is dense in $[a, b]$, and so $\overline{E} = [a, b]$. On the other hand, $M$ is continuous and $\cbr{0}$ is closed, so $M^{-1}\bigl(\cbr{0}\bigr) = E$ is closed. Thus $E = \overline{E}$. Together, these give us $E = [a, b]$, so that $M = 0$ everywhere on $[a, b]$.
+\end{proof}
+
+A more involved application from stochastic analysis:
+
+Let $(\Omega, \cF, \P)$ be a complete probability space. Let $X = (X_t)_{0 \leq t \leq T}$ and $Y = (Y_t)_{0 \leq t \leq T}$ be jointly measurable processes.
+
+\begin{definition}
+We say that $X$ is a \emph{modification} of $Y$ if $\P(X_t = Y_t) = 1$ for all $t \in [0, T]$.
+\end{definition}
+
+\begin{definition}
+We say that $X$ is \emph{indistinguishable} from $Y$ if there is some $\Omega_0 \in \cF$ of probability $1$ on which every $\omega \in \Omega_0$ satisfies $X_t(\omega) = Y_t(\omega)$ for all $t \in [0, T]$.
+\end{definition}
+
+\begin{remark}
+The reason we do not define indistinguishability as
+\[
+\P(X_t = Y_t \text{ for all } t \in [0, T]) = 1
+\]
+is because it is not obvious that the set
+\[
+\cbr{\omega \in \Omega : X_t = Y_t \text{ for all } t \in [0, T]}
+\]
+is measurable.
+\end{remark}
+
+\begin{proposition}
+Suppose $X$ is a modification of $Y$. If $X$ and $Y$ have continuous paths almost surely, then in fact $X$ is indistinguishable from $Y$.
+\end{proposition}
+
+\begin{proof}
+By Tonelli's theorem,
+\[
+\E\sbr*{\int_0^T \I\cbr{X_t \neq Y_t} \dif t} = \int_0^T {\underbrace{\P(X_t \neq Y_t)}_{0}} \dif t = 0
+\]
+Since the random variable $\omega \mapsto \int_0^T \I\cbr{X_t \neq Y_t}(\omega) \dif t$ is nonnegative, this means
+\[
+\int_0^T \I\cbr{X_t \neq Y_t} \dif t = 0
+\]
+almost surely. Denote
+\[
+A \coloneqq \cbr*{\omega \in \Omega : \int_0^T \I\cbr{X_t \neq Y_t} \dif t = 0}
+\]
+(for agreement set) and
+\[
+C \coloneqq \cbr{\omega \in \Omega : t \mapsto X_t(\omega) \text{ and } t \mapsto Y_t(\omega) \text{ are continuous}}
+\]
+(for continuous set). Then, $\P(A \cap C) = 1$ since $\P(A) = 1$ and $\P(C) = 1$. Additionally, for every $\omega \in A \cap C$, the paths $t \mapsto X_t(\omega)$ and $t \mapsto Y_t(\omega)$ agree almost everywhere on $[0, T]$. To show this, fix $\omega \in A \cap C$ and write
+\[
+0 = \int_0^T \I\cbr{X_t \neq Y_t}(\omega) \dif t = \ell\bigl(t \in [0, T] : X_t(\omega) \neq Y_t(\omega)\bigr)
+\]
+(here, $\ell$ denotes Lebesgue measure). Thus, $X_t(\omega) = Y_t(\omega)$ $\ell$-a.e.\ on $[0, T]$. For fixed $\omega \in A \cap C$, put
+\[
+E_\omega \coloneqq \cbr{t \in [0, T] : X_t(\omega) = Y_t(\omega)}
+\]
+Then, $E_\omega$ has full $\ell$ measure on $[0, T]$ for each $\omega \in A \cap C$. Invoking the theorem with $\cT$ as the usual topology, we find that $E_\omega$ is dense in $[0, T]$, so $\overline{E_\omega} = [0, T]$. On the other hand, $E_\omega$ is also closed, because $t \mapsto X_t(\omega)$ and $t \mapsto Y_t(\omega)$ are continuous, and $E_\omega$ is nothing more than the inverse image of the closed set $\cbr{0}$ under the map $t \mapsto X_t(\omega) - Y_t(\omega)$. This means $E_\omega = \overline{E_\omega} = [0, T]$. What we have shown is that for all $\omega \in A \cap C$,
+\[
+X_t(\omega) = Y_t(\omega), \qquad \forall t \in [0, T]
+\]
+Thus, we can take $\Omega_0 \coloneqq A \cap C$ in the definition of indistinguishability to conclude that $X$ and $Y$ are indistinguishable.
+\end{proof}
+
+\end{document}
