@@ -1,0 +1,301 @@
+% tags: #optimization #math-finance
+\documentclass[12pt]{article}
+
+\input{preamble.sty}
+
+\title{Max-Sharpe portfolio via Cauchy--Schwarz}
+\author{}
+\date{Wednesday, November 18, 2026}
+
+\begin{document}
+\maketitle
+
+\section*{Markowitz portfolio theory}
+
+We have $d$ returns $\bR = (R_1, \ldots, R_d)$ with mean vector $\bmu$ and covariance matrix $\bSigma$. We now add onto the market a risk-free asset with return $r_f > 0$.
+
+\begin{assumption}
+We update our list of assumptions. The first two carry over.
+\begin{enumerate}
+\item $\bmu$ is not proportional to $\bone$
+\item $\bSigma$ is symmetric positive definite
+\item $r_f < \bmu^\top \bw_{\min} = \bmu^\top \bSigma^{-1} \bone / \bone^\top \bSigma^{-1} \bone$
+\end{enumerate}
+\end{assumption}
+
+Intuitively, the third assumption says that a portfolio with \emph{no} risk should not give more than a portfolio with \emph{some} risk.
+
+\begin{question}
+How should we allocate our wealth now with this new portfolio?
+\end{question}
+
+\begin{idea}
+Do it in two steps. First, fix some risky portfolio $\bp = (p_1, \ldots, p_d)$ with $p_1 + \cdots + p_d = 1$. Then, allocate $w_0$ to the risk-free asset and the remaining $1 - w_0$ to $\bp$. We call
+\[
+\bar{\bw}_C \coloneqq \bigl(w_0, (1 - w_0)\bp\bigr) = \bigl(w_0, (1 - w_0)p_1, \ldots, (1 - w_0)p_d\bigr) \in \R^{d+1}
+\]
+a \emph{complete} portfolio.
+\end{idea}
+
+\begin{question}
+How should we choose $\bp$?
+\end{question}
+
+\begin{idea}
+Denote
+\[
+R_p \coloneqq \bp^\top \bR, \qquad \mu_p = \E[R_p], \qquad \sigma_p^2 = \var(R_p)
+\]
+Then, the return on our complete portfolio is
+\[
+R_C = w_0 r_f + (1 - w_0) R_p
+\]
+Its mean is
+\[
+\mu_C = w_0 r_f + (1 - w_0) \mu_p
+\]
+and its variance is
+\[
+\sigma_C^2 \coloneqq \var(R_C) = (1 - w_0)^2 \sigma_p^2 \implies \sigma_C = \abs{1 - w_0} \sigma_p
+\]
+For $w_0 \leq 1$, we have $\sigma_C = (1 - w_0)\sigma_p$. Substituting and equating $w_0$ gives
+\[
+\boxed{\mu_C = r_f + \frac{\mu_p - r_f}{\sigma_p} \sigma_C, \qquad \sigma_C \geq 0}
+\]
+The equation says that a one unit increase in $\sigma_C$ produces a $(\mu_p - r_f)/\sigma_p$ unit increase in $\mu_C$. This suggests then that we should choose $\bp$ to maximize $(\mu_p - r_f)/\sigma_p$.
+\end{idea}
+
+\begin{definition}
+The slope $(\mu_p - r_f)/\sigma_p$ is called the \emph{Sharpe ratio} of the portfolio $\bp$. The above equation in the $(\sigma, \mu)$ plane is called the \emph{capital allocation line} associated with $\bp$.
+\end{definition}
+
+\begin{problem}
+Solve
+\[
+\max_{\bp^\top \bone = 1} \frac{\bp^\top \bmu - r_f}{\sqrt{\bp^\top \bSigma \bp}}
+\]
+\end{problem}
+
+\begin{solution}
+\[
+\boxed{\bp^* = \frac{\bSigma^{-1}(\bmu - r_f \bone)}{\bone^\top \bSigma^{-1}(\bmu - r_f \bone)}}
+\]
+\end{solution}
+
+\begin{proof}
+Write
+\[
+\frac{\bp^\top \bmu - r_f}{\sqrt{\bp^\top \bSigma \bp}} = \frac{\bp^\top \bmu - r_f \bp^\top \bone}{\sqrt{\bp^\top \bSigma \bp}} = \frac{\bp^\top (\bmu - r_f \bone)}{\sqrt{\bp^\top \bSigma \bp}}
+\]
+The trick is now to use Cauchy-Schwarz with the inner product $\inner{\bx}{\by} = \bx^\top \bSigma \by$. Write
+\[
+\bp^\top (\bmu - r_f \bone) = \bp^\top \bSigma {\underbrace{\sbr{\bSigma^{-1}(\bmu - r_f \bone)}}_{\bv}} \leq \sqrt{\bp^\top \bSigma \bp} \sqrt{\bv^\top \bSigma \bv}
+\]
+It follows that
+\[
+\frac{\bp^\top (\bmu - r_f \bone)}{\sqrt{\bp^\top \bSigma \bp}} \leq \sqrt{\bv^\top \bSigma \bv} = \sqrt{(\bmu - r_f \bone)^\top \bSigma^{-1} (\bmu - r_f \bone)}
+\]
+We attain this upper bound by choosing $\bp$ proportional to $\bSigma^{-1}(\bmu - r_f \bone)$, which gives
+\[
+\boxed{\bp^* = \frac{\bSigma^{-1}(\bmu - r_f \bone)}{\bone^\top \bSigma^{-1}(\bmu - r_f \bone)}} \qedhere
+\]
+\end{proof}
+
+\begin{remark}
+The constant must be positive, since a negative multiple of $\bv$ attains the lower bound instead. With $\bp^\top \bone = 1$ it equals $1/\bone^\top \bv$, and $\bone^\top \bv = (\bone^\top \bSigma^{-1} \bone)(\mu_{\min} - r_f) > 0$ by Assumption 3. Moreover, the maximal Sharpe ratio $\sqrt{(\bmu - r_f \bone)^\top \bSigma^{-1} (\bmu - r_f \bone)}$ is strictly positive because $\bmu \neq r_f \bone$ (Assumption 1), so $\mu_{p^*} > r_f$.
+\end{remark}
+
+\begin{definition}
+We call $\bp^*$ above the \emph{tangency portfolio} or \emph{market portfolio}. The capital allocation line associated with $\bp^*$ is called the \emph{capital market line}.
+\end{definition}
+
+The capital market line acts as the ``new efficient frontier'' which is unlocked once we gain access to the risk-free asset yielding $r_f$. Every complete portfolio on this line is optimal in the sense that it cannot be dominated by any other complete portfolio. In fact, these new portfolios are even better than the ones on the risky efficient frontier.
+
+To formalize this, we need to extend our definition of domination to complete portfolios:
+
+\begin{definition}
+Let $\bar{\bw}_1, \bar{\bw}_2 \in \R^{d+1}$ be two complete portfolios. Denote
+\[
+\bar{\bmu} = \begin{bmatrix} r_f \\ \bmu \end{bmatrix} \in \R^{d+1}, \qquad
+\bar{\bSigma} = \begin{bmatrix} 0 & 0 \\ 0 & \bSigma \end{bmatrix} \in \dS^{d+1}
+\]
+We say that $\bar{\bw}_1$ dominates $\bar{\bw}_2$ if exactly one of the following holds:
+\begin{enumerate}[label=(\arabic*)]
+\item $\bar{\bw}_1^\top \bar{\bmu} > \bar{\bw}_2^\top \bar{\bmu}$ and $\bar{\bw}_1^\top \bar{\bSigma} \bar{\bw}_1 = \bar{\bw}_2^\top \bar{\bSigma} \bar{\bw}_2$
+\item $\bar{\bw}_1^\top \bar{\bmu} = \bar{\bw}_2^\top \bar{\bmu}$ and $\bar{\bw}_1^\top \bar{\bSigma} \bar{\bw}_1 < \bar{\bw}_2^\top \bar{\bSigma} \bar{\bw}_2$
+\item $\bar{\bw}_1^\top \bar{\bmu} > \bar{\bw}_2^\top \bar{\bmu}$ and $\bar{\bw}_1^\top \bar{\bSigma} \bar{\bw}_1 < \bar{\bw}_2^\top \bar{\bSigma} \bar{\bw}_2$
+\end{enumerate}
+\end{definition}
+
+\begin{theorem}
+Fix $w_0^* < 1$ and let $\bar{\bw}^* = \bigl(w_0^*, (1 - w_0^*)\bp^*\bigr)$ be a complete portfolio on the capital market line. Then, no other complete portfolio $\bar{\bw} = \bigl(w_0, (1 - w_0)\bp\bigr)$ with $w_0 < 1$ can dominate $\bar{\bw}^*$.
+\end{theorem}
+
+To prove this, we need a definition and a proposition.
+
+\begin{definition}
+We call $(\bar{\bw}^\top \bar{\bmu} - r_f) / \sqrt{\bar{\bw}^\top \bar{\bSigma} \bar{\bw}}$ the \emph{Sharpe ratio} \emph{of the complete portfolio}, and it is defined when $\bar{\bw}^\top \bar{\bSigma} \bar{\bw} > 0$. This definition is needed because our previous Sharpe ratio only covered risky portfolios.
+\end{definition}
+
+The two Sharpe ratios are related by the following proposition:
+
+\begin{proposition}
+If $w_0 < 1$, then the complete portfolio and its risky component have the same Sharpe ratio. That is, if $\bar{\bw} = \bigl(w_0, (1 - w_0)\bp\bigr)$ with $w_0 < 1$, then
+\[
+\frac{\bar{\bw}^\top \bar{\bmu} - r_f}{\sqrt{\bar{\bw}^\top \bar{\bSigma} \bar{\bw}}} = \frac{\bp^\top \bmu - r_f}{\sqrt{\bp^\top \bSigma \bp}}
+\]
+\end{proposition}
+
+\begin{proof}
+We have $\bar{\bw}^\top \bar{\bmu} = w_0 r_f + (1 - w_0)\bp^\top \bmu$. Subtracting $r_f$ from both sides gives
+\[
+\bar{\bw}^\top \bar{\bmu} - r_f = (1 - w_0)(\bp^\top \bmu - r_f)
+\]
+On the other hand, square rooting $\bar{\bw}^\top \bar{\bSigma} \bar{\bw} = (1 - w_0)^2 \bp^\top \bSigma \bp$ gives
+\[
+\sqrt{\bar{\bw}^\top \bar{\bSigma} \bar{\bw}} = \abs{1 - w_0} \sqrt{\bp^\top \bSigma \bp}
+\]
+Thus, for $w_0 < 1$, we can take the quotient of the above equations to obtain
+\[
+\frac{\bar{\bw}^\top \bar{\bmu} - r_f}{\sqrt{\bar{\bw}^\top \bar{\bSigma} \bar{\bw}}} = \frac{\bp^\top \bmu - r_f}{\sqrt{\bp^\top \bSigma \bp}} \qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of Theorem]
+Let $\bar{\bw}^* = \bigl(w_0^*, (1 - w_0^*)\bp^*\bigr)$ be a complete portfolio on the capital market line and $\bar{\bw} = \bigl(w_0, (1 - w_0)\bp\bigr)$ any other portfolio. If $\bar{\bw}$ dominates $\bar{\bw}^*$, then exactly one of the following is true:
+\begin{enumerate}[label=(\arabic*)]
+\item $\bar{\bw}^\top \bar{\bmu} > (\bar{\bw}^*)^\top \bar{\bmu}$ and $\bar{\bw}^\top \bar{\bSigma} \bar{\bw} = (\bar{\bw}^*)^\top \bar{\bSigma} \bar{\bw}^*$
+\item $\bar{\bw}^\top \bar{\bmu} = (\bar{\bw}^*)^\top \bar{\bmu}$ and $\bar{\bw}^\top \bar{\bSigma} \bar{\bw} < (\bar{\bw}^*)^\top \bar{\bSigma} \bar{\bw}^*$
+\item $\bar{\bw}^\top \bar{\bmu} > (\bar{\bw}^*)^\top \bar{\bmu}$ and $\bar{\bw}^\top \bar{\bSigma} \bar{\bw} < (\bar{\bw}^*)^\top \bar{\bSigma} \bar{\bw}^*$
+\end{enumerate}
+We will show that each of these cannot be true using the fact that $\bp^*$ has the highest Sharpe among all risky portfolios:
+\[
+\frac{(\bp^*)^\top \bmu - r_f}{\sqrt{(\bp^*)^\top \bSigma \bp^*}} \geq \frac{\bp^\top \bmu - r_f}{\sqrt{\bp^\top \bSigma \bp}}
+\]
+In fact, it will be even easier if we first apply the preceding proposition, which gives the corresponding inequality for the complete Sharpe ratios:
+\[
+\frac{(\bar{\bw}^*)^\top \bar{\bmu} - r_f}{\sqrt{(\bar{\bw}^*)^\top \bar{\bSigma} \bar{\bw}^*}} \geq \frac{\bar{\bw}^\top \bar{\bmu} - r_f}{\sqrt{\bar{\bw}^\top \bar{\bSigma} \bar{\bw}}}
+\]
+Since $w_0^* < 1$, $(\bar{\bw}^*)^\top \bar{\bmu} - r_f = (1 - w_0^*)(\mu_{p^*} - r_f) > 0$.
+
+Suppose that (1) is true. We would have $(\bar{\bw}^*)^\top \bar{\bmu} - r_f < \bar{\bw}^\top \bar{\bmu} - r_f$ on one hand and $\bar{\bw}^\top \bar{\bSigma} \bar{\bw} = (\bar{\bw}^*)^\top \bar{\bSigma} \bar{\bw}^*$ on the other. Their quotient is
+\[
+\frac{(\bar{\bw}^*)^\top \bar{\bmu} - r_f}{\sqrt{(\bar{\bw}^*)^\top \bar{\bSigma} \bar{\bw}^*}} < \frac{\bar{\bw}^\top \bar{\bmu} - r_f}{\sqrt{\bar{\bw}^\top \bar{\bSigma} \bar{\bw}}}
+\]
+which is a direct contradiction of the above.
+
+If (2) is true, then $(\bar{\bw}^*)^\top \bar{\bmu} - r_f = \bar{\bw}^\top \bar{\bmu} - r_f$ while $\sqrt{(\bar{\bw}^*)^\top \bar{\bSigma} \bar{\bw}^*} > \sqrt{\bar{\bw}^\top \bar{\bSigma} \bar{\bw}}$. It follows that
+\[
+\frac{(\bar{\bw}^*)^\top \bar{\bmu} - r_f}{\sqrt{(\bar{\bw}^*)^\top \bar{\bSigma} \bar{\bw}^*}} < \frac{\bar{\bw}^\top \bar{\bmu} - r_f}{\sqrt{\bar{\bw}^\top \bar{\bSigma} \bar{\bw}}}
+\]
+which again contradicts the above.
+
+Finally, if (3) is true, then $(\bar{\bw}^*)^\top \bar{\bmu} - r_f < \bar{\bw}^\top \bar{\bmu} - r_f$ and $\sqrt{(\bar{\bw}^*)^\top \bar{\bSigma} \bar{\bw}^*} > \sqrt{\bar{\bw}^\top \bar{\bSigma} \bar{\bw}}$, so of course we have
+\[
+\frac{(\bar{\bw}^*)^\top \bar{\bmu} - r_f}{\sqrt{(\bar{\bw}^*)^\top \bar{\bSigma} \bar{\bw}^*}} < \frac{\bar{\bw}^\top \bar{\bmu} - r_f}{\sqrt{\bar{\bw}^\top \bar{\bSigma} \bar{\bw}}}
+\]
+In all three cases, we have a contradiction.
+\end{proof}
+
+We can also recover the capital market line using the same constrained minimization that gave us the efficient frontier:
+
+\begin{problem}
+Fix $\mu^* > r_f$. Minimize
+\[
+\var(w_0 r_f + w_1 R_1 + \cdots + w_d R_d)
+\]
+over $w_0, w_1, \ldots, w_d$ subject to
+\begin{align*}
+w_0 + w_1 + \cdots + w_d &= 1 \\
+w_0 r_f + w_1 \mu_1 + \cdots + w_d \mu_d &= \mu^*
+\end{align*}
+\end{problem}
+
+\begin{solution}
+The optimal portfolio $\bar{\bw}^* = (w_0^*, \bw^*)$ is
+\[
+\boxed{w_0^* = 1 - \bone^\top \bw^*, \qquad \bw^* = \frac{(\mu^* - r_f)\bSigma^{-1}(\bmu - r_f \bone)}{(\bmu - r_f \bone)^\top \bSigma^{-1}(\bmu - r_f \bone)}}
+\]
+\end{solution}
+
+\begin{proof}
+Denote $\bar{\bw} = (w_0, \bw)$ so that
+\begin{align*}
+\var(w_0 r_f + w_1 R_1 + \cdots + w_d R_d) &= \bw^\top \bSigma \bw \\
+w_0 + w_1 + \cdots + w_d &= 1 \implies w_0 + \bw^\top \bone = 1 \\
+w_0 r_f + w_1 \mu_1 + \cdots + w_d \mu_d &= \mu^* \implies w_0 r_f + \bw^\top \bmu = \mu^*
+\end{align*}
+The problem is to minimize $\bw^\top \bSigma \bw$ subject to $w_0 + \bw^\top \bone = 1$ and $w_0 r_f + \bw^\top \bmu = \mu^*$. Define the Lagrangian
+\[
+L(w_0, \bw, \lambda, \eta) = \bw^\top \bSigma \bw + \lambda(1 - w_0 - \bw^\top \bone) + \eta(\mu^* - w_0 r_f - \bw^\top \bmu)
+\]
+Taking gradients,
+\begin{align*}
+\pd{L}{w_0} &= -\lambda - \eta r_f \\
+\nabla_{\bw} L &= 2\bSigma \bw - \lambda \bone - \eta \bmu \\
+\pd{L}{\lambda} &= 1 - w_0 - \bw^\top \bone \\
+\pd{L}{\eta} &= \mu^* - w_0 r_f - \bw^\top \bmu
+\end{align*}
+Setting these to $0$, we obtain the system of equations in the variables $w_0^*$, $\bw^*$, $\lambda^*$, and $\eta^*$:
+\begin{align*}
+\lambda^* + \eta^* r_f &= 0 \\
+2\bSigma \bw^* - \lambda^* \bone - \eta^* \bmu &= \bzero \\
+1 - w_0^* - (\bw^*)^\top \bone &= 0 \\
+\mu^* - w_0^* r_f - (\bw^*)^\top \bmu &= 0
+\end{align*}
+Consider the second equation. We solve for $\bw^*$ and we find
+\[
+\bw^* = \frac{\lambda^*}{2} \bSigma^{-1} \bone + \frac{\eta^*}{2} \bSigma^{-1} \bmu
+\]
+Now substituting $\lambda^* = -\eta^* r_f$ from the first constraint, we get
+\[
+\bw^* = \frac{\eta^*}{2} \bSigma^{-1}(\bmu - r_f \bone)
+\]
+Left multiply with $\bone^\top$ and adding $w_0^*$ to both sides, we find
+\[
+{\underbrace{w_0^* + \bone^\top \bw^*}_{1}} = w_0^* + \frac{\eta^*}{2} \bone^\top \bSigma^{-1}(\bmu - r_f \bone)
+\]
+On the other hand, left multiplying by $\bmu^\top$ and adding $w_0^* r_f$ produces
+\[
+{\underbrace{w_0^* r_f + \bmu^\top \bw^*}_{\mu^*}} = w_0^* r_f + \frac{\eta^*}{2} \bmu^\top \bSigma^{-1}(\bmu - r_f \bone)
+\]
+Subtract $r_f$ times the first equation from the second:
+\[
+\mu^* - r_f = \frac{\eta^*}{2} (\bmu - r_f \bone)^\top \bSigma^{-1}(\bmu - r_f \bone) \implies \eta^* = \frac{2(\mu^* - r_f)}{(\bmu - r_f \bone)^\top \bSigma^{-1}(\bmu - r_f \bone)}
+\]
+Substituting this back into $\bw^*$, we find
+\[
+\bw^* = \frac{(\mu^* - r_f)\bSigma^{-1}(\bmu - r_f \bone)}{(\bmu - r_f \bone)^\top \bSigma^{-1}(\bmu - r_f \bone)}
+\]
+The optimal risk-free weight $w_0^*$ is therefore $1 - \bone^\top \bw^*$.
+\end{proof}
+
+\begin{remark}
+Observe that
+\[
+\bw^* = \frac{(\mu^* - r_f)\bSigma^{-1}(\bmu - r_f \bone)}{(\bmu - r_f \bone)^\top \bSigma^{-1}(\bmu - r_f \bone)}
+\]
+is proportional to the market portfolio
+\[
+\bp^* = \frac{\bSigma^{-1}(\bmu - r_f \bone)}{\bone^\top \bSigma^{-1}(\bmu - r_f \bone)}
+\]
+\end{remark}
+
+The main point is this:
+
+\begin{corollary}
+For fixed $\mu^* > r_f$, the minimum variance portfolio $\bar{\bw}^*$ lies on the capital market line at the point
+\[
+\del*{\frac{\mu^* - r_f}{\mu_{p^*} - r_f} \sigma_{p^*}, \mu^*}
+\]
+\end{corollary}
+
+\begin{proof}
+By design, $\bar{\bmu}^\top \bar{\bw}^* = \mu^*$. We just need to show now that
+\[
+\sqrt{(\bar{\bw}^*)^\top \bar{\bSigma} \bar{\bw}^*} = \frac{\mu^* - r_f}{\mu_{p^*} - r_f} \sigma_{p^*}
+\]
+which follows from a direct calculation.
+\end{proof}
+
+\end{document}

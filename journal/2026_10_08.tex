@@ -1,0 +1,141 @@
+% tags: #probability
+\documentclass[12pt]{article}
+
+\input{preamble.sty}
+
+\title{Exit probability of Brownian motion solves $g'' = 0$}
+\author{}
+\date{Thursday, October 8, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{proposition}
+Let $\bB = (B_t)_{t \geq 0}$ be a Brownian motion. Fix $a < b$ and put $\tau_\ell \coloneqq \inf\cbr{t \geq 0 : B_t = \ell}$ for $\ell \in \R$. Then,
+\[
+g(x) \coloneqq \P(\tau_a < \tau_b \mid B_0 = x), \qquad a \leq x \leq b
+\]
+satisfies the ODE
+\begin{align*}
+g''(x) &= 0, \qquad a < x < b \\
+g(a) &= 1 \\
+g(b) &= 0
+\end{align*}
+\end{proposition}
+
+\begin{proof}
+Fix $x \in (a, b)$ and choose $\varepsilon > 0$ sufficiently small so that $(x - \varepsilon, x + \varepsilon) \subset (a, b)$. Then, conditioning on whether $B$ hits $x + \varepsilon$ or $x - \varepsilon$ first,
+\begin{align*}
+g(x) &\coloneqq \P(\tau_a < \tau_b \mid B_0 = x) \\
+&= {\overbrace{\P(\tau_a < \tau_b \mid \tau_{x+\varepsilon} < \tau_{x-\varepsilon}, B_0 = x)}^{g(x+\varepsilon)}} \, {\overbrace{\P(\tau_{x+\varepsilon} < \tau_{x-\varepsilon} \mid B_0 = x)}^{1/2}} \\
+&\qquad + {\underbrace{\P(\tau_a < \tau_b \mid \tau_{x+\varepsilon} > \tau_{x-\varepsilon}, B_0 = x)}_{g(x-\varepsilon)}} \, {\underbrace{\P(\tau_{x+\varepsilon} > \tau_{x-\varepsilon} \mid B_0 = x)}_{1/2}}
+\end{align*}
+so that
+\[
+g(x + \varepsilon) - 2g(x) + g(x - \varepsilon) = 0
+\]
+which is to say
+\[
+\frac{\dfrac{g(x + \varepsilon) - g(x)}{\varepsilon} - \dfrac{g(x) - g(x - \varepsilon)}{\varepsilon}}{\varepsilon} = 0
+\]
+Taking $\varepsilon \to 0$ gives $g''(x) = 0$, provided $g''$ exists. The boundary conditions are obvious.
+\end{proof}
+
+Another way to show the above is by martingales. Define $\bM = (M_t)_{t \geq 0}$ by
+\[
+M_t \coloneqq \E\sbr{\I\cbr{\tau_a < \tau_b} \mid \cF_t} = \P(\tau_a < \tau_b \mid \cF_t)
+\]
+Then, $\bM$ is a martingale, and furthermore,
+\begin{align*}
+\P(\tau_a < \tau_b \mid \cF_t) &=
+\begin{cases}
+1 & \tau_a \wedge \tau_b \wedge t = \tau_a \\
+0 & \tau_a \wedge \tau_b \wedge t = \tau_b \\
+g(B_t) & \tau_a \wedge \tau_b \wedge t = t
+\end{cases} \\
+&= g(B_{t \wedge \tau_a \wedge \tau_b})
+\end{align*}
+Thus $t \mapsto g(B_{t \wedge \tau_a \wedge \tau_b})$ is a martingale. To derive the ODE, we localize. Fix $x \in (a, b)$ and choose $\varepsilon > 0$ small enough so that $(x - \varepsilon, x + \varepsilon) \subset (a, b)$. Consider now the stopped martingale
+\[
+t \mapsto g(B_{t \wedge \tau_a \wedge \tau_b \wedge \tau_{x-\varepsilon} \wedge \tau_{x+\varepsilon}}) = g(B_{t \wedge \tau_{x-\varepsilon} \wedge \tau_{x+\varepsilon}})
+\]
+Assume that $g \in C^2\bigl((a, b)\bigr)$. Note that
+\[
+B_{t \wedge \tau_{x-\varepsilon} \wedge \tau_{x+\varepsilon}} = \int_0^t \I\cbr{s \leq \tau_{x-\varepsilon} \wedge \tau_{x+\varepsilon}} \dif B_s \implies \dif B_{t \wedge \tau_{x-\varepsilon} \wedge \tau_{x+\varepsilon}} = \I\cbr{t \leq \tau_{x-\varepsilon} \wedge \tau_{x+\varepsilon}} \dif B_t
+\]
+Ito gives
+\begin{multline*}
+g(B_{t \wedge \tau_{x-\varepsilon} \wedge \tau_{x+\varepsilon}}) - g(B_0) = \int_0^t \I\cbr{s \leq \tau_{x-\varepsilon} \wedge \tau_{x+\varepsilon}} g'(B_s) \dif B_s \\
++ \frac{1}{2} \int_0^t \I\cbr{s \leq \tau_{x-\varepsilon} \wedge \tau_{x+\varepsilon}} g''(B_s) \dif s
+\end{multline*}
+This means that $t \mapsto \int_0^t \I\cbr{s \leq \tau_{x-\varepsilon} \wedge \tau_{x+\varepsilon}} g''(B_s) \dif s$ is a continuous martingale of finite variation starting at $0$, and therefore is $0$ almost surely.
+
+We now divide by $t$ and take the limit as $t \to 0$:
+\[
+0 = \lim_{t \to 0} \frac{1}{t} \int_0^t \I\cbr{s \leq \tau_{x-\varepsilon} \wedge \tau_{x+\varepsilon}} g''(B_s) \dif s = g''(x)
+\]
+More carefully,
+\begin{itemize}
+\item by continuity, $\tau_{x-\varepsilon} \wedge \tau_{x+\varepsilon} > 0$ almost surely, so $\I\cbr{s \leq \tau_{x-\varepsilon} \wedge \tau_{x+\varepsilon}} \to 1$ as $s \to 0$
+\item it is assumed that $B_0 = x$, so $g''(B_0) = g''(x)$
+\end{itemize}
+
+The advantage of this second method is that it generalizes to Brownian motions with drift. For example, define $(X_t)_{t \geq 0}$ by $X_t \coloneqq \mu t + B_t$. Then, we would like to show that
+\[
+h(x) \coloneqq \P(\tau_a^X < \tau_b^X \mid X_0 = x), \qquad a \leq x \leq b
+\]
+satisfies the ODE
+\begin{align*}
+\mu h'(x) + \frac{1}{2} h''(x) &= 0, \qquad a < x < b \\
+h(a) &= 1 \\
+h(b) &= 0
+\end{align*}
+where of course $\tau_\ell^X \coloneqq \inf\cbr{t \geq 0 : X_t = \ell}$ for $\ell \in \R$. As before, define the martingale
+\[
+M_t = \P(\tau_a^X < \tau_b^X \mid \cF_t^X)
+\]
+As before, we have
+\[
+M_t = h(X_{\tau_a^X \wedge \tau_b^X \wedge t})
+\]
+so all of the same steps as before apply. Fix $x \in (a, b)$ and choose $\varepsilon > 0$ small enough so that $(x - \varepsilon, x + \varepsilon) \subset (a, b)$, and write $\sigma \coloneqq \tau_{x-\varepsilon}^X \wedge \tau_{x+\varepsilon}^X$ for the exit time of the smaller interval. The stopped martingale is
+\[
+t \mapsto h(X_{t \wedge \tau_a^X \wedge \tau_b^X \wedge \sigma}) = h(X_{t \wedge \sigma})
+\]
+Assume that $h \in C^2\bigl((a, b)\bigr)$. Since $\dif X_t = \mu \dif t + \dif B_t$, Ito gives
+\[
+h(X_{t \wedge \sigma}) - h(X_0) = \int_0^t \I\cbr{s \leq \sigma} h'(X_s) \dif B_s + \int_0^t \I\cbr{s \leq \sigma} \del*{\mu h'(X_s) + \frac{1}{2} h''(X_s)} \dif s
+\]
+As before, $t \mapsto \int_0^t \I\cbr{s \leq \sigma} \bigl(\mu h'(X_s) + \frac{1}{2} h''(X_s)\bigr) \dif s$ is a continuous martingale of finite variation starting at $0$, and therefore is $0$ almost surely. Dividing by $t$ and taking $t \to 0$ (using $\sigma > 0$ almost surely and $X_0 = x$) gives
+\[
+\mu h'(x) + \frac{1}{2} h''(x) = 0
+\]
+For $\mu \neq 0$, the ODE gives $h'(x) = C e^{-2\mu x}$, so $h(x) = A + D e^{-2\mu x}$. The boundary conditions fix $A$ and $D$:
+\[
+\boxed{h(x) = \frac{e^{-2\mu x} - e^{-2\mu b}}{e^{-2\mu a} - e^{-2\mu b}}}
+\]
+As a sanity check, expanding the exponentials to first order in $\mu$ gives
+\[
+h(x) \to \frac{-2\mu x + 2\mu b}{-2\mu a + 2\mu b} = \frac{b - x}{b - a} \qquad \text{as } \mu \to 0
+\]
+which is the affine $g$ from the driftless case. Also, for $\mu > 0$ the drift pushes $X$ toward $b$, and indeed $h(x)$ decreases as $\mu$ grows.
+
+\begin{remark}
+Both arguments assume that the hitting probability is twice differentiable: the first when letting $\varepsilon \to 0$, the second when applying Ito. The standard way around this is a \emph{verification argument}: solve the ODE, then show that the solution \emph{is} the hitting probability. We do both cases at once by allowing $\mu = 0$.
+
+Let $u$ be the smooth solution of
+\[
+\mu u'(x) + \frac{1}{2} u''(x) = 0, \quad a < x < b, \qquad u(a) = 1, \qquad u(b) = 0
+\]
+namely $u(x) = (b - x)/(b - a)$ when $\mu = 0$ and the boxed formula above when $\mu \neq 0$. Put $\tau \coloneqq \tau_a^X \wedge \tau_b^X$ and start at $X_0 = x \in (a, b)$. Ito gives
+\[
+u(X_{t \wedge \tau}) - u(x) = \int_0^t \I\cbr{s \leq \tau} u'(X_s) \dif B_s + \int_0^t \I\cbr{s \leq \tau} {\underbrace{\del*{\mu u'(X_s) + \frac{1}{2} u''(X_s)}}_{0}} \dif s
+\]
+Since $u'$ is bounded on $[a, b]$, the stochastic integral is a martingale, so $\E\sbr{u(X_{t \wedge \tau})} = u(x)$. Now $\tau < \infty$ almost surely, and $u$ is bounded on $[a, b]$, so bounded convergence as $t \to \infty$ gives
+\[
+u(x) = \E\sbr{u(X_\tau)} = 1 \cdot \P(\tau_a^X < \tau_b^X) + 0 \cdot \P(\tau_b^X < \tau_a^X) = h(x)
+\]
+So the hitting probability equals the smooth solution, with no regularity assumed on $g$ or $h$.
+\end{remark}
+
+\end{document}
