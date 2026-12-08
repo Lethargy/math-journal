@@ -1,0 +1,97 @@
+% tags: #probability #math-finance
+\documentclass[12pt]{article}
+
+\input{preamble.sty}
+
+\title{Risk-neutral probabilities in a two-step binomial tree}
+\author{}
+\date{Saturday, December 5, 2026}
+
+\begin{document}
+\maketitle
+
+Consider the two-step binomial tree
+\[
+B_0 = 1, \qquad B_1 = 1+r, \qquad B_2 = (1+r)^2,
+\]
+\[
+S_0 > 0, \qquad
+S_1 = \begin{cases}
+    uS_0 & p_u \\
+    dS_0 & p_d
+\end{cases},
+\qquad
+S_2 = \begin{cases}
+    u^2 S_0 & p_u^2 \\
+    udS_0   & 2p_u p_d \\
+    d^2 S_0 & p_d^2
+\end{cases}.
+\]
+We can represent the sample space as the set $\Omega = \cbr{\omega_{uu}, \omega_{du}, \omega_{ud}, \omega_{dd}}$. The path probabilities are
+\[
+\P\cbr{\omega_{uu}} = p_u^2, \quad
+\P\cbr{\omega_{du}} = p_u p_d, \quad
+\P\cbr{\omega_{ud}} = p_u p_d, \quad
+\P\cbr{\omega_{dd}} = p_d^2.
+\]
+Assume $p_u,p_d>0$, $p_u+p_d=1$, and $0<d<1+r<u$. Define $M_t \coloneqq S_t/B_t$ for $t \in \cbr{0,1,2}$. We seek a probability measure $\Q$ equivalent to $\P$ satisfying the martingale conditions
+\[
+M_0 = \E^{\Q}\sbr{M_1 \mid M_0}, \qquad
+M_1 = \E^{\Q}\sbr{M_2 \mid M_1,M_0}.
+\]
+The first one says that
+\[
+S_0 = \E^{\Q}\sbr*{\frac{S_1}{1+r}}
+    = \frac{uS_0}{1+r}\Q(S_1=uS_0) + \frac{dS_0}{1+r}\Q(S_1=dS_0).
+\]
+Canceling $S_0$ on both sides and multiplying by $1+r$, we find
+\begin{align*}
+1+r &= u\Q(S_1=uS_0) + d\Q(S_1=dS_0) \\
+    &= u\Q(S_1=uS_0) + d\del{1-\Q(S_1=uS_0)}.
+\end{align*}
+Solving for the up probability and then taking its complement gives
+\[
+\boxed{\Q(S_1=uS_0) = \frac{(1+r)-d}{u-d}},
+\qquad
+\boxed{\Q(S_1=dS_0) = \frac{u-(1+r)}{u-d}}.
+\]
+
+The second constraint says
+\begin{align*}
+\frac{S_1}{1+r}
+    &= \E^{\Q}\left[\frac{S_2}{(1+r)^2} \,\middle|\, S_1\right] \\
+    &= \frac{uS_1}{(1+r)^2}\Q(S_2=uS_1 \mid S_1)
+     + \frac{dS_1}{(1+r)^2}\Q(S_2=dS_1 \mid S_1).
+\end{align*}
+We can drop $S_0$ from the conditioning since it is a constant. This simplifies to
+\[
+1+r = u\Q(S_2=uS_1 \mid S_1) + d\Q(S_2=dS_1 \mid S_1).
+\]
+The same trick applies. Substitute $\Q(S_2=dS_1 \mid S_1) = 1-\Q(S_2=uS_1 \mid S_1)$ and solve to find
+\[
+\Q(S_2=uS_1 \mid S_1) = \frac{(1+r)-d}{u-d}.
+\]
+
+In general, $\Q(S_2=uS_1 \mid S_1)$ is a function of $S_1$ and may take different values at the two nodes. But here it is a deterministic constant, and in fact the same one as $\Q(S_1=uS_0)$. Call it $q_u$ and its complement $q_d$, so that
+\[
+q_u \coloneqq \frac{(1+r)-d}{u-d}, \qquad q_d \coloneqq \frac{u-(1+r)}{u-d}.
+\]
+Since the transition probabilities do not depend on the current state, the two moves $S_1/S_0$ and $S_2/S_1$ are independent under $\Q$, as they were under $\P$.
+
+To recover the path probabilities, write
+\begin{align*}
+\Q\cbr{\omega_{uu}}
+    &= \Q(S_1=uS_0,\, S_2=uS_1) \\
+    &= \underbrace{\Q(S_2=uS_1 \mid S_1=uS_0)}_{q_u}
+       \underbrace{\Q(S_1=uS_0)}_{q_u}
+     = q_u^2.
+\end{align*}
+The other probabilities are obtained analogously:
+\[
+\Q\cbr{\omega_{du}} = q_u q_d, \qquad
+\Q\cbr{\omega_{ud}} = q_u q_d, \qquad
+\Q\cbr{\omega_{dd}} = q_d^2.
+\]
+The key is the martingale condition $M_t = \E^{\Q}\sbr{M_{t+1} \mid \cF_t}$ applied at each node of the tree. The same calculation works node by node on a nonrecombining binomial tree, even when the up and down multipliers vary from node to node. To be explored tomorrow\ldots
+
+\end{document}

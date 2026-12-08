@@ -1,0 +1,83 @@
+% tags: #measure-theory #probability
+\documentclass[12pt]{article}
+
+\input{preamble.sty}
+
+\title{Closed sets determine a Borel measure}
+\author{}
+\date{Monday, July 6, 2026}
+
+\begin{document}
+\maketitle
+
+\section*{Dynkin's $\pi$-$\lambda$ Theorem}
+
+\begin{definition}
+Let $\Omega$ be a set. A family of subsets $\cP \subset 2^\Omega$ is called a $\pi$\emph{-system} if $A \cap B \in \cP$ whenever $A \in \cP$ and $B \in \cP$. A family of subsets $\cD \subset 2^\Omega$ is called a $\lambda$\emph{-system} if
+\begin{enumerate}
+\item $\Omega \in \cD$
+\item $B \setminus A \in \cD$ whenever $A, B \in \cD$ and $A \subset B$
+\item $\bigcup_{n=1}^\infty A_n \in \cD$ whenever $A_1, A_2, \ldots \in \cD$ and are pairwise disjoint.
+\end{enumerate}
+\end{definition}
+
+\begin{theorem}[Dynkin's $\pi$-$\lambda$ Theorem]
+\label{thm:dynkin}
+Let $\cP$ be a $\pi$-system and $\cD$ a $\lambda$-system. If $\cP \subset \cD$, then $\sigma(\cP) \subset \cD$.
+\end{theorem}
+
+\section*{Application}
+
+\emph{If two probability measures agree on every closed set, then they agree on every Borel set.}
+
+Let $(X, d)$ be a metric space and let $\cB(X)$ be the associated Borel $\sigma$-algebra. Let $\mu$ and $\nu$ be two probability measures on $\bigl(X, \cB(X)\bigr)$.
+
+\begin{theorem}
+\label{thm:closed_sets_determine}
+If $\mu(F) = \nu(F)$ for every closed $F \in \cB(X)$, then $\mu(A) = \nu(A)$ for every $A \in \cB(X)$.
+\end{theorem}
+
+\begin{proof}
+The proof is an application of Dynkin's $\pi$-$\lambda$ theorem. Take
+\begin{align*}
+\cP &\coloneqq \cbr{F \in \cB(X) : F \text{ closed}} \\
+\cD &\coloneqq \cbr{A \in \cB(X) : \mu(A) = \nu(A)}
+\end{align*}
+Clearly, $\cP$ is a $\pi$ system. We claim that $\cD$ is a $\lambda$ system. Since $X$ is closed, $X \in \cD$. Let $A, B \in \cD$ with $A \subset B$. Then,
+\[
+\mu(B \setminus A) = \mu(B) - \mu(A) = \nu(B) - \nu(A) = \nu(B \setminus A)
+\]
+so $B \setminus A \in \cD$. Finally, suppose $A_1, A_2, \ldots \in \cD$ are pairwise disjoint. Then,
+\[
+\mu\del*{\bigcup_{n=1}^\infty A_n} = \sum_{n=1}^\infty \mu(A_n) = \sum_{n=1}^\infty \nu(A_n) = \nu\del*{\bigcup_{n=1}^\infty A_n}
+\]
+so $\bigcup_{n=1}^\infty A_n \in \cD$. Invoking Dynkin's $\pi$-$\lambda$ theorem, we see that $\sigma(\cP) \subset \cD$. But $\sigma(\cP) = \cB(X)$. Combined with the fact that $\cD \coloneqq \cbr{A \in \cB(X) : \mu(A) = \nu(A)} \subset \cB(X)$, we conclude $\cD = \cB(X)$.
+\end{proof}
+
+\begin{corollary}
+$\mu(A) = \nu(A)$ for all $A \in \cB(X)$ if and only if $\int_X f \dif \mu = \int_X f \dif \nu$ for all $f \in C_b(X)$.
+\end{corollary}
+
+\begin{proof}
+$\implies$ First consider simple functions of the form $\varphi_n(x) = \sum_{i=1}^n a_i \I_{A_i}(x)$. Since $\mu(A_i) = \nu(A_i)$ for all $A_i \in \cB(X)$, we have
+\[
+\int_X \sum_{i=1}^n a_i \I_{A_i} \dif \mu = \sum_{i=1}^n a_i \mu(A_i) = \sum_{i=1}^n a_i \nu(A_i) = \int_X \sum_{i=1}^n a_i \I_{A_i} \dif \nu.
+\]
+Since $f \in C_b(X)$ is Borel measurable and bounded, $f^+$ and $f^-$ can be approximated below by nonnegative simple functions. Applying the monotone convergence theorem gives the result.
+
+$\impliedby$ Let $F \subset X$ be closed. Then, the ``ramp functions''
+\[
+f_n(x) \coloneqq \max\cbr{1 - n d(x, F), 0}
+\]
+all belong to $C_b(X)$, so by hypothesis,
+\[
+\int_X f_n \dif \mu = \int_X f_n \dif \nu.
+\]
+Since $F$ is closed, $d(x, F) = 0$ if and only if $x \in F$. Therefore, $f_n \to \I_F$ pointwise. So, taking the limit as $n \to \infty$ and invoking Lebesgue's dominated convergence theorem, we find
+\[
+\int_X \I_F \dif \mu = \int_X \I_F \dif \nu
+\]
+which is $\mu(F) = \nu(F)$. Thus $\mu$ and $\nu$ agree on all closed sets. Invoking \Cref{thm:closed_sets_determine} extends this to all $\cB(X)$.
+\end{proof}
+
+\end{document}

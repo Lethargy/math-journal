@@ -1,0 +1,56 @@
+% tags: #probability #math-finance
+\documentclass[12pt]{article}
+
+\input{preamble.sty}
+
+\title{Merton's problem in portfolio weights}
+\author{}
+\date{Monday, October 5, 2026}
+
+\begin{document}
+\maketitle
+
+\section*{Derivation of Merton's Portfolio Problem}
+
+We consider the Black-Scholes market consisting of a bond $B = (B_t)_{0 \leq t \leq T}$ which evolves according to
+\[
+\dif B_t = rB_t \dif t, \qquad B_0 = 1
+\]
+and a stock $S = (S_t)_{0 \leq t \leq T}$ which evolves according to
+\[
+\dif S_t = \mu S_t \dif t + \sigma S_t \dif W_t, \qquad S_0 > 0
+\]
+An investor chooses a self-financing trading strategy $(h^B, h^S) = (h_t^B, h_t^S)_{0 \leq t \leq T}$, i.e.,
+\[
+\dif (h_t^B B_t + h_t^S S_t) = h_t^B \dif B_t + h_t^S \dif S_t
+\]
+to maximize the expected utility of his terminal wealth:
+\[
+\max_{h^B, h^S} \E\sbr{u(h_T^B B_T + h_T^S S_T)}
+\]
+subject to $h_0^B B_0 + h_0^S S_0 = X_0$ for some initial wealth $X_0$.
+
+To formulate this as a control problem, first introduce the wealth process (which is our state variable) by
+\[
+X_t \coloneqq h_t^B B_t + h_t^S S_t
+\]
+By self financing, the Ito differential of $X_t$ is
+\begin{align*}
+\dif X_t &= h_t^B \dif B_t + h_t^S \dif S_t \\
+&= (rh_t^B B_t + \mu h_t^S S_t) \dif t + \sigma h_t^S S_t \dif W_t
+\end{align*}
+Next, introduce the weights
+\[
+w_t^B \coloneqq \frac{h_t^B B_t}{h_t^B B_t + h_t^S S_t} = \frac{h_t^B B_t}{X_t}, \qquad w_t^S \coloneqq \frac{h_t^S S_t}{h_t^B B_t + h_t^S S_t} = \frac{h_t^S S_t}{X_t}
+\]
+so that $w_t^B + w_t^S = 1$ for all $t \in [0, T]$. Then,
+\[
+\dif X_t = (rw_t^B + \mu w_t^S) X_t \dif t + \sigma w_t^S X_t \dif W_t
+\]
+Using the fact that $w_t^B = 1 - w_t^S$ and dropping the $S$ superscript entirely, we arrive at our control problem:
+\begin{gather*}
+\max_{w_{[0, T]}} \E\sbr{u(X_T)} \\
+\dif X_t = \bigl(r + (\mu - r)w_t\bigr) X_t \dif t + \sigma w_t X_t \dif W_t
+\end{gather*}
+
+\end{document}
