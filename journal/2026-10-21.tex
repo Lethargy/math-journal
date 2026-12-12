@@ -1,0 +1,107 @@
+% tags: #statistics #linear-algebra
+\documentclass[12pt]{article}
+
+\input{preamble.sty}
+
+\title{Sums of squares as nested projections}
+\author{cf.\ 2026-10-18}
+\date{Wednesday, October 21, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{theorem}
+Let $U, V$ be subspaces of $\R^n$, equipped with the usual inner product, with $U \subset V$. Let $\bP_U$ and $\bP_V$ denote the corresponding orthogonal projection matrices. Then,
+\begin{enumerate}
+\item $\bP_V\bP_U = \bP_U$
+\item $\bP_U$ and $\bP_V$ commute
+\item $\bP_V - \bP_U$ is idempotent
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Let $\bx \in \R^n$. Since $U \subset V$, $\bP_U\bx \in U$ implies $\bP_U\bx \in V$. Thus $\bP_V(\bP_U\bx) = \bP_U\bx$. Since $\bx \in \R^n$ is arbitrary, we have $\bP_V\bP_U = \bP_U$.
+
+Since $\bP_V\bP_U = \bP_U$ and $\bP_U$ is symmetric, $\bP_V\bP_U$ is symmetric. This means
+\[
+\bP_V\bP_U = (\bP_V\bP_U)^\top = \bP_U^\top\bP_V^\top = \bP_U\bP_V
+\]
+To show that $\bP_V - \bP_U$ is idempotent,
+\[
+(\bP_V - \bP_U)^2 = (\bP_V - \bP_U)(\bP_V - \bP_U) = {\underbrace{\bP_V^2}_{\bP_V}} - {\underbrace{\bP_V\bP_U}_{\bP_U}} - {\underbrace{\bP_U\bP_V}_{\bP_U}} + {\underbrace{\bP_U^2}_{\bP_U}} = \bP_V - \bP_U \qedhere
+\]
+\end{proof}
+
+In ordinary least squares regression, we are given bivariate data $(x_1, Y_1), \ldots, (x_n, Y_n)$ and we assume that $x_i$ and $Y_i$ are related by
+\[
+Y_i = \alpha + \beta x_i + \varepsilon_i
+\]
+where $\varepsilon_i \sim \cN(0, \sigma^2)$ are iid. Here, we work under the fixed design formulation, which means that the explanatory variables $x_1, \ldots, x_n$ are chosen in advance, and the dependent variables $Y_1, \ldots, Y_n$ are observed after an experiment.
+
+\begin{assumption}
+We assume
+\begin{enumerate}
+\item $n > 2$
+\item $x_1, \ldots, x_n$ are not all the same
+\item $\sigma > 0$
+\end{enumerate}
+\end{assumption}
+
+\begin{definition}
+Fix $\omega \in \Omega$ so that $\by(\omega) \coloneqq \bigl(Y_1(\omega), \ldots, Y_n(\omega)\bigr)^\top$ is a fixed vector in $\R^n$. We define the ordinary least squares estimate $\hat{\by}(\omega)$ by
+\[
+\hat{\by}(\omega) \coloneqq \bP_{\bone,\bx}\by(\omega)
+\]
+which is the orthogonal projection of $\by(\omega)$ onto $\Span\cbr{\bone, \bx}$. In this way, we define the random vector $\hat{\by} \colon \Omega \to \R^n$ pointwise on $\omega \in \Omega$.
+\end{definition}
+
+If we let $\bX$ denote the $n \times 2$ matrix with columns $\bone$ and $\bx$, then $\bP_{\bone,\bx}$ has the explicit form
+\[
+\bP_{\bone,\bx} = \bX(\bX^\top\bX)^{-1}\bX^\top
+\]
+and is often denoted $\bH$ (for ``hat'' matrix).
+
+\begin{theorem}
+The total sum of squares decomposition
+\[
+{\underbrace{\sum_{i=1}^n (Y_i - \bar{Y})^2}_{\mathrm{TSS}}} = {\underbrace{\sum_{i=1}^n (Y_i - \hat{Y}_i)^2}_{\mathrm{RSS}}} + {\underbrace{\sum_{i=1}^n (\hat{Y}_i - \bar{Y})^2}_{\mathrm{ESS}}}
+\]
+can be written as
+\[
+\by^\top(\bI - \bP_{\bone})\by = \by^\top(\bI - \bP_{\bone,\bx})\by + \by^\top(\bP_{\bone,\bx} - \bP_{\bone})\by
+\]
+\end{theorem}
+
+\begin{proof}
+For TSS, we compute
+\begin{align*}
+\sum_{i=1}^n (Y_i - \bar{Y})^2 &= (\by - \bar{Y}\bone)^\top(\by - \bar{Y}\bone) \\
+&= (\by - \bP_{\bone}\by)^\top(\by - \bP_{\bone}\by), && \bar{Y}\bone = \bP_{\bone}\by \\
+&= \by^\top(\bI - \bP_{\bone})^\top(\bI - \bP_{\bone})\by \\
+&= \by^\top(\bI - \bP_{\bone})^2\by, && \text{symmetry} \\
+&= \by^\top(\bI - \bP_{\bone})\by, && \text{idempotence}
+\end{align*}
+The calculation for the RSS
+\[
+\sum_{i=1}^n (Y_i - \hat{Y}_i)^2 = \by^\top(\bI - \bP_{\bone,\bx})\by
+\]
+uses instead $\bP_{\bone,\bx}\by = \hat{\by}$ but is otherwise identical with $\bP_{\bone,\bx}$ in place of $\bP_{\bone}$. Finally, for ESS, we have
+\begin{align*}
+\sum_{i=1}^n (\hat{Y}_i - \bar{Y})^2 &= (\hat{\by} - \bar{Y}\bone)^\top(\hat{\by} - \bar{Y}\bone) \\
+&= (\bP_{\bone,\bx}\by - \bP_{\bone}\by)^\top(\bP_{\bone,\bx}\by - \bP_{\bone}\by) \\
+&= \by^\top(\bP_{\bone,\bx} - \bP_{\bone})^\top(\bP_{\bone,\bx} - \bP_{\bone})\by \\
+&= \by^\top(\bP_{\bone,\bx} - \bP_{\bone})^2\by \\
+&= \by^\top(\bP_{\bone,\bx} - \bP_{\bone})\by
+\end{align*}
+Here, the idempotence of $\bP_{\bone,\bx} - \bP_{\bone}$ follows from the above theorem.
+\end{proof}
+
+\begin{theorem}
+Under the null hypothesis $\beta = 0$,
+\[
+\frac{\mathrm{TSS}}{\sigma^2} \sim \chi^2_{n-1}, \quad \frac{\mathrm{RSS}}{\sigma^2} \sim \chi^2_{n-2}, \quad \frac{\mathrm{ESS}}{\sigma^2} \sim \chi^2_1
+\]
+and RSS and ESS are independent.
+\end{theorem}
+
+\end{document}
