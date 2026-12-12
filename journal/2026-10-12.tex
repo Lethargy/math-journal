@@ -135,7 +135,7 @@ Observe also that $Y^\perp$ has marginal $\cN(0, 1 - \rho^2)$ and
 \[
 \cov(Y, Y^\perp) = \cov(Y, X - \rho Y) = {\underbrace{\cov(Y, X)}_{\rho}} - \rho {\underbrace{\var(Y)}_{1}} = 0
 \]
-By the theorem from yesterday, this means $Y$ and $Y^\perp$ are independent. It follows then that for each $t \in \R$,
+By the theorem from yesterday, this means $Y$ and $Y^\perp$ are independent when $\abs{\rho} < 1$; when $\abs{\rho} = 1$, $Y^\perp = 0$ a.s., which is trivially independent of $Y$. It follows then that for each $t \in \R$,
 \[
 \E\sbr{e^{tY^\perp} \mid Y} = \E\sbr{e^{tY^\perp}}
 \]
@@ -161,7 +161,7 @@ The above is called the Gaussian projection theorem because it asserts that
 \]
 where the projection uses the $L^2$ inner product $\inner{U}{V} = \E\sbr{UV}$.
 
-The random variable $Y^\perp \coloneqq X - \rho Y$ comes from a Gram--Schmidt orthogonalization. Assume first that $X$ can be written as $X = \alpha Y + Y^\perp$ for some $\alpha \in \R$ and some $Y^\perp \in H_0$. Taking covariances,
+The random variable $Y^\perp \coloneqq X - \rho Y$ comes from a Gram--Schmidt orthogonalization. Assume first that $X$ can be written as $X = \alpha Y + Y^\perp$ for some $\alpha \in \R$ and some $Y^\perp \in H_0$ with $\cov(Y^\perp, Y) = 0$. Taking covariances,
 \[
 {\underbrace{\cov(X, Y)}_{\rho}} = \cov(\alpha Y + Y^\perp, Y) = \alpha {\underbrace{\var(Y)}_{1}} + {\underbrace{\cov(Y^\perp, Y)}_{0}}
 \]
