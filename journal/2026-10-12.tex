@@ -1,0 +1,171 @@
+% tags: #probability #linear-algebra
+\documentclass[12pt]{article}
+
+\input{preamble.sty}
+
+\title{Gaussian projection via an independent residual}
+\author{Builds on 2026-10-11}
+\date{Monday, October 12, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{theorem}
+Let $\bx = (X_1, \ldots, X_n)^\top$ be jointly Gaussian. Let
+\[
+\bA =
+\begin{bmatrix}
+a_{11} & \cdots & a_{1n} \\
+\vdots & \ddots & \vdots \\
+a_{m1} & \cdots & a_{mn}
+\end{bmatrix}
+\in \R^{m \times n}
+\]
+Then,
+\[
+\begin{bmatrix}
+Y_1 \\
+\vdots \\
+Y_m
+\end{bmatrix}
+\coloneqq
+{\underbrace{
+\begin{bmatrix}
+a_{11} X_1 + \cdots + a_{1n} X_n \\
+\vdots \\
+a_{m1} X_1 + \cdots + a_{mn} X_n
+\end{bmatrix}
+}_{\bA\bx}}
+\]
+is also jointly Gaussian.
+\end{theorem}
+
+\begin{proof}
+Let $b_1, \ldots, b_m \in \R$. We need to show that $b_1 Y_1 + \cdots + b_m Y_m$ is Gaussian. Compute
+\begin{align*}
+b_1 Y_1 + \cdots + b_m Y_m
+&=
+\begin{bmatrix}
+b_1 \\
+\vdots \\
+b_m
+\end{bmatrix}^\top
+\begin{bmatrix}
+Y_1 \\
+\vdots \\
+Y_m
+\end{bmatrix} \\
+&=
+\begin{bmatrix}
+b_1 \\
+\vdots \\
+b_m
+\end{bmatrix}^\top
+\begin{bmatrix}
+a_{11} & \cdots & a_{1n} \\
+\vdots & \ddots & \vdots \\
+a_{m1} & \cdots & a_{mn}
+\end{bmatrix}
+\begin{bmatrix}
+X_1 \\
+\vdots \\
+X_n
+\end{bmatrix} \\
+&=
+\del*{
+\begin{bmatrix}
+a_{11} & \cdots & a_{m1} \\
+\vdots & \ddots & \vdots \\
+a_{1n} & \cdots & a_{mn}
+\end{bmatrix}
+\begin{bmatrix}
+b_1 \\
+\vdots \\
+b_m
+\end{bmatrix}
+}^\top
+\begin{bmatrix}
+X_1 \\
+\vdots \\
+X_n
+\end{bmatrix} \\
+&=
+\begin{bmatrix}
+a_{11} b_1 + \cdots + a_{m1} b_m \\
+\vdots \\
+a_{1n} b_1 + \cdots + a_{mn} b_m
+\end{bmatrix}^\top
+\begin{bmatrix}
+X_1 \\
+\vdots \\
+X_n
+\end{bmatrix}
+\end{align*}
+so that
+\[
+b_1 Y_1 + \cdots + b_m Y_m = (a_{11} b_1 + \cdots + a_{m1} b_m) X_1 + \cdots + (a_{1n} b_1 + \cdots + a_{mn} b_m) X_n
+\]
+Thus, every linear combination of $Y_1, \ldots, Y_m$ is a linear combination of $X_1, \ldots, X_n$. Since $(X_1, \ldots, X_n)$ is jointly Gaussian, every linear combination of $X_1, \ldots, X_n$ is Gaussian, and therefore so is every linear combination of $Y_1, \ldots, Y_m$.
+\end{proof}
+
+\begin{theorem}[Gaussian Projection Theorem]
+Let $(X, Y)$ be jointly Gaussian with marginals $X \sim \cN(0, 1)$ and $Y \sim \cN(0, 1)$ and correlation $\rho \in [-1, 1]$. Then, $X \mid Y \sim \cN(\rho Y, 1 - \rho^2)$.
+\end{theorem}
+
+\begin{proof}
+Introduce $Y^\perp \coloneqq X - \rho Y$. Then, the triple $(X, Y, Y^\perp)$ is jointly Gaussian because
+\[
+\begin{bmatrix}
+X \\
+Y \\
+Y^\perp
+\end{bmatrix}
+=
+\begin{bmatrix}
+1 & 0 \\
+0 & 1 \\
+1 & -\rho
+\end{bmatrix}
+\begin{bmatrix}
+X \\
+Y
+\end{bmatrix}
+\]
+Observe also that $Y^\perp$ has marginal $\cN(0, 1 - \rho^2)$ and
+\[
+\cov(Y, Y^\perp) = \cov(Y, X - \rho Y) = {\underbrace{\cov(Y, X)}_{\rho}} - \rho {\underbrace{\var(Y)}_{1}} = 0
+\]
+By the theorem from yesterday, this means $Y$ and $Y^\perp$ are independent. It follows then that for each $t \in \R$,
+\[
+\E\sbr{e^{tY^\perp} \mid Y} = \E\sbr{e^{tY^\perp}}
+\]
+Because $Y^\perp$ has marginal $\cN(0, 1 - \rho^2)$, the RHS is
+\[
+\E\sbr{e^{tY^\perp}} = \exp\del*{\frac{t^2}{2}(1 - \rho^2)}
+\]
+The LHS on the other hand is
+\[
+\E\sbr{e^{tY^\perp} \mid Y} = \E\sbr{e^{t(X - \rho Y)} \mid Y} = e^{-t\rho Y} \E\sbr{e^{tX} \mid Y}
+\]
+Together, we find
+\[
+\E\sbr{e^{tX} \mid Y} = \exp\del*{t\rho Y + \frac{t^2}{2}(1 - \rho^2)}
+\]
+Thus $X \mid Y \sim \cN(\rho Y, 1 - \rho^2)$.
+\end{proof}
+
+\begin{remark}
+The above is called the Gaussian projection theorem because it asserts that
+\[
+\E\sbr{X \mid Y} = \rho Y = \operatorname{proj}_{\Span\cbr{Y}} X
+\]
+where the projection uses the $L^2$ inner product $\inner{U}{V} = \E\sbr{UV}$.
+
+The random variable $Y^\perp \coloneqq X - \rho Y$ comes from a Gram--Schmidt orthogonalization. Assume first that $X$ can be written as $X = \alpha Y + Y^\perp$ for some $\alpha \in \R$ and some $Y^\perp \in H_0$. Taking covariances,
+\[
+{\underbrace{\cov(X, Y)}_{\rho}} = \cov(\alpha Y + Y^\perp, Y) = \alpha {\underbrace{\var(Y)}_{1}} + {\underbrace{\cov(Y^\perp, Y)}_{0}}
+\]
+Thus $\alpha = \rho$ and $Y^\perp = X - \rho Y$.
+\end{remark}
+
+\end{document}
