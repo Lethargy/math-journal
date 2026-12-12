@@ -1,0 +1,157 @@
+% tags: #probability #math-finance
+\documentclass[12pt]{article}
+
+\input{preamble.sty}
+
+\tikzset{
+  state/.style={draw, rounded corners, minimum size=18pt, inner sep=3pt, align=center},
+}
+
+\title{Unique EMM prices a call by backward induction}
+\author{Builds on 2026-12-05}
+\date{Sunday, December 6, 2026}
+
+\begin{document}
+\maketitle
+
+We look at non-recombining trees today. The sample space is $\Omega = \cbr{\omega_{uu}, \omega_{ud}, \omega_{du}, \omega_{dd}}$. The market is
+\begin{center}
+\begin{tikzpicture}[>=stealth]
+\node[state] (B0) at (0,0)   {$B_0 = 1$};
+\node[state] (B1) at (3.4,0) {$B_1 = 1 + r$};
+\node[state] (B2) at (7,0)   {$B_2 = (1 + r)^2$};
+\draw[->] (B0) -- (B1);
+\draw[->] (B1) -- (B2);
+\end{tikzpicture}
+
+\vspace{1em}
+
+\begin{tikzpicture}[>=stealth, x=5.2cm, y=1.35cm]
+\node[state] (s)   at (0, 0)    {$S_0$};
+\node[state] (su)  at (1, 1)    {$S_1(\omega_{uu}) = S_1(\omega_{ud}) = s_u$};
+\node[state] (sd)  at (1, -1)   {$S_1(\omega_{du}) = S_1(\omega_{dd}) = s_d$};
+\node[state] (suu) at (2, 1.5)  {$S_2(\omega_{uu}) = s_{uu}$};
+\node[state] (sud) at (2, 0.5)  {$S_2(\omega_{ud}) = s_{ud}$};
+\node[state] (sdu) at (2, -0.5) {$S_2(\omega_{du}) = s_{du}$};
+\node[state] (sdd) at (2, -1.5) {$S_2(\omega_{dd}) = s_{dd}$};
+\draw[->] (s)  -- (su);
+\draw[->] (s)  -- (sd);
+\draw[->] (su) -- (suu);
+\draw[->] (su) -- (sud);
+\draw[->] (sd) -- (sdu);
+\draw[->] (sd) -- (sdd);
+\end{tikzpicture}
+\end{center}
+The path probabilities on $\Omega = \cbr{\omega_{uu}, \omega_{ud}, \omega_{du}, \omega_{dd}}$ are
+\[
+\P\cbr{\omega_{uu}} = p_u p_{u|u}, \qquad
+\P\cbr{\omega_{ud}} = p_u p_{d|u}, \qquad
+\P\cbr{\omega_{du}} = p_d p_{u|d}, \qquad
+\P\cbr{\omega_{dd}} = p_d p_{d|d}
+\]
+where
+\[
+p_u + p_d = 1, \qquad p_{u|u} + p_{d|u} = 1, \qquad p_{u|d} + p_{d|d} = 1
+\]
+and all probabilities are positive. We seek a probability measure $\Q$ satisfying the martingale condition
+\[
+\frac{S_t}{B_t} = \E^{\Q}\sbr*{\frac{S_{t+1}}{B_{t+1}} \,\middle|\, \cF_t}, \qquad t = 0, 1
+\]
+For $t = 0$, we have
+\[
+S_0 = \E^{\Q}\sbr*{\frac{S_1}{1 + r}} = \frac{s_u}{1 + r} \Q(S_1 = s_u) + \frac{s_d}{1 + r} \Q(S_1 = s_d)
+\]
+and we get
+\[
+\Q(S_1 = s_u) = {\underbrace{\frac{S_0(1 + r) - s_d}{s_u - s_d}}_{\coloneqq q_u}}, \qquad
+\Q(S_1 = s_d) = {\underbrace{\frac{s_u - S_0(1 + r)}{s_u - s_d}}_{\coloneqq q_d}}
+\]
+For $t = 1$,
+\[
+\frac{S_1}{1 + r} = \E^{\Q}\sbr*{\frac{S_2}{(1 + r)^2} \,\middle|\, S_1} \implies S_1 = \E^{\Q}\sbr*{\frac{S_2}{1 + r} \,\middle|\, S_1}
+\]
+We break this down by cases. If $S_1 = s_u$, then the above equation reads
+\[
+s_u = \E^{\Q}\sbr*{\frac{S_2}{1 + r} \,\middle|\, S_1 = s_u} = \frac{s_{uu}}{1 + r} \Q(S_2 = s_{uu} \mid S_1 = s_u) + \frac{s_{ud}}{1 + r} \Q(S_2 = s_{ud} \mid S_1 = s_u)
+\]
+and we find
+\[
+\Q(S_2 = s_{uu} \mid S_1 = s_u) = {\underbrace{\frac{s_u(1 + r) - s_{ud}}{s_{uu} - s_{ud}}}_{\coloneqq q_{u|u}}}, \qquad
+\Q(S_2 = s_{ud} \mid S_1 = s_u) = {\underbrace{\frac{s_{uu} - s_u(1 + r)}{s_{uu} - s_{ud}}}_{\coloneqq q_{d|u}}}
+\]
+On the other hand, if $S_1 = s_d$, then
+\[
+s_d = \E^{\Q}\sbr*{\frac{S_2}{1 + r} \,\middle|\, S_1 = s_d} = \frac{s_{du}}{1 + r} \Q(S_2 = s_{du} \mid S_1 = s_d) + \frac{s_{dd}}{1 + r} \Q(S_2 = s_{dd} \mid S_1 = s_d)
+\]
+and we find
+\[
+\Q(S_2 = s_{du} \mid S_1 = s_d) = {\underbrace{\frac{s_d(1 + r) - s_{dd}}{s_{du} - s_{dd}}}_{\coloneqq q_{u|d}}}, \qquad
+\Q(S_2 = s_{dd} \mid S_1 = s_d) = {\underbrace{\frac{s_{du} - s_d(1 + r)}{s_{du} - s_{dd}}}_{\coloneqq q_{d|d}}}
+\]
+These are the transition probabilities. To find the path probabilities,
+\[
+\Q\cbr{\omega_{uu}} = \Q(S_1 = s_u, S_2 = s_{uu}) = {\underbrace{\Q(S_2 = s_{uu} \mid S_1 = s_u)}_{q_{u|u}}} \, {\underbrace{\Q(S_1 = s_u)}_{q_u}}
+\]
+and likewise
+\[
+\Q\cbr{\omega_{ud}} = q_{d|u} q_u, \qquad
+\Q\cbr{\omega_{du}} = q_{u|d} q_d, \qquad
+\Q\cbr{\omega_{dd}} = q_{d|d} q_d
+\]
+We will assume that the possible stock values $s$ and the interest rate $r$ are chosen so all the transition probabilities $q$ are positive, so that $\Q \sim \P$.
+
+Suppose now that the above market is established to be free of arbitrage. We would like to add a new contingent claim to the market, say a call option, but we would like to keep the augmented market free of arbitrage. To be clear, the augmented market is the following:
+\begin{center}
+\begin{tikzpicture}[>=stealth]
+\node[state] (B0) at (0,0)   {$B_0 = 1$};
+\node[state] (B1) at (3.4,0) {$B_1 = 1 + r$};
+\node[state] (B2) at (7,0)   {$B_2 = (1 + r)^2$};
+\draw[->] (B0) -- (B1);
+\draw[->] (B1) -- (B2);
+\end{tikzpicture}
+
+\vspace{1em}
+
+\begin{tikzpicture}[>=stealth, x=4.6cm, y=1.35cm]
+\node[state] (s)   at (0, 0)    {$(S_0, C_0)$};
+\node[state] (su)  at (1, 1)    {$(S_1, C_1) = (s_u, c_u)$};
+\node[state] (sd)  at (1, -1)   {$(S_1, C_1) = (s_d, c_d)$};
+\node[state] (suu) at (2, 1.5)  {$(S_2, C_2) = (s_{uu}, c_{uu})$};
+\node[state] (sud) at (2, 0.5)  {$(S_2, C_2) = (s_{ud}, c_{ud})$};
+\node[state] (sdu) at (2, -0.5) {$(S_2, C_2) = (s_{du}, c_{du})$};
+\node[state] (sdd) at (2, -1.5) {$(S_2, C_2) = (s_{dd}, c_{dd})$};
+\draw[->] (s)  -- (su);
+\draw[->] (s)  -- (sd);
+\draw[->] (su) -- (suu);
+\draw[->] (su) -- (sud);
+\draw[->] (sd) -- (sdu);
+\draw[->] (sd) -- (sdd);
+\end{tikzpicture}
+\end{center}
+We need to find a $\Q$ that works as an equivalent martingale measure for both $S = (S_0, S_1, S_2)$ and $C = (C_0, C_1, C_2)$. We've already found a $\Q$ that works for $S$, and it's unique. This means we don't have the luxury of choosing another $\Q$, so this same $\Q$ must also work for $C$. Thus $\Q$ determines $C_1$ and $C_0$. It does not determine $C_2$ because $C_2$ is already determined by $C_2 = \max\cbr{S_2 - K, 0}$.
+
+We must have
+\[
+C_0 = \E^{\Q}\sbr*{\frac{C_1}{1 + r}}, \qquad \frac{C_1}{1 + r} = \E^{\Q}\sbr*{\frac{C_2}{(1 + r)^2} \,\middle|\, S_1}
+\]
+This time, we know $\Q$ and $C_2$ but we don't know $C_1$ or $C_0$. This is why we work backwards. At the up node of $t = 1$,
+\[
+c_u = \E^{\Q}\sbr*{\frac{C_2}{1 + r} \,\middle|\, S_1 = s_u} = \frac{c_{uu} q_{u|u} + c_{ud} q_{d|u}}{1 + r}
+\]
+At the down node,
+\[
+c_d = \E^{\Q}\sbr*{\frac{C_2}{1 + r} \,\middle|\, S_1 = s_d} = \frac{c_{du} q_{u|d} + c_{dd} q_{d|d}}{1 + r}
+\]
+Now that we establish $c_u$ and $c_d$, we can determine $C_0$:
+\[
+C_0 = \E^{\Q}\sbr*{\frac{C_1}{1 + r}} = \frac{c_u}{1 + r} {\underbrace{\Q(S_1 = s_u)}_{q_u}} + \frac{c_d}{1 + r} {\underbrace{\Q(S_1 = s_d)}_{q_d}} = \frac{c_u q_u + c_d q_d}{1 + r}
+\]
+In conclusion, we found that
+\[
+\boxed{C_0 = \frac{c_u q_u + c_d q_d}{1 + r}}, \qquad
+\boxed{c_u = \frac{c_{uu} q_{u|u} + c_{ud} q_{d|u}}{1 + r}}, \qquad
+\boxed{c_d = \frac{c_{du} q_{u|d} + c_{dd} q_{d|d}}{1 + r}}
+\]
+Now, what about path dependent options? To be explored tomorrow\ldots
+
+\end{document}
