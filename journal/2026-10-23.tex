@@ -1,0 +1,87 @@
+% tags: #statistics #linear-algebra #probability
+\documentclass[12pt]{article}
+
+\input{preamble.sty}
+
+\title{Nested projections make RSS and ESS independent}
+\author{Builds on 2026-10-21}
+\date{Friday, October 23, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{theorem}
+Let $X$ be a vector space and $U, V, W$ three subspaces with $U \subset V \subset W$. Let $\bP_U$, $\bP_V$, and $\bP_W$ denote their orthogonal projections. Then,
+\[
+(\bP_W - \bP_V)(\bP_V - \bP_U) = \bzero
+\]
+\end{theorem}
+
+\begin{proof}
+Expanding,
+\[
+(\bP_W - \bP_V)(\bP_V - \bP_U) = {\underbrace{\bP_W\bP_V}_{\bP_V}} - {\underbrace{\bP_W\bP_U}_{\bP_U}} - {\underbrace{\bP_V\bP_V}_{\bP_V}} + {\underbrace{\bP_V\bP_U}_{\bP_U}} = \bzero
+\]
+Here, we used the theorem from 2026-10-21.
+\end{proof}
+
+\begin{lemma}
+\begin{align*}
+\mathrm{TSS} &= (\beta\bx + \bvarepsilon)^\top(\bI - \bP_{\bone})(\beta\bx + \bvarepsilon) \\
+\mathrm{RSS} &= \bvarepsilon^\top(\bI - \bP_{\bone,\bx})\bvarepsilon \\
+\mathrm{ESS} &= (\beta\bx + \bvarepsilon)^\top(\bP_{\bone,\bx} - \bP_{\bone})(\beta\bx + \bvarepsilon)
+\end{align*}
+\end{lemma}
+
+\begin{proof}
+Since $\by = \alpha\bone + \beta\bx + \bvarepsilon$,
+\begin{align*}
+\bP_{\bone}\by &= \alpha\bone + \beta \bP_{\bone}\bx + \bP_{\bone}\bvarepsilon \\
+\bP_{\bone,\bx}\by &= \alpha\bone + \beta\bx + \bP_{\bone,\bx}\bvarepsilon
+\end{align*}
+Thus
+\begin{align*}
+(\bI - \bP_{\bone})\by &= (\alpha\bone + \beta\bx + \bvarepsilon) - (\alpha\bone + \beta \bP_{\bone}\bx + \bP_{\bone}\bvarepsilon) \\
+&= (\beta\bx + \bvarepsilon) - (\beta \bP_{\bone}\bx + \bP_{\bone}\bvarepsilon) \\
+&= (\bI - \bP_{\bone})(\beta\bx + \bvarepsilon)
+\end{align*}
+and
+\begin{align*}
+\mathrm{TSS} &= \by^\top(\bI - \bP_{\bone})\by \\
+&= \by^\top(\bI - \bP_{\bone})^\top(\bI - \bP_{\bone})\by \\
+&= (\beta\bx + \bvarepsilon)^\top(\bI - \bP_{\bone})^\top(\bI - \bP_{\bone})(\beta\bx + \bvarepsilon) \\
+&= (\beta\bx + \bvarepsilon)^\top(\bI - \bP_{\bone})(\beta\bx + \bvarepsilon)
+\end{align*}
+Likewise,
+\[
+(\bI - \bP_{\bone,\bx})\by = (\alpha\bone + \beta\bx + \bvarepsilon) - (\alpha\bone + \beta\bx + \bP_{\bone,\bx}\bvarepsilon) = (\bI - \bP_{\bone,\bx})\bvarepsilon
+\]
+so
+\[
+\mathrm{RSS} = \by^\top(\bI - \bP_{\bone,\bx})\by = \bvarepsilon^\top(\bI - \bP_{\bone,\bx})\bvarepsilon
+\]
+Finally,
+\[
+(\bP_{\bone,\bx} - \bP_{\bone})\by = (\bP_{\bone,\bx} - \bP_{\bone})(\beta\bx + \bvarepsilon)
+\]
+and so
+\[
+\mathrm{ESS} = \by^\top(\bP_{\bone,\bx} - \bP_{\bone})\by = (\beta\bx + \bvarepsilon)^\top(\bP_{\bone,\bx} - \bP_{\bone})(\beta\bx + \bvarepsilon) \qedhere
+\]
+\end{proof}
+
+\begin{corollary}
+RSS and ESS are independent.
+\end{corollary}
+
+\begin{proof}
+We will show that $(\bI - \bP_{\bone,\bx})\bvarepsilon$ and $(\bP_{\bone,\bx} - \bP_{\bone})(\beta\bx + \bvarepsilon)$ are independent. Since they are jointly Gaussian, it suffices to show that they are uncorrelated. Compute:
+\begin{align*}
+\cov\bigl((\bI - \bP_{\bone,\bx})\bvarepsilon, (\bP_{\bone,\bx} - \bP_{\bone})(\beta\bx + \bvarepsilon)\bigr) &= (\bI - \bP_{\bone,\bx})\cov(\bvarepsilon, (\beta\bx + \bvarepsilon))(\bP_{\bone,\bx} - \bP_{\bone}) \\
+&= (\bI - \bP_{\bone,\bx}){\underbrace{\var(\bvarepsilon)}_{\sigma^2\bI}}(\bP_{\bone,\bx} - \bP_{\bone}) \\
+&= \sigma^2(\bI - \bP_{\bone,\bx})(\bP_{\bone,\bx} - \bP_{\bone})
+\end{align*}
+By the theorem above, $(\bI - \bP_{\bone,\bx})(\bP_{\bone,\bx} - \bP_{\bone}) = \bzero$ and so the covariance is $0$. Now, RSS and ESS are just the squared norms of $(\bI - \bP_{\bone,\bx})\bvarepsilon$ and $(\bP_{\bone,\bx} - \bP_{\bone})(\beta\bx + \bvarepsilon)$ and are therefore independent too.
+\end{proof}
+
+\end{document}
