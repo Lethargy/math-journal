@@ -1,0 +1,119 @@
+% tags: #probability
+\documentclass[12pt]{article}
+
+\input{preamble.sty}
+
+\title{Girsanov extends the second-difference proof}
+\author{Builds on 2026-10-08}
+\date{Friday, December 11, 2026}
+
+\begin{document}
+\maketitle
+
+In our notes from October 8, we saw that if $\bB = (B_t)_{t \geq 0}$ is a Brownian motion, then the exit probability
+\[
+g(x) \coloneqq \P(\tau_a < \tau_b \mid B_0 = x), \quad a \leq x \leq b
+\]
+solves the boundary value problem
+\[
+\begin{cases}
+g''(x) = 0 & a < x < b \\
+g(a) = 1 & \\
+g(b) = 0 &
+\end{cases}
+\]
+The proof we used relied on the second difference approximation
+\[
+\frac{g(x + h) - 2g(x) + g(x - h)}{h^2} \approx g''(x)
+\]
+and did not generalize to the case of drifted Brownian motion. The issue is the lack of symmetry. For a Brownian motion,
+\[
+\P(\tau_{x+h} < \tau_{x-h} \mid B_0 = x) = \P(\tau_{x+h} > \tau_{x-h} \mid B_0 = x) = \frac{1}{2}
+\]
+but this is in general not true for drifted Brownian motion. It occurred to me today that we can use Girsanov's theorem for a corresponding second difference proof. The key is the following:
+
+\begin{proposition}
+Let $\bX = (X_t)_{t \geq 0}$ be a Brownian motion with drift $\mu \in \R$, that is, $X_t = \mu t + B_t$. Denote
+\[
+\tau_\ell^X \coloneqq \inf\cbr{t \geq 0 : X_t = \ell}, \quad \ell \in \R
+\]
+If $X_0 = 0$, then for each $h > 0$,
+\[
+\P(\tau_{-h}^X < \tau_h^X) = \frac{1}{1 + e^{2\mu h}}, \quad \P(\tau_h^X < \tau_{-h}^X) = \frac{e^{2\mu h}}{1 + e^{2\mu h}}
+\]
+\end{proposition}
+
+\begin{proof}
+Write $\P_0$ for the driftless law and $\P_\mu$ for the drifted law. Write $\sigma \coloneqq \tau_{-h}^X \wedge \tau_h^X$. Girsanov gives
+\[
+\left.\frac{\dif \P_\mu}{\dif \P_0}\right|_{\cF_\sigma} = \exp\del*{\mu X_\sigma - \frac{\mu^2}{2}\sigma}
+\]
+Indeed, the stopped exponential martingale is bounded above by $e^{\abs{\mu}h}$, hence uniformly integrable. This justifies using the density at $\sigma$.
+
+It follows that
+\begin{align*}
+\P_\mu(\tau_{-h}^X < \tau_h^X) &= \E_\mu\sbr{\I\cbr{\tau_{-h}^X < \tau_h^X}} = \E_0\sbr*{\I\cbr{\tau_{-h}^X < \tau_h^X} \exp\del*{\mu X_\sigma - \frac{\mu^2}{2}\sigma}} \\
+&= \E_0\sbr*{\I\cbr{\tau_{-h}^X < \tau_h^X} \exp\del*{\mu(-h) - \frac{\mu^2}{2}\tau_{-h}^X}} \\
+&= e^{-\mu h}\E_0\sbr*{\I\cbr{\tau_{-h}^X < \tau_h^X} \exp\del*{-\frac{\mu^2}{2}\tau_{-h}^X}}
+\end{align*}
+and
+\begin{align*}
+\P_\mu(\tau_h^X < \tau_{-h}^X) &= \E_\mu\sbr{\I\cbr{\tau_h^X < \tau_{-h}^X}} = \E_0\sbr*{\I\cbr{\tau_h^X < \tau_{-h}^X} \exp\del*{\mu X_\sigma - \frac{\mu^2}{2}\sigma}} \\
+&= \E_0\sbr*{\I\cbr{\tau_h^X < \tau_{-h}^X} \exp\del*{\mu h - \frac{\mu^2}{2}\tau_h^X}} \\
+&= e^{\mu h}\E_0\sbr*{\I\cbr{\tau_h^X < \tau_{-h}^X} \exp\del*{-\frac{\mu^2}{2}\tau_h^X}}
+\end{align*}
+By symmetry, we must have
+\[
+\E_0\sbr*{\I\cbr{\tau_{-h}^X < \tau_h^X} \exp\del*{-\frac{\mu^2}{2}\tau_{-h}^X}} = \E_0\sbr*{\I\cbr{\tau_h^X < \tau_{-h}^X} \exp\del*{-\frac{\mu^2}{2}\tau_h^X}}
+\]
+and it follows that
+\[
+\frac{\P_\mu(\tau_{-h}^X < \tau_h^X)}{e^{-\mu h}} = \frac{\P_\mu(\tau_h^X < \tau_{-h}^X)}{e^{\mu h}}
+\]
+but $\P_\mu(\tau_{-h}^X < \tau_h^X) + \P_\mu(\tau_h^X < \tau_{-h}^X) = 1$. These equations together imply
+\[
+\boxed{\P(\tau_{-h}^X < \tau_h^X) = \frac{1}{1 + e^{2\mu h}}}, \quad \boxed{\P(\tau_h^X < \tau_{-h}^X) = \frac{e^{2\mu h}}{1 + e^{2\mu h}}} \qedhere
+\]
+\end{proof}
+
+Now, for the boundary value problem:
+
+\begin{theorem}
+Define the exit probability
+\[
+f(x) \coloneqq \P(\tau_a^X < \tau_b^X \mid X_0 = x), \quad a \leq x \leq b
+\]
+Assume that $f \in C^2\bigl((a, b)\bigr)$. Then, $f$ solves the boundary value problem
+\[
+\begin{cases}
+\mu f'(x) + \frac{1}{2} f''(x) = 0 & a < x < b \\
+f(a) = 1 & \\
+f(b) = 0 &
+\end{cases}
+\]
+\end{theorem}
+
+\begin{proof}
+Fix $x \in (a, b)$ and choose $h > 0$ sufficiently small so that $(x - h, x + h) \subset (a, b)$. Then, conditioning on whether $X$ hits $x + h$ or $x - h$ first,
+\begin{align*}
+f(x) &\coloneqq \P(\tau_a^X < \tau_b^X \mid X_0 = x) \\
+&= \overbrace{\P(\tau_a^X < \tau_b^X \mid \tau_{x+h}^X < \tau_{x-h}^X, X_0 = x)}^{f(x+h)} \overbrace{\P(\tau_{x+h}^X < \tau_{x-h}^X \mid X_0 = x)}^{\frac{e^{2\mu h}}{1 + e^{2\mu h}}} \\
+&\quad + {\underbrace{\P(\tau_a^X < \tau_b^X \mid \tau_{x+h}^X > \tau_{x-h}^X, X_0 = x)}_{f(x-h)}} {\underbrace{\P(\tau_{x+h}^X > \tau_{x-h}^X \mid X_0 = x)}_{\frac{1}{1 + e^{2\mu h}}}} \\
+&= f(x + h)\frac{e^{2\mu h}}{1 + e^{2\mu h}} + f(x - h)\frac{1}{1 + e^{2\mu h}}
+\end{align*}
+Now we use the approximations
+\[
+\frac{e^{2\mu h}}{1 + e^{2\mu h}} = \frac{1}{2} + \frac{\mu h}{2} + O(h^3), \quad \frac{1}{1 + e^{2\mu h}} = \frac{1}{2} - \frac{\mu h}{2} + O(h^3)
+\]
+Substituting these into the above and arranging, we find
+\[
+0 = \frac{1}{2}\frac{f(x + h) - 2f(x) + f(x - h)}{h^2} + \mu\frac{f(x + h) - f(x - h)}{2h} + O(h)
+\]
+By the assumed regularity of $f$, $h \downarrow 0$ gives
+\[
+0 = \frac{1}{2} f''(x) + \mu f'(x)
+\]
+and the boundary values $f(a) = 1$, $f(b) = 0$ are obvious from the definition of $f$.
+\end{proof}
+
+\end{document}
