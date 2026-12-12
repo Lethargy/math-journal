@@ -1,0 +1,143 @@
+% tags: #statistics #linear-algebra #probability
+\documentclass[12pt]{article}
+
+\input{preamble.sty}
+
+\title{The $F$ test from nested projections}
+\author{Builds on 2026-10-17}
+\date{Sunday, October 18, 2026}
+
+\begin{document}
+\maketitle
+
+\section*{Linear Regression}
+
+In linear regression, one finds the familiar decomposition
+\[
+{\underbrace{\sum_{i=1}^n (Y_i - \bar{Y})^2}_{\mathrm{TSS}}} = {\underbrace{\sum_{i=1}^n (Y_i - \hat{Y}_i)^2}_{\mathrm{RSS}}} + {\underbrace{\sum_{i=1}^n (\hat{Y}_i - \bar{Y})^2}_{\mathrm{ESS}}}
+\]
+The meaning is that if indeed
+\[
+Y_i = \alpha + \beta x_i + \varepsilon_i, \quad \varepsilon_i \sim \cN(0, \sigma^2) \text{ iid}
+\]
+then $\hat{Y}_i \coloneqq \hat{\alpha} + \hat{\beta} x_i$ should do a better job at predicting $Y_i$ than the constant mean $\bar{Y}$. When this is the case, RSS is much smaller than TSS. However, since we always have $\mathrm{RSS} \leq \mathrm{TSS}$, how much smaller is small enough?
+
+Assume that $n > 2$ and that the $x_i$ are not all equal. Under the null hypothesis that $\beta = 0$,
+\[
+Z_i \coloneqq \frac{Y_i - \alpha}{\sigma} \sim \cN(0, 1) \text{ iid}
+\]
+Here, $\sigma^2$ is the constant noise variance $\varepsilon_i \sim \cN(0, \sigma^2)$ furnished by the homoscedasticity assumption. Our first task is to write
+\[
+\sum_{i=1}^n (Y_i - \bar{Y})^2 = \sum_{i=1}^n (Y_i - \hat{Y}_i)^2 + \sum_{i=1}^n (\hat{Y}_i - \bar{Y})^2
+\]
+as quadratic forms of $\bz$. First define $\bP_{\bone}$ and $\bP_{\bone,\bx}$ to be the projection matrices onto $\Span\cbr{\bone}$ and $\Span\cbr{\bone, \bx}$, respectively. These permit us to write the above in terms of quadratic forms:
+\[
+\by^\top(\bI - \bP_{\bone})\by = \by^\top(\bI - \bP_{\bone,\bx})\by + \by^\top(\bP_{\bone,\bx} - \bP_{\bone})\by
+\]
+Next, observe that $\by = \alpha\bone + \sigma\bz$. Applying $\bP_{\bone}$, we obtain
+\[
+\bP_{\bone}\by = \alpha\bone + \sigma\bP_{\bone}\bz
+\]
+Subtract this from $\by = \alpha\bone + \sigma\bz$ and we get
+\[
+(\bI - \bP_{\bone})\by = \sigma(\bI - \bP_{\bone})\bz
+\]
+Since $\bI - \bP_{\bone}$ is symmetric and idempotent,
+\begin{align*}
+\by^\top(\bI - \bP_{\bone})\by &= \by^\top(\bI - \bP_{\bone})^\top(\bI - \bP_{\bone})\by \\
+&= \sigma^2\bz^\top(\bI - \bP_{\bone})^\top(\bI - \bP_{\bone})\bz \\
+&= \sigma^2\bz^\top(\bI - \bP_{\bone})\bz
+\end{align*}
+Similar reasoning with $\bP_{\bone,\bx}\by = \alpha\bone + \sigma\bP_{\bone,\bx}\bz$ gives us
+\[
+\by^\top(\bI - \bP_{\bone,\bx})\by = \sigma^2\bz^\top(\bI - \bP_{\bone,\bx})\bz
+\]
+and
+\[
+\by^\top(\bP_{\bone,\bx} - \bP_{\bone})\by = \sigma^2\bz^\top(\bP_{\bone,\bx} - \bP_{\bone})\bz
+\]
+Actually, let us pause here to understand why $\bP_{\bone,\bx} - \bP_{\bone}$ is idempotent.
+
+The idea is to find a common diagonalization of $\bP_{\bone}$ and $\bP_{\bone,\bx}$. We know that $\bone$ is an eigenvector of both. On the other hand, $\bx$ is an eigenvector of $\bP_{\bone,\bx}$ but not necessarily of $\bP_{\bone}$. The issue is that $\bx$ may not lie entirely in the orthogonal subspace $(\Span\cbr{\bone})^\perp$. However, we can ``modify'' $\bx$ so that it does lie in this subspace:
+\[
+\tilde{\bx} \coloneqq \bx - \frac{\inner{\bx}{\bone}}{\inner{\bone}{\bone}}\bone
+\]
+Then, $\inner{\tilde{\bx}}{\bone} = 0$ and so $\bP_{\bone}\tilde{\bx} = \bzero$ while
+\[
+\bP_{\bone,\bx}\tilde{\bx} = \bP_{\bone,\bx}\del*{\bx - \frac{\inner{\bx}{\bone}}{\inner{\bone}{\bone}}\bone} = {\underbrace{\bP_{\bone,\bx}\bx}_{\bx}} - \frac{\inner{\bx}{\bone}}{\inner{\bone}{\bone}}{\underbrace{\bP_{\bone,\bx}\bone}_{\bone}} = \tilde{\bx}
+\]
+so $\tilde{\bx}$ is an eigenvector of both $\bP_{\bone,\bx}$ and $\bP_{\bone}$, but with eigenvalues $1$ and $0$. Now, we have the diagonalization
+\begin{align*}
+\bP_{\bone} &=
+\begin{bmatrix}
+\bone/\sqrt{n} & \tilde{\bx}/\norm{\tilde{\bx}} & \bq_3 & \cdots & \bq_n
+\end{bmatrix}
+\begin{bmatrix}
+1 & & & & \\
+& 0 & & & \\
+& & 0 & & \\
+& & & \ddots & \\
+& & & & 0
+\end{bmatrix}
+\begin{bmatrix}
+\bone^\top/\sqrt{n} \\
+\tilde{\bx}^\top/\norm{\tilde{\bx}} \\
+\bq_3^\top \\
+\vdots \\
+\bq_n^\top
+\end{bmatrix} \\
+\bP_{\bone,\bx} &=
+\begin{bmatrix}
+\bone/\sqrt{n} & \tilde{\bx}/\norm{\tilde{\bx}} & \bq_3 & \cdots & \bq_n
+\end{bmatrix}
+\begin{bmatrix}
+1 & & & & \\
+& 1 & & & \\
+& & 0 & & \\
+& & & \ddots & \\
+& & & & 0
+\end{bmatrix}
+\begin{bmatrix}
+\bone^\top/\sqrt{n} \\
+\tilde{\bx}^\top/\norm{\tilde{\bx}} \\
+\bq_3^\top \\
+\vdots \\
+\bq_n^\top
+\end{bmatrix}
+\end{align*}
+where $\bq_3, \ldots, \bq_n$ is an orthonormal basis of $(\Span\cbr{\bone, \tilde{\bx}})^\perp$.
+
+In fact, this is a property of nested projections. If subspaces $U$ and $V$ are such that $U \subset V$, then $\bP_U$ and $\bP_V$ share a common eigendecomposition. A simpler proof from ChatGPT: Since $U \subset V$,
+\[
+\bP_V\bP_U = \bP_U
+\]
+But $\bP_U$ is symmetric, and therefore so is $\bP_V\bP_U$. Taking transposes:
+\[
+\bP_V\bP_U = (\bP_V\bP_U)^\top = \bP_U^\top\bP_V^\top = \bP_U\bP_V
+\]
+
+Returning to $\mathrm{TSS} = \mathrm{RSS} + \mathrm{ESS}$, we find that $\by^\top(\bI - \bP_{\bone})\by = \by^\top(\bI - \bP_{\bone,\bx})\by + \by^\top(\bP_{\bone,\bx} - \bP_{\bone})\by$ becomes
+\[
+\bz^\top(\bI - \bP_{\bone})\bz = \bz^\top(\bI - \bP_{\bone,\bx})\bz + \bz^\top(\bP_{\bone,\bx} - \bP_{\bone})\bz
+\]
+after we cancel out the $\sigma^2$. By the theorem from the previous day,
+\begin{align*}
+\bz^\top(\bI - \bP_{\bone})\bz &\sim \chi^2_{n-1} \\
+\bz^\top(\bI - \bP_{\bone,\bx})\bz &\sim \chi^2_{n-2} \\
+\bz^\top(\bP_{\bone,\bx} - \bP_{\bone})\bz &\sim \chi^2_1
+\end{align*}
+Moreover, $\bz^\top(\bI - \bP_{\bone,\bx})\bz$ and $\bz^\top(\bP_{\bone,\bx} - \bP_{\bone})\bz$ are independent by the same argument as yesterday. Put $\tilde{\bz} = \bQ^\top\bz \sim \cN(\bzero, \bI)$. Then,
+\[
+\frac{\mathrm{ESS}}{\sigma^2} = \tilde{Z}_2^2, \quad \frac{\mathrm{RSS}}{\sigma^2} = \tilde{Z}_3^2 + \cdots + \tilde{Z}_n^2
+\]
+They therefore depend on disjoint sets of independent coordinates.
+
+Since these coincide with RSS and ESS up to a scaling, RSS and ESS are also independent (again, under the null hypothesis by which $\beta = 0$).
+
+The $F$ statistic is
+\[
+F \coloneqq \frac{\mathrm{ESS}/1}{\mathrm{RSS}/(n - 2)} = \frac{\bz^\top(\bP_{\bone,\bx} - \bP_{\bone})\bz}{\bz^\top\del*{\frac{\bI - \bP_{\bone,\bx}}{n - 2}}\bz}
+\]
+and has a $F_{1,n-2}$ distribution under $H_0$. This is a sort of generalized Rayleigh quotient.
+
+\end{document}
