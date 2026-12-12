@@ -1,0 +1,126 @@
+% tags: #probability #math-finance
+\documentclass[12pt]{article}
+
+\input{preamble.sty}
+
+\title{General Gaussian conditioning; quantiles}
+\author{Builds on 2026-10-12}
+\date{Tuesday, October 13, 2026}
+
+\begin{document}
+\maketitle
+
+\section*{Gaussian Random Variables and Linear Algebra}
+
+\begin{corollary}
+Let $(X, Y)$ be jointly Gaussian with marginals $X \sim \cN(\mu_X, \sigma_X^2)$ and $Y \sim \cN(\mu_Y, \sigma_Y^2)$ and correlation $\rho \in [-1, 1]$. Assume $\sigma_X, \sigma_Y > 0$. Then, $X \mid Y \sim \cN\del{\mu_X + \rho\frac{\sigma_X}{\sigma_Y}(Y - \mu_Y), \sigma_X^2(1 - \rho^2)}$.
+\end{corollary}
+
+\begin{proof}
+Apply the Gaussian projection theorem from yesterday to $Z_X \coloneqq \frac{X - \mu_X}{\sigma_X}$ and $Z_Y \coloneqq \frac{Y - \mu_Y}{\sigma_Y}$. We find that $Z_X \mid Z_Y \sim \cN(\rho Z_Y, 1 - \rho^2)$. This means
+\[
+\E\sbr{e^{tZ_X} \mid Z_Y} = \exp\del*{t\rho Z_Y + \frac{t^2}{2}(1 - \rho^2)}
+\]
+which is
+\[
+\E\sbr*{\exp\del*{t\del*{\frac{X - \mu_X}{\sigma_X}}} \,\middle|\, Z_Y} = \exp\del*{t\rho\del*{\frac{Y - \mu_Y}{\sigma_Y}} + \frac{t^2}{2}(1 - \rho^2)}
+\]
+Make the change of variables $s \coloneqq t/\sigma_X$, and this becomes
+\[
+\E\sbr*{\exp\bigl(s(X - \mu_X)\bigr) \,\middle|\, Z_Y} = \exp\del*{s\sigma_X\rho\del*{\frac{Y - \mu_Y}{\sigma_Y}} + \frac{s^2}{2}\sigma_X^2(1 - \rho^2)}
+\]
+so that
+\[
+\E\sbr{\exp(sX) \mid Z_Y} = \exp\del*{s\del*{\mu_X + \rho\frac{\sigma_X}{\sigma_Y}(Y - \mu_Y)} + \frac{s^2}{2}\sigma_X^2(1 - \rho^2)}
+\]
+Finally, note that $\E\sbr{\exp(sX) \mid Z_Y} = \E\sbr{\exp(sX) \mid Y}$ since $Z_Y$ and $Y$ are related by a bijection.
+\end{proof}
+
+\begin{remark}
+It is perhaps easier and faster to note that
+\begin{align*}
+&\E\sbr{Z_X \mid Z_Y} = \rho Z_Y \Longrightarrow \E\sbr*{\frac{X - \mu_X}{\sigma_X} \,\middle|\, Z_Y} = \rho\del*{\frac{Y - \mu_Y}{\sigma_Y}} \\
+&\qquad \Longrightarrow \E\sbr{X \mid Z_Y} = \mu_X + \frac{\rho\sigma_X}{\sigma_Y}(Y - \mu_Y) \\
+&\var(Z_X \mid Z_Y) = 1 - \rho^2 \Longrightarrow \var\del*{\frac{X - \mu_X}{\sigma_X} \,\middle|\, Z_Y} = 1 - \rho^2 \\
+&\qquad \Longrightarrow \var(X \mid Z_Y) = \sigma_X^2(1 - \rho^2)
+\end{align*}
+We already know that $Z_X \mid Z_Y$ is Gaussian. Together with the fact that $X = \mu_X + \sigma_X Z_X$ and $\sigma(Y) = \sigma(Z_Y)$, we can see that $X \mid Y$ is Gaussian.
+\end{remark}
+
+\section*{Value at Risk}
+
+\begin{definition}
+Given $\lambda \in (0, 1)$, the \emph{$\lambda$-quantile} of a random variable $X$ is a real number $q$ such that
+\[
+\P(X < q) \leq \lambda \leq \P(X \leq q)
+\]
+\end{definition}
+
+\begin{example}
+If $X \sim \cN(0, 1)$ and $\lambda = 1/2$, then we need to find $q$ such that
+\[
+\P(X < q) \leq 1/2 \leq \P(X \leq q)
+\]
+Since $X$ is continuous, $\P(X < q) = \P(X \leq q)$ so in fact we need to find $q$ satisfying
+\[
+\P(X \leq q) = \frac{1}{2}
+\]
+By symmetry, we see that $q = 0$.
+\end{example}
+
+\begin{example}
+Let $X \sim \operatorname{Bernoulli}(1/2)$ so that
+\[
+X =
+\begin{cases}
+1 & 1/2 \\
+0 & 1/2
+\end{cases}
+\]
+The CDF of $X$ is
+\[
+\P(X \leq x) =
+\begin{cases}
+1 & 1 \leq x \\
+1/2 & 0 \leq x < 1 \\
+0 & x < 0
+\end{cases}
+\]
+Let $\lambda_1 = 0.75$. Then, $q = 1$ because $\P(X \leq 1) = 1$ and $\P(X < 1) = 1/2$, and so
+\[
+{\underbrace{\P(X < 1)}_{0.5}} \leq {\underbrace{\lambda_1}_{0.75}} \leq {\underbrace{\P(X \leq 1)}_{1}}.
+\]
+On the other hand, consider $\lambda_2 = 0.5$. Then, any $q \in [0, 1]$ works. For example, if $q = 0.9$, then
+\[
+{\underbrace{\P(X < 0.9)}_{0.5}} \leq 0.5 \leq {\underbrace{\P(X \leq 0.9)}_{0.5}}
+\]
+\end{example}
+
+\begin{theorem}
+If $X$ is continuous and $F_X$ is invertible, then $q = F_X^{-1}(\lambda)$.
+\end{theorem}
+
+\begin{proof}
+If $X$ is continuous, then $\P(X \leq x) = \P(X < x) = F_X(x)$ for each $x \in \R$. Thus
+\[
+\P(X < q) \leq \lambda \leq \P(X \leq q)
+\]
+if and only if $F_X(q) = \lambda$. Since $F_X$ is invertible, $q = F_X^{-1}(\lambda)$.
+\end{proof}
+
+\begin{remark}
+$X$ being continuous does not guarantee $F_X$ is invertible. Consider $X$ uniform on $[0, 1] \cup [2, 3]$. Then,
+\[
+F_X(x) =
+\begin{cases}
+0 & x < 0 \\
+0.5x & 0 \leq x < 1 \\
+0.5 & 1 \leq x < 2 \\
+0.5(x - 1) & 2 \leq x < 3 \\
+1 & x \geq 3
+\end{cases}
+\]
+which has no inverse because $\cbr{x \in \R : F_X(x) = 0.5} = [1, 2]$.
+\end{remark}
+
+\end{document}
