@@ -1,0 +1,203 @@
+% tags: #probability #linear-algebra
+\documentclass[12pt]{article}
+
+\input{preamble.sty}
+
+\title{Centered Gaussians form a Hilbert space}
+\author{}
+\date{Sunday, October 11, 2026}
+
+\begin{document}
+\maketitle
+
+Fix a probability space $(\Omega, \cF, \P)$.
+
+\begin{definition}
+The family of random variables $(X_1, \ldots, X_n)$ is \emph{jointly Gaussian} if every real linear combination $\sum_{i=1}^n a_i X_i$ has a Gaussian distribution, allowing degenerate Gaussian distributions.
+\end{definition}
+
+By degenerate Gaussian distributions, we mean $\cN(m, 0)$, which is the random variable equal to $m \in \R$ almost surely. This inclusion is essential, for if $X$ is Gaussian and $Y = m - X$, then the pair $(X, Y)$ is jointly Gaussian, and $X + Y = m$.
+
+\begin{example}
+Even if $X$ and $Y$ are each Gaussian, the pair $(X, Y)$ need not be jointly Gaussian. Consider $X \sim \cN(0, 1)$ and $Y \coloneqq \sigma X$ where
+\[
+\sigma =
+\begin{cases}
+1 & \text{w.p. } 1/2 \\
+-1 & \text{w.p. } 1/2
+\end{cases}
+\]
+independent of $X$. Then,
+\[
+X + Y =
+\begin{cases}
+2X & \text{w.p. } 1/2 \\
+0 & \text{w.p. } 1/2
+\end{cases}
+\]
+which is not Gaussian.
+\end{example}
+
+\begin{theorem}
+Let $(X_1, \ldots, X_n)$ be jointly Gaussian and define
+\[
+Y_i \coloneqq \alpha_i + \beta_i X_i, \quad i = 1, \ldots, n
+\]
+for $\alpha_1, \ldots, \alpha_n, \beta_1, \ldots, \beta_n \in \R$. Then, $(Y_1, \ldots, Y_n)$ is also jointly Gaussian.
+\end{theorem}
+
+\begin{proof}
+Let $c_1, \ldots, c_n \in \R$ be arbitrary. Then,
+\[
+\sum_{i=1}^n c_i Y_i = \sum_{i=1}^n c_i(\alpha_i + \beta_i X_i) = \sum_{i=1}^n c_i \alpha_i + \sum_{i=1}^n c_i \beta_i X_i
+\]
+Since $(X_1, \ldots, X_n)$ is jointly Gaussian, we know that $\sum_{i=1}^n c_i \beta_i X_i$ is Gaussian. Moreover, $\sum_{i=1}^n c_i \alpha_i \in \R$, so certainly $\sum_{i=1}^n c_i \alpha_i + \sum_{i=1}^n c_i \beta_i X_i$ is Gaussian.
+\end{proof}
+
+\begin{theorem}
+Let $(X_1, \ldots, X_n)$ be jointly Gaussian. Then,
+\[
+H \coloneqq \Span\cbr{X_1, \ldots, X_n}
+\]
+is a finite dimensional vector subspace of $L^2(\Omega, \cF, \P)$.
+\end{theorem}
+
+\begin{proof}
+First, $0 = 0 \cdot X_1 + \cdots + 0 \cdot X_n$, so $0 \in H$. Next, let $Y, Z \in H$. Then,
+\begin{align*}
+Y &= a_1 X_1 + \cdots + a_n X_n \\
+Z &= b_1 X_1 + \cdots + b_n X_n
+\end{align*}
+and so
+\[
+Y + Z = (a_1 + b_1) X_1 + \cdots + (a_n + b_n) X_n \in H
+\]
+Finally, let $c \in \R$ and $Y \in H$. Then,
+\[
+cY = c(a_1 X_1 + \cdots + a_n X_n) = (a_1 c) X_1 + \cdots + (a_n c) X_n \in H
+\]
+Finally, note that each $X_i^2$ belongs to $L^2(\Omega, \cF, \P)$, and $\dim H \leq n$. This means $H$ is a subspace of $L^2(\Omega, \cF, \P)$.
+\end{proof}
+
+\begin{theorem}
+Every finite subset of $H$ is jointly Gaussian.
+\end{theorem}
+
+\begin{proof}
+Let $\cbr{U_1, \ldots, U_m} \subset H$. Let $b_1, \ldots, b_m \in \R$ be arbitrary. We need to show that $\sum_{j=1}^m b_j U_j$ is Gaussian. First, since $U_j \in H$,
+\[
+U_j = \sum_{i=1}^n a_{ji} X_i.
+\]
+Therefore,
+\[
+\sum_{j=1}^m b_j U_j = \sum_{j=1}^m b_j \del*{\sum_{i=1}^n a_{ji} X_i} = \sum_{i=1}^n \del*{\sum_{j=1}^m b_j a_{ji}} X_i
+\]
+Since $\cbr{X_1, \ldots, X_n}$ is jointly Gaussian and this is a linear combination of $\cbr{X_1, \ldots, X_n}$, we see that $\sum_{j=1}^m b_j U_j$ is Gaussian. Thus $\cbr{U_1, \ldots, U_m}$ is jointly Gaussian.
+\end{proof}
+
+We would like to define an inner product on $H$. One tempting idea is $\inner{X}{Y} \coloneqq \cov(X, Y)$. Unfortunately, this may not work. For example, take $X \sim \cN(\mu, 0)$ with $\mu > 0$. Then,
+\[
+\inner{X}{X} = \cov(X, X) = 0
+\]
+even though $X \neq 0$. The solution is to \emph{center} the random variables before we formulate the span. Define
+\[
+H_0 \coloneqq \Span\cbr{X_1 - \E\sbr{X_1}, \ldots, X_n - \E\sbr{X_n}}
+\]
+This way, $X - \mu \sim \cN(0, 0)$ lies in $H_0$ instead of $X \sim \cN(\mu, 0)$.
+
+Now, $H_0$ is still a subspace of $L^2(\Omega, \cF, \P)$ (just apply the above theorem with $X_i - \E\sbr{X_i}$ in place of $X_i$), and we can now define an inner product by
+\[
+\inner{X}{Y} \coloneqq \cov(X, Y) = \E\sbr{XY}
+\]
+It is easy to verify that $\inner{X}{Y}$ is an inner product.
+
+First, note that $\inner{X}{X} = \E\sbr{X^2} \geq 0$ for all $X \in H_0$, and $0 = \E\sbr{X^2} = \inner{X}{X}$ if and only if $X = 0$.
+
+Second, $\inner{aX + bY}{Z} = \E\sbr{(aX + bY)Z} = a\E\sbr{XZ} + b\E\sbr{YZ} = a\inner{X}{Z} + b\inner{Y}{Z}$
+
+Third, $\inner{X}{Y} = \E\sbr{XY} = \E\sbr{YX} = \inner{Y}{X}$
+
+Moreover, $H_0$ is complete, since it is a closed finite dimensional subspace of the complete space $L^2(\Omega, \cF, \P)$. This means that $H_0$ endowed with $\inner{X}{Y} \coloneqq \cov(X, Y)$ is a Hilbert space.
+
+To provide more evidence that zero centered Gaussian random variables are the correct analog to vectors, consider the following result:
+
+\begin{theorem}
+Let $(X_1, \ldots, X_n)$ be jointly Gaussian and centered at $0$ ($\E\sbr{X_i} = 0$). Then, $X_1, \ldots, X_n$ are linearly independent if and only if their covariance matrix $\bSigma$ is positive definite.
+\end{theorem}
+
+\begin{proof}
+First suppose that $X_1, \ldots, X_n$ are linearly independent. First take $c_1, \ldots, c_n$ not all equal to $0$. Then, by linear independence, $c_1 X_1 + \cdots + c_n X_n \neq 0$. This means that
+\[
+0 < \var(c_1 X_1 + \cdots + c_n X_n) = \bc^\top \bSigma \bc
+\]
+Thus $\bc \neq \bzero$ implies $\bc^\top \bSigma \bc > 0$, so $\bSigma$ is positive definite.
+
+Now suppose that $\bSigma$ is positive definite. Suppose
+\[
+c_1 X_1 + \cdots + c_n X_n = 0
+\]
+Taking variances of both sides,
+\[
+{\underbrace{\var(c_1 X_1 + \cdots + c_n X_n)}_{\bc^\top \bSigma \bc}} = 0
+\]
+Since $\bSigma$ is positive definite, this means $\bc = \bzero$. Thus $c_1 X_1 + \cdots + c_n X_n = 0$ implies $c_1 = \cdots = c_n = 0$, so $X_1, \ldots, X_n$ are linearly independent.
+\end{proof}
+
+Note that this would not be true if the $X_i$ were not centered. For a simple counterexample, consider $X_1 \sim \cN(0, 1)$ and $X_2 = X_1 + 1$. Then, $X_1$ and $X_2$ are linearly independent since
+\[
+0 = c_1 X_1(\omega) + c_2 X_2(\omega) = (c_1 + c_2) X_1(\omega) + c_2, \quad \text{a.s.}
+\]
+Taking variance gives $c_1 + c_2 = 0$. Taking expectation gives $c_2 = 0$. Thus $c_1 = c_2 = 0$. On the other hand,
+\[
+\bSigma =
+\begin{bmatrix}
+1 & 1 \\
+1 & 1
+\end{bmatrix}
+\]
+which is not positive definite.
+
+\begin{theorem}
+Let $(X, Y)$ be jointly Gaussian and $\bSigma$ positive definite. Then, $X$ and $Y$ are independent if and only if $\cov(X, Y) = 0$.
+\end{theorem}
+
+\begin{proof}
+$\Longrightarrow$ Independence always implies $\cov(X, Y) = 0$.
+
+$\Longleftarrow$ Suppose $\cov(X, Y) = 0$. Then,
+\[
+\bSigma =
+\begin{bmatrix}
+\sigma_X^2 & 0 \\
+0 & \sigma_Y^2
+\end{bmatrix}
+\Longrightarrow
+\bSigma^{-1} =
+\begin{bmatrix}
+\sigma_X^{-2} & 0 \\
+0 & \sigma_Y^{-2}
+\end{bmatrix}
+\]
+The joint density of $(X, Y)$ is
+\begin{align*}
+f_{X,Y}(x, y) &= \frac{1}{2\pi\sigma_X\sigma_Y} \exp\del*{-\frac{1}{2}
+\begin{bmatrix}
+x - \mu_X \\
+y - \mu_Y
+\end{bmatrix}^\top
+\begin{bmatrix}
+\sigma_X^{-2} & 0 \\
+0 & \sigma_Y^{-2}
+\end{bmatrix}
+\begin{bmatrix}
+x - \mu_X \\
+y - \mu_Y
+\end{bmatrix}} \\
+&= \frac{1}{2\pi\sigma_X\sigma_Y} \exp\del*{-\frac{1}{2}\del*{\frac{x - \mu_X}{\sigma_X}}^2 - \frac{1}{2}\del*{\frac{y - \mu_Y}{\sigma_Y}}^2} \\
+&= {\underbrace{\frac{1}{\sqrt{2\pi}\sigma_X} \exp\del*{-\frac{1}{2}\del*{\frac{x - \mu_X}{\sigma_X}}^2}}_{f_X(x)}}
+{\underbrace{\frac{1}{\sqrt{2\pi}\sigma_Y} \exp\del*{-\frac{1}{2}\del*{\frac{y - \mu_Y}{\sigma_Y}}^2}}_{f_Y(y)}}
+\qedhere
+\end{align*}
+\end{proof}
+
+\end{document}
