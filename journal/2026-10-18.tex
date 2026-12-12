@@ -62,7 +62,7 @@ The idea is to find a common diagonalization of $\bP_{\bone}$ and $\bP_{\bone,\b
 \[
 \tilde{\bx} \coloneqq \bx - \frac{\inner{\bx}{\bone}}{\inner{\bone}{\bone}}\bone
 \]
-Then, $\inner{\tilde{\bx}}{\bone} = 0$ and so $\bP_{\bone}\tilde{\bx} = \bzero$ while
+Then, $\tilde{\bx} \neq \bzero$ because the $x_i$ are not all equal, $\inner{\tilde{\bx}}{\bone} = 0$, and so $\bP_{\bone}\tilde{\bx} = \bzero$ while
 \[
 \bP_{\bone,\bx}\tilde{\bx} = \bP_{\bone,\bx}\del*{\bx - \frac{\inner{\bx}{\bone}}{\inner{\bone}{\bone}}\bone} = {\underbrace{\bP_{\bone,\bx}\bx}_{\bx}} - \frac{\inner{\bx}{\bone}}{\inner{\bone}{\bone}}{\underbrace{\bP_{\bone,\bx}\bone}_{\bone}} = \tilde{\bx}
 \]
@@ -107,7 +107,7 @@ so $\tilde{\bx}$ is an eigenvector of both $\bP_{\bone,\bx}$ and $\bP_{\bone}$, 
 \end{align*}
 where $\bq_3, \ldots, \bq_n$ is an orthonormal basis of $(\Span\cbr{\bone, \tilde{\bx}})^\perp$.
 
-In fact, this is a property of nested projections. If subspaces $U$ and $V$ are such that $U \subset V$, then $\bP_U$ and $\bP_V$ share a common eigendecomposition. A simpler proof from ChatGPT: Since $U \subset V$,
+In fact, this is a property of nested projections. If subspaces $U$ and $V$ are such that $U \subset V$, then $\bP_U$ and $\bP_V$ commute (and, being symmetric, share a common eigendecomposition). A simpler proof from ChatGPT: Since $U \subset V$,
 \[
 \bP_V\bP_U = \bP_U
 \]
@@ -115,18 +115,19 @@ But $\bP_U$ is symmetric, and therefore so is $\bP_V\bP_U$. Taking transposes:
 \[
 \bP_V\bP_U = (\bP_V\bP_U)^\top = \bP_U^\top\bP_V^\top = \bP_U\bP_V
 \]
+Hence $(\bP_V - \bP_U)^2 = \bP_V - \bP_V\bP_U - \bP_U\bP_V + \bP_U = \bP_V - \bP_U$, so $\bP_V - \bP_U$ is idempotent. Take $U = \Span\cbr{\bone}$ and $V = \Span\cbr{\bone, \bx}$.
 
 Returning to $\mathrm{TSS} = \mathrm{RSS} + \mathrm{ESS}$, we find that $\by^\top(\bI - \bP_{\bone})\by = \by^\top(\bI - \bP_{\bone,\bx})\by + \by^\top(\bP_{\bone,\bx} - \bP_{\bone})\by$ becomes
 \[
 \bz^\top(\bI - \bP_{\bone})\bz = \bz^\top(\bI - \bP_{\bone,\bx})\bz + \bz^\top(\bP_{\bone,\bx} - \bP_{\bone})\bz
 \]
-after we cancel out the $\sigma^2$. By the theorem from the previous day,
+after we cancel out the $\sigma^2$. Reading the ranks $n - 1$, $n - 2$ and $1$ off the diagonalizations (with $n - 2 \geq 1$ since $n > 2$), the theorem from the previous day gives
 \begin{align*}
 \bz^\top(\bI - \bP_{\bone})\bz &\sim \chi^2_{n-1} \\
 \bz^\top(\bI - \bP_{\bone,\bx})\bz &\sim \chi^2_{n-2} \\
 \bz^\top(\bP_{\bone,\bx} - \bP_{\bone})\bz &\sim \chi^2_1
 \end{align*}
-Moreover, $\bz^\top(\bI - \bP_{\bone,\bx})\bz$ and $\bz^\top(\bP_{\bone,\bx} - \bP_{\bone})\bz$ are independent by the same argument as yesterday. Put $\tilde{\bz} = \bQ^\top\bz \sim \cN(\bzero, \bI)$. Then,
+Moreover, $\bz^\top(\bI - \bP_{\bone,\bx})\bz$ and $\bz^\top(\bP_{\bone,\bx} - \bP_{\bone})\bz$ are independent by the same argument as yesterday. Let $\bQ \coloneqq \begin{bmatrix} \bone/\sqrt{n} & \tilde{\bx}/\norm{\tilde{\bx}} & \bq_3 & \cdots & \bq_n \end{bmatrix}$ be the orthogonal matrix in the diagonalization above, and put $\tilde{\bz} = \bQ^\top\bz \sim \cN(\bzero, \bI)$. Then,
 \[
 \frac{\mathrm{ESS}}{\sigma^2} = \tilde{Z}_2^2, \quad \frac{\mathrm{RSS}}{\sigma^2} = \tilde{Z}_3^2 + \cdots + \tilde{Z}_n^2
 \]
