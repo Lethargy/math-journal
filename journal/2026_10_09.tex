@@ -1,0 +1,93 @@
+% tags: #probability #measure-theory
+\documentclass[12pt]{article}
+
+\input{preamble.sty}
+
+\title{Conditional expectation is an $L^2$ projection}
+\author{}
+\date{Friday, October 9, 2026}
+
+\begin{document}
+\maketitle
+
+We revisit the definition of conditional expectations. Fix a probability space $(\Omega, \cF, \P)$ and two random variables $X, Y \colon \Omega \to \R$. We define $\E\sbr{X \mid Y}$ to be any random variable satisfying the following:
+\begin{enumerate}
+\item $\E\sbr{X \mid Y}$ is $(\sigma(Y), \cB)$ measurable
+\item For all $A \in \sigma(Y)$, $\int_A \E\sbr{X \mid Y} \dif \P = \int_A X \dif \P$
+\end{enumerate}
+I claim that if $\E\sbr{X^2} < \infty$ and $\E\sbr{Y^2} < \infty$, then we may view $\E\sbr{X \mid Y}$ as the $L^2$ projection of $X$ onto the space of $(\sigma(Y), \cB)$ measurable random variables. That is,
+\[
+\E\sbr{X \mid Y} = \argmin_{Z \in \sigma(Y)} \E\sbr{(X - Z)^2}
+\]
+Let us look at some examples to understand this.
+
+\section*{Example}
+
+Let $\Omega = \cbr{\omega_1, \omega_2, \omega_3}$ and
+\[
+\cF = 2^\Omega = \cbr{\varnothing, \cbr{\omega_1}, \cbr{\omega_2}, \cbr{\omega_3}, \cbr{\omega_1, \omega_2}, \cbr{\omega_1, \omega_3}, \cbr{\omega_2, \omega_3}, \Omega}
+\]
+and $\P(\cbr{\omega_1}) = \P(\cbr{\omega_2}) = \P(\cbr{\omega_3}) = 1/3$. Define
+\[
+Y \coloneqq
+\begin{cases}
+0 & \omega_1 \\
+1 & \omega_2 \\
+1 & \omega_3
+\end{cases}
+\]
+Then,
+\[
+\sigma(Y) = \cbr{\varnothing, \cbr{\omega_1}, \cbr{\omega_2, \omega_3}, \Omega}
+\]
+This means that every $\sigma(Y)$ random variable must be of the form
+\[
+\begin{cases}
+c_1 & \omega_1 \\
+c_2 & \omega_2 \\
+c_2 & \omega_3
+\end{cases}
+\]
+for some $c_1, c_2 \in \R$. Next, introduce
+\[
+X \coloneqq
+\begin{cases}
+0 & \omega_1 \\
+0 & \omega_2 \\
+1 & \omega_3
+\end{cases}
+\]
+Clearly, $X$ is not $\sigma(Y)$ measurable because $X^{-1}(\cbr{1}) = \cbr{\omega_3} \notin \sigma(Y)$. What is $\E\sbr{X \mid Y}$?
+
+We can find $\E\sbr{X \mid Y}$ by the projection
+\[
+\E\sbr{X \mid Y} = \argmin_{Z \in \sigma(Y)} \E\sbr{(X - Z)^2}
+\]
+with
+\[
+Z =
+\begin{cases}
+c_1 & \omega_1 \\
+c_2 & \omega_2 \\
+c_2 & \omega_3
+\end{cases}
+\]
+Write
+\[
+\E\sbr{(X - Z)^2} = \frac{1}{3}(0 - c_1)^2 + \frac{1}{3}(0 - c_2)^2 + \frac{1}{3}(1 - c_2)^2
+\]
+Minimizing in $c_1$ and $c_2$, we find
+\[
+c_1 = 0, \quad c_2 = \frac{1}{2}
+\]
+so that
+\[
+\E\sbr{X \mid Y} =
+\begin{cases}
+0 & \omega_1 \\
+1/2 & \omega_2 \\
+1/2 & \omega_3
+\end{cases}
+\]
+
+\end{document}
