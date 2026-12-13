@@ -1,0 +1,106 @@
+% tags: #probability #optimization #stochastic-control #mean-field-games
+\documentclass[12pt]{article}
+
+\input{preamble.sty}
+
+\title{MFG best responses are linear programs}
+\author{cf.\ Guo, Hu, Zhang, and Zhang (2025)}
+\date{Tuesday, November 10, 2026}
+
+\begin{document}
+\maketitle
+
+\paragraph{Setup.} Let the action space $A \subset \R$ be compact, and let the state space be $\R$.
+
+\begin{definition}
+A \emph{relaxed Markov policy} is a family of probability measures $\gamma = \bigl(\gamma(\cdot \mid t, x)\bigr)_{(t, x) \in [0, T] \times \R}$ on $A$ such that $(t, x) \mapsto \gamma(B \mid t, x)$ is Borel measurable for every Borel set $B \subset A$.
+\end{definition}
+
+\begin{definition}
+Given a policy $\gamma$ and an initial measure $\rho \in \cP(\R)$, we call $(X, \gamma)$ a closed-loop \emph{state-policy pair} if $X = (X_t)_{0 \leq t \leq T}$ is a weak solution to the SDE
+\[
+\dif X_t = b^\gamma(t, X_t) \dif t + \sigma^\gamma(t, X_t) \dif W_t, \qquad X_0 \sim \rho
+\]
+where
+\[
+b^\gamma(t, x) \coloneqq \int_A b(t, x, a)\,\gamma(\dif a \mid t, x), \qquad \sigma^\gamma(t, x) \coloneqq \sqrt{\int_A \sigma^2(t, x, a)\,\gamma(\dif a \mid t, x)}
+\]
+\end{definition}
+
+\begin{assumption}
+$b$ and $\sigma$, as well as the costs $f$ and $g$ below, are bounded and measurable. $\rho$ is fixed.
+\end{assumption}
+
+\begin{definition}
+We denote by $\cA_{\mathrm{cl}}$ the set of all closed-loop state-policy pairs $(X, \gamma)$. We denote the set of flows on $\R$ by
+\[
+\mathfrak{F} \coloneqq \cbr*{\mu = (\mu_t)_{0 \leq t \leq T} :
+\begin{array}{c}
+\mu_t \in \cP(\R) \text{ for all } t \in [0, T] \\
+t \mapsto \mu_t(B) \text{ is Borel measurable} \\
+\text{for every Borel set } B \subset \R
+\end{array}}
+\]
+\end{definition}
+
+\begin{definition}
+Given a fixed flow $\mu \in \mathfrak{F}$ and a closed-loop state-policy pair $(X, \gamma)$, we define the objective function
+\[
+\cJ^\mu_{\mathrm{cl}}(X, \gamma) \coloneqq \E\sbr*{\int_0^T \int_A f(t, X_t, a, \mu_t)\,\gamma(\dif a \mid t, X_t) \dif t + g(X_T, \mu_T)}
+\]
+\end{definition}
+
+\begin{definition}
+A triple $(\mu^*, X^*, \gamma^*)$ is a \emph{Nash equilibrium} for the mean field game if
+\begin{enumerate}
+\item Given $\mu^*$, $(X^*, \gamma^*)$ is optimal: $\cJ^{\mu^*}_{\mathrm{cl}}(X^*, \gamma^*) \leq \cJ^{\mu^*}_{\mathrm{cl}}(X, \gamma)$ for all $(X, \gamma) \in \cA_{\mathrm{cl}}$
+\item $\mu^*_t = \cL(X^*_t)$ for all $t \in [0, T]$
+\end{enumerate}
+\end{definition}
+
+\begin{definition}
+Given an admissible state-policy pair $(X, \gamma)$, define the occupation measure
+\[
+\xi(\dif t, \dif x, \dif a) = \ell(\dif t)\,\P(X_t \in \dif x)\,\gamma(\dif a \mid t, x)
+\]
+and the terminal distribution $\nu(\dif x) = \P(X_T \in \dif x)$.
+\end{definition}
+
+Note that $\nu(\R) = 1$ but $\xi([0, T] \times \R \times A) = T$, so that $\nu \in \cP(\R)$ but $\xi \in \cM_+([0, T] \times \R \times A)$.
+
+\begin{theorem}
+If $(X, \gamma)$ is a closed-loop state-policy pair, then $(\nu, \xi)$ satisfies the weak Fokker--Planck equation
+\begin{align*}
+&\int_\R \psi(T, x)\,\nu(\dif x) - \int_\R \psi(0, x)\,\rho(\dif x) \\
+&= \int_0^T \int_\R \int_A \del*{\pd{\psi}{t}(t, x) + b(t, x, a)\pd{\psi}{x}(t, x) + \frac{\sigma^2(t, x, a)}{2}\pd[2]{\psi}{x}(t, x)} \xi(\dif t, \dif x, \dif a)
+\end{align*}
+for all $\psi \in C_b^{1,2}([0, T] \times \R)$.
+\end{theorem}
+
+\begin{definition}
+Fix $\mu$ and define $\cJ^\mu_P : \cP(\R) \times \cM_+([0, T] \times \R \times A) \to \R$ by
+\[
+\cJ^\mu_P(\nu, \xi) \coloneqq \int_0^T \int_\R \int_A f(t, x, a, \mu_t)\,\xi(\dif t, \dif x, \dif a) + \int_\R g(x, \mu_T)\,\nu(\dif x)
+\]
+\end{definition}
+
+\begin{theorem}
+Fix $\mu \in \mathfrak{F}$ and let $D_P$ be the set of all $(\nu, \xi) \in \cP(\R) \times \cM_+([0, T] \times \R \times A)$ satisfying the weak Fokker--Planck equation. Then, the admissible pair $(X^*, \gamma^*) \in \cA_{\mathrm{cl}}$ is optimal for $\cJ^\mu_{\mathrm{cl}}$,
+\[
+\cJ^\mu_{\mathrm{cl}}(X^*, \gamma^*) \leq \cJ^\mu_{\mathrm{cl}}(X, \gamma), \qquad \forall (X, \gamma) \in \cA_{\mathrm{cl}},
+\]
+if and only if the induced $(\nu^*, \xi^*)$ is optimal for $\cJ^\mu_P$ over $D_P$,
+\[
+\cJ^\mu_P(\nu^*, \xi^*) \leq \cJ^\mu_P(\nu, \xi), \qquad \forall (\nu, \xi) \in D_P.
+\]
+\end{theorem}
+
+\begin{remark}
+By Fubini, $\cJ^\mu_{\mathrm{cl}}(X, \gamma) = \cJ^\mu_P(\nu, \xi)$ whenever $(\nu, \xi)$ is induced by $(X, \gamma)$, so the previous theorem gives $\inf_{D_P} \cJ^\mu_P \leq \inf_{\cA_{\mathrm{cl}}} \cJ^\mu_{\mathrm{cl}}$. The reverse inequality is the hard part: every $(\nu, \xi) \in D_P$ is induced by some closed-loop pair. Disintegrating $\xi(\dif t, \dif x, \dif a) = \gamma(\dif a \mid t, x)\,m_t(\dif x) \dif t$, the flow $m$ solves the Fokker--Planck equation with coefficients $b^\gamma$ and $(\sigma^\gamma)^2$, and the superposition principle (Trevisan) gives a weak solution $X$ with $\cL(X_t) = m_t$. The two infima are therefore equal (Guo, Hu, Zhang, and Zhang, Theorem 3.5), and the theorem follows.
+\end{remark}
+
+\begin{remark}
+This is where the paper's main contribution begins. The dual of the LP maximizes $\int_\R \psi(0, x)\,\rho(\dif x)$ over smooth subsolutions $\psi$ of the HJB equation for the fixed flow $\mu$. Every solution of the resulting primal--dual system is a Nash equilibrium, and conversely every Nash equilibrium whose flow ensures strong duality gives such a solution (Theorems 4.5 and 5.1).
+\end{remark}
+
+\end{document}
