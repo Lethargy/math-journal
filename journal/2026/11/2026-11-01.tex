@@ -1,0 +1,80 @@
+% tags: #optimization #convex-analysis
+\documentclass[12pt]{article}
+
+\input{preamble.sty}
+
+\title{Bregman divergences recast VIs as prox steps}
+\author{Builds on 2026-10-30 \and cf.\ Korpelevich, Nemirovski}
+\date{Sunday, November 1, 2026}
+
+\begin{document}
+\maketitle
+
+Last time (October 30), we derived the extragradient algorithm
+\begin{align*}
+\hat{\bx}_{k+1} &= \Pi_C\bigl(\bx_k - \lambda T(\bx_k)\bigr) \\
+\bx_{k+1} &= \Pi_C\bigl(\bx_k - \lambda T(\hat{\bx}_{k+1})\bigr)
+\end{align*}
+initiated from any $\bx_0 \in C$ to solve the variational inequality
+\[
+\inner{T(\bx^*)}{\bx - \bx^*} \geq 0, \qquad \forall \bx \in C
+\]
+According to Korpelevich, this converges when $T$ is Lipschitz and monotone. The Lipschitz assumption is: there is some $L \geq 0$ such that
+\[
+\norm{T(\bx) - T(\by)} \leq L\norm{\bx - \by}, \qquad \forall \bx, \by \in C
+\]
+and $\lambda$ is chosen so that $\lambda < 1/L$. The monotonicity assumption is:
+\[
+\inner{T(\bx) - T(\by)}{\bx - \by} \geq 0, \qquad \forall \bx, \by \in C
+\]
+Nemirovski considers a related method using the Bregman divergence.
+
+\begin{definition}
+Let $E \subset \R^n$ be convex. Given $\omega : E \to \R$ convex and differentiable, we define Bregman divergence $D_\omega : E \times E \to \R$ by
+\[
+D_\omega(\bz, \bx) \coloneqq \omega(\bz) - \omega(\bx) - \inner{\nabla\omega(\bx)}{\bz - \bx}
+\]
+\end{definition}
+
+Intuitively, $D_\omega(\bz, \bx)$ quantifies the error between a convex function and its first order Taylor approximation.
+
+\paragraph{Examples.}
+\begin{enumerate}
+\item For the Euclidean generator $\omega(\bx) = \norm{\bx}^2$, we get $D_\omega(\bz, \bx) = \norm{\bz - \bx}^2$
+\item For negative entropy $\omega(\bx) = \sum x_i \log x_i$ on the simplex
+\[
+E \coloneqq \cbr*{\bx \in \R^n : x_i \geq 0, \sum_{i=1}^n x_i = 1}
+\]
+we get KL divergence: $D_\omega(\bz, \bx) = \sum z_i \log(z_i/x_i)$. To work out the calculation in more detail:
+\begin{align*}
+&\sum z_i \log z_i - \sum x_i \log x_i - \sum (\log x_i + 1)(z_i - x_i) \\
+&= \sum z_i \log z_i - \sum x_i \log x_i - \sum z_i \log x_i + \sum x_i \log x_i - {\underbrace{\textstyle\sum z_i}_{1}} + {\underbrace{\textstyle\sum x_i}_{1}} \\
+&= \sum z_i \log \frac{z_i}{x_i}
+\end{align*}
+\end{enumerate}
+
+Some properties of Bregman divergences:
+\begin{enumerate}
+\item $D_\omega(\bz, \bx) \geq 0$ (by convexity) and $D_\omega(\bx, \bx) = 0$
+\item If $\omega$ is strictly convex, then $D_\omega(\bz, \bx) = 0 \iff \bz = \bx$
+\item For fixed $\bx$, $\bz \mapsto D_\omega(\bz, \bx)$ is convex because it is $\omega(\bz)$ minus an affine function
+\item $D_\omega(\bz, \bx) \neq D_\omega(\bx, \bz)$ in general, however\ldots
+\item $D_\omega(\bz, \bx) + D_\omega(\bx, \bz) = \inner{\nabla\omega(\bz) - \nabla\omega(\bx)}{\bz - \bx} \geq 0$. The RHS is nonnegative because the gradient of a convex function is monotone.
+\item $D_\omega(\bz, \bx) \nleq D_\omega(\bz, \by) + D_\omega(\by, \bx)$ in general, however\ldots
+\item For every $\bx, \by, \bz \in E$, $D_\omega(\bz, \bx) = D_\omega(\bz, \by) + D_\omega(\by, \bx) + \inner{\nabla\omega(\by) - \nabla\omega(\bx)}{\bz - \by}$
+\item Let $C \subset \R^n$ be closed and convex. Let $\bp = \argmin_{\by \in C} D_\omega(\by, \bx)$. Then, $D_\omega(\bz, \bx) \geq D_\omega(\bz, \bp) + D_\omega(\bp, \bx)$ for all $\bz \in C$.
+\begin{enumerate}[label=\alph*.]
+\item Compare: If $\bp = \Pi_C(\bx)$, then $\inner{\bx - \bp}{\bz - \bp} \leq 0$ for all $\bz \in C$
+\end{enumerate}
+\end{enumerate}
+
+\paragraph{Application} to variational inequalities. Let $C$ be convex and closed. Fix any differentiable and convex $\omega$ and any $\lambda > 0$. Then, $\bx^*$ satisfies the variational inequality
+\[
+\inner{T(\bx^*)}{\bz - \bx^*} \geq 0, \qquad \forall \bz \in C
+\]
+if and only if $\bx^*$ satisfies the fixed point condition
+\[
+\bx^* \in \argmin_{\bz \in C} \cbr{\lambda\inner{T(\bx^*)}{\bz} + D_\omega(\bz, \bx^*)}
+\]
+
+\end{document}
