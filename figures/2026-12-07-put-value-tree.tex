@@ -1,0 +1,17 @@
+\begin{center}
+\begin{tikzpicture}[>=stealth, x=4.6cm, y=1.35cm]
+\node[state] (s)   at (0, 0)    {$(S_0, V_0) = \del*{4, \dfrac{172}{81}}$};
+\node[state] (su)  at (1, 1)    {$(S_1, V_1) = \del*{8, \dfrac{8}{9}}$};
+\node[state] (sd)  at (1, -1)   {$(S_1, V_1) = (2, 4)$};
+\node[state] (suu) at (2, 1.5)  {$(S_2, V_2) = (16, 0)$};
+\node[state] (sud) at (2, 0.5)  {$(S_2, V_2) = (4, 2)$};
+\node[state] (sdu) at (2, -0.5) {$(S_2, V_2) = (4, 2)$};
+\node[state] (sdd) at (2, -1.5) {$(S_2, V_2) = (1, 5)$};
+\draw[->] (s)  -- (su);
+\draw[->] (s)  -- (sd);
+\draw[->] (su) -- (suu);
+\draw[->] (su) -- (sud);
+\draw[->] (sd) -- (sdu);
+\draw[->] (sd) -- (sdd);
+\end{tikzpicture}
+\end{center}

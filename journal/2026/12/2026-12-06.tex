@@ -15,33 +15,7 @@
 \maketitle
 
 We look at non-recombining trees today. The sample space is $\Omega = \cbr{\omega_{uu}, \omega_{ud}, \omega_{du}, \omega_{dd}}$. The market is
-\begin{center}
-\begin{tikzpicture}[>=stealth]
-\node[state] (B0) at (0,0)   {$B_0 = 1$};
-\node[state] (B1) at (3.4,0) {$B_1 = 1 + r$};
-\node[state] (B2) at (7,0)   {$B_2 = (1 + r)^2$};
-\draw[->] (B0) -- (B1);
-\draw[->] (B1) -- (B2);
-\end{tikzpicture}
-
-\vspace{1em}
-
-\begin{tikzpicture}[>=stealth, x=5.2cm, y=1.35cm]
-\node[state] (s)   at (0, 0)    {$S_0$};
-\node[state] (su)  at (1, 1)    {$S_1(\omega_{uu}) = S_1(\omega_{ud}) = s_u$};
-\node[state] (sd)  at (1, -1)   {$S_1(\omega_{du}) = S_1(\omega_{dd}) = s_d$};
-\node[state] (suu) at (2, 1.5)  {$S_2(\omega_{uu}) = s_{uu}$};
-\node[state] (sud) at (2, 0.5)  {$S_2(\omega_{ud}) = s_{ud}$};
-\node[state] (sdu) at (2, -0.5) {$S_2(\omega_{du}) = s_{du}$};
-\node[state] (sdd) at (2, -1.5) {$S_2(\omega_{dd}) = s_{dd}$};
-\draw[->] (s)  -- (su);
-\draw[->] (s)  -- (sd);
-\draw[->] (su) -- (suu);
-\draw[->] (su) -- (sud);
-\draw[->] (sd) -- (sdu);
-\draw[->] (sd) -- (sdd);
-\end{tikzpicture}
-\end{center}
+\input{figures/2026-12-06-market-tree.tex}
 The path probabilities on $\Omega = \cbr{\omega_{uu}, \omega_{ud}, \omega_{du}, \omega_{dd}}$ are
 \[
 \P\cbr{\omega_{uu}} = p_u p_{u|u}, \qquad
@@ -101,33 +75,7 @@ and likewise
 We will assume that the possible stock values $s$ and the interest rate $r$ are chosen so all the transition probabilities $q$ are positive, so that $\Q \sim \P$.
 
 Suppose now that the above market is established to be free of arbitrage. We would like to add a new contingent claim to the market, say a call option, but we would like to keep the augmented market free of arbitrage. To be clear, the augmented market is the following:
-\begin{center}
-\begin{tikzpicture}[>=stealth]
-\node[state] (B0) at (0,0)   {$B_0 = 1$};
-\node[state] (B1) at (3.4,0) {$B_1 = 1 + r$};
-\node[state] (B2) at (7,0)   {$B_2 = (1 + r)^2$};
-\draw[->] (B0) -- (B1);
-\draw[->] (B1) -- (B2);
-\end{tikzpicture}
-
-\vspace{1em}
-
-\begin{tikzpicture}[>=stealth, x=4.6cm, y=1.35cm]
-\node[state] (s)   at (0, 0)    {$(S_0, C_0)$};
-\node[state] (su)  at (1, 1)    {$(S_1, C_1) = (s_u, c_u)$};
-\node[state] (sd)  at (1, -1)   {$(S_1, C_1) = (s_d, c_d)$};
-\node[state] (suu) at (2, 1.5)  {$(S_2, C_2) = (s_{uu}, c_{uu})$};
-\node[state] (sud) at (2, 0.5)  {$(S_2, C_2) = (s_{ud}, c_{ud})$};
-\node[state] (sdu) at (2, -0.5) {$(S_2, C_2) = (s_{du}, c_{du})$};
-\node[state] (sdd) at (2, -1.5) {$(S_2, C_2) = (s_{dd}, c_{dd})$};
-\draw[->] (s)  -- (su);
-\draw[->] (s)  -- (sd);
-\draw[->] (su) -- (suu);
-\draw[->] (su) -- (sud);
-\draw[->] (sd) -- (sdu);
-\draw[->] (sd) -- (sdd);
-\end{tikzpicture}
-\end{center}
+\input{figures/2026-12-06-call-tree.tex}
 We need to find a $\Q$ that works as an equivalent martingale measure for both $S = (S_0, S_1, S_2)$ and $C = (C_0, C_1, C_2)$. We've already found a $\Q$ that works for $S$, and it's unique. This means we don't have the luxury of choosing another $\Q$, so this same $\Q$ must also work for $C$. Thus $\Q$ determines $C_1$ and $C_0$. It does not determine $C_2$ because $C_2$ is already determined by $C_2 = \max\cbr{S_2 - K, 0}$.
 
 We must have

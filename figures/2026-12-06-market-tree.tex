@@ -1,0 +1,27 @@
+\begin{center}
+\begin{tikzpicture}[>=stealth]
+\node[state] (B0) at (0,0)   {$B_0 = 1$};
+\node[state] (B1) at (3.4,0) {$B_1 = 1 + r$};
+\node[state] (B2) at (7,0)   {$B_2 = (1 + r)^2$};
+\draw[->] (B0) -- (B1);
+\draw[->] (B1) -- (B2);
+\end{tikzpicture}
+
+\vspace{1em}
+
+\begin{tikzpicture}[>=stealth, x=5.2cm, y=1.35cm]
+\node[state] (s)   at (0, 0)    {$S_0$};
+\node[state] (su)  at (1, 1)    {$S_1(\omega_{uu}) = S_1(\omega_{ud}) = s_u$};
+\node[state] (sd)  at (1, -1)   {$S_1(\omega_{du}) = S_1(\omega_{dd}) = s_d$};
+\node[state] (suu) at (2, 1.5)  {$S_2(\omega_{uu}) = s_{uu}$};
+\node[state] (sud) at (2, 0.5)  {$S_2(\omega_{ud}) = s_{ud}$};
+\node[state] (sdu) at (2, -0.5) {$S_2(\omega_{du}) = s_{du}$};
+\node[state] (sdd) at (2, -1.5) {$S_2(\omega_{dd}) = s_{dd}$};
+\draw[->] (s)  -- (su);
+\draw[->] (s)  -- (sd);
+\draw[->] (su) -- (suu);
+\draw[->] (su) -- (sud);
+\draw[->] (sd) -- (sdu);
+\draw[->] (sd) -- (sdd);
+\end{tikzpicture}
+\end{center}

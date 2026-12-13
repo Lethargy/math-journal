@@ -15,33 +15,7 @@
 \maketitle
 
 Continuing from yesterday, consider an American put. For concreteness, let's put numbers on our tree:
-\begin{center}
-\begin{tikzpicture}[>=stealth]
-\node[state] (B0) at (0,0)   {$B_0 = 1$};
-\node[state] (B1) at (3.4,0) {$B_1 = 1.2$};
-\node[state] (B2) at (6.8,0) {$B_2 = 1.44$};
-\draw[->] (B0) -- (B1);
-\draw[->] (B1) -- (B2);
-\end{tikzpicture}
-
-\vspace{1em}
-
-\begin{tikzpicture}[>=stealth, x=3.4cm, y=1.1cm]
-\node[state] (s)   at (0, 0)    {$S_0 = 4$};
-\node[state] (su)  at (1, 1)    {$S_1 = 8$};
-\node[state] (sd)  at (1, -1)   {$S_1 = 2$};
-\node[state] (suu) at (2, 1.5)  {$S_2 = 16$};
-\node[state] (sud) at (2, 0.5)  {$S_2 = 4$};
-\node[state] (sdu) at (2, -0.5) {$S_2 = 4$};
-\node[state] (sdd) at (2, -1.5) {$S_2 = 1$};
-\draw[->] (s)  -- (su);
-\draw[->] (s)  -- (sd);
-\draw[->] (su) -- (suu);
-\draw[->] (su) -- (sud);
-\draw[->] (sd) -- (sdu);
-\draw[->] (sd) -- (sdd);
-\end{tikzpicture}
-\end{center}
+\input{figures/2026-12-07-stock-tree.tex}
 The tree recombines, but it is better to treat it as nonrecombining when pricing path dependent options. We compute $q = \frac{7}{15}$, so the risk neutral path probabilities are
 \[
 \Q\cbr{\omega_{uu}} = \frac{49}{225}, \qquad
@@ -59,23 +33,7 @@ We have the luxury of choosing either, so
 V_t = \max\cbr*{K - S_t, \frac{1}{1 + r}\E^{\Q}\sbr{V_{t+1} \mid \cF_t}}, \qquad V_T = (K - S_T)^+
 \]
 We can populate our tree:
-\begin{center}
-\begin{tikzpicture}[>=stealth, x=4.6cm, y=1.35cm]
-\node[state] (s)   at (0, 0)    {$(S_0, V_0) = \del*{4, \dfrac{172}{81}}$};
-\node[state] (su)  at (1, 1)    {$(S_1, V_1) = \del*{8, \dfrac{8}{9}}$};
-\node[state] (sd)  at (1, -1)   {$(S_1, V_1) = (2, 4)$};
-\node[state] (suu) at (2, 1.5)  {$(S_2, V_2) = (16, 0)$};
-\node[state] (sud) at (2, 0.5)  {$(S_2, V_2) = (4, 2)$};
-\node[state] (sdu) at (2, -0.5) {$(S_2, V_2) = (4, 2)$};
-\node[state] (sdd) at (2, -1.5) {$(S_2, V_2) = (1, 5)$};
-\draw[->] (s)  -- (su);
-\draw[->] (s)  -- (sd);
-\draw[->] (su) -- (suu);
-\draw[->] (su) -- (sud);
-\draw[->] (sd) -- (sdu);
-\draw[->] (sd) -- (sdd);
-\end{tikzpicture}
-\end{center}
+\input{figures/2026-12-07-put-value-tree.tex}
 The only issue is that
 \[
 \frac{V_t}{B_t} = \max\cbr*{\frac{K - S_t}{B_t}, \E^{\Q}\sbr*{\frac{V_{t+1}}{B_{t+1}} \,\middle|\, \cF_t}}, \qquad \frac{V_T}{B_T} = \frac{(K - S_T)^+}{B_T}
@@ -89,23 +47,7 @@ corresponding to the first early exercise time. We set $\inf\varnothing = \infty
 \frac{P_t}{B_t} = \frac{V_{t \wedge \tau}}{B_{t \wedge \tau}} \implies P_t = B_t\frac{V_{t \wedge \tau}}{B_{t \wedge \tau}}
 \]
 We swap out every $V$ in the tree with a $P$. Note that the only early exercise node is $S_1 = 2$, so $V_{t \wedge \tau}/B_{t \wedge \tau}$ after that is frozen. The new values are $(S_2, P_2) = (4, 4.8)$ and $(S_2, P_2) = (1, 4.8)$.
-\begin{center}
-\begin{tikzpicture}[>=stealth, x=4.6cm, y=1.35cm]
-\node[state] (s)   at (0, 0)    {$(S_0, P_0) = \del*{4, \dfrac{172}{81}}$};
-\node[state] (su)  at (1, 1)    {$(S_1, P_1) = \del*{8, \dfrac{8}{9}}$};
-\node[state] (sd)  at (1, -1)   {$(S_1, P_1) = (2, 4)$};
-\node[state] (suu) at (2, 1.5)  {$(S_2, P_2) = (16, 0)$};
-\node[state] (sud) at (2, 0.5)  {$(S_2, P_2) = (4, 2)$};
-\node[state] (sdu) at (2, -0.5) {$(S_2, P_2) = (4, 4.8)$};
-\node[state] (sdd) at (2, -1.5) {$(S_2, P_2) = (1, 4.8)$};
-\draw[->] (s)  -- (su);
-\draw[->] (s)  -- (sd);
-\draw[->] (su) -- (suu);
-\draw[->] (su) -- (sud);
-\draw[->] (sd) -- (sdu);
-\draw[->] (sd) -- (sdd);
-\end{tikzpicture}
-\end{center}
+\input{figures/2026-12-07-put-price-tree.tex}
 In the above tree, both processes $(S_0, S_1, S_2)$ and $(P_0, P_1, P_2)$ satisfy the EMM property
 \[
 \frac{S_t}{B_t} = \E^{\Q}\sbr*{\frac{S_{t+1}}{B_{t+1}} \,\middle|\, \cF_t}, \qquad
