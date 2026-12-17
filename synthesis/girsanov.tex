@@ -13,7 +13,7 @@
 Girsanov theory describes how the distribution of a stochastic process—especially Brownian motion—changes when we tilt the probability measure by a suitably integrable exponential martingale. Before reaching the general theorem, it is helpful to first examine the simplest case: a Gaussian random variable. This illustrates the key idea that ``adding drift" can be undone by reweighting the underlying probability measure through a likelihood ratio.
 
 \section{Random Variables vs. Distributions}
-A common misconception is that a distribution is an inherent part of a random variable. This is not quite right. A random variable is defined before its distribution: it is a measurable function from the sample space into the real numbers. Its distribution is obtained only after we choose a probability measure on the sample space.
+A random variable is defined \emph{before} its distribution. It is a measurable function $X \colon (\Omega,\cF) \to \R$. The distribution comes once we endow $(\Omega,\cF)$ with a probability measure $\P$.
 
 Thus, the law of a random variable depends not only on the function itself, but
 also on the probability measure under which it is viewed. If
