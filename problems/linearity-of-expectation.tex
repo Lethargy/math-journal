@@ -1,0 +1,43 @@
+% tags: #probability
+\documentclass[12pt]{article}
+
+\input{preamble.sty}
+
+\title{Linearity of expectation}
+\author{}
+\date{this version: \today}
+
+\begin{document}
+\maketitle
+
+\begin{problem}
+Each of $25$ squares in a row is colored independently: black with probability $3/4$, white with probability $1/4$. A connected component is a maximal run of adjacent squares of the same color, so BBWBWWWBBW has $6$ of them. Find the expected number of connected components.
+\end{problem}
+
+\begin{solution}
+The trick here is to use indicators and linearity of expectation. There are $25$ squares, so $24$ gaps in between them. Assign each gap an indicator $\I_i$ which is $1$ if its two squares differ in color, and $0$ otherwise. The number of connected components is $1 + \sum_{i=1}^{24} \I_i$. To see this, consider the simplest case, where there are 2 squares of different color and 1 gap. Then $\I_1 = 1$, and $2 = 1 + \I_1$. We compute
+\[
+\E\sbr*{1 + \sum_{i=1}^{24} \I_i} = 1 + \sum_{i=1}^{24} \P(\I_i = 1) = 1 + \sum_{i=1}^{24} \frac{3}{8} = \boxed{10}
+\]
+\end{solution}
+
+\begin{problem}
+Twelve light bulbs sit on a circle, and every pair of them is joined by a wire. Each wire is active with probability $1/2$, independently of the others. A set of $k$ bulbs, $2 \leq k \leq 12$, is a complete $k$-circuit if every two bulbs in the set are joined by an active wire. Find the expected number of complete $4$-circuits.
+\end{problem}
+
+\begin{solution}
+There are $\binom{12}{4} = 495$ possible circuits with $4$ bulbs. Thus, $\E\sbr*{\sum_{i=1}^{495} \I_i} = \sum_{i=1}^{495} \P_i$. The probability that the 6 wires connecting any given 4 bulbs are all on is $\frac{1}{2^6} = \frac{1}{64}$. Thus, the answer is $\frac{495}{64}$.
+\end{solution}
+
+\begin{problem}
+Eighteen people, forming nine married couples, are split into nine pairs uniformly at random. Find the expected number of couples that end up paired together.
+\end{problem}
+
+\begin{solution}
+Let $\I_i$ be $1$ if the $i$th couple ends up paired together and $0$ otherwise. We have
+\[
+\E\sbr*{\sum_{i=1}^{9} \I_i} = \sum_{i=1}^{9} \P_i = \sum_{i=1}^{9} \frac{1}{17} = \boxed{\frac{9}{17}}
+\]
+\end{solution}
+
+\end{document}

@@ -1,0 +1,170 @@
+% tags: #probability
+\documentclass[12pt]{article}
+
+\input{preamble.sty}
+
+\title{Applications of symmetry}
+\author{}
+\date{this version: \today}
+
+\begin{document}
+\maketitle
+
+\begin{problem}
+Roll a fair die until the first $6$ appears. Given that no $5$ appears before the first $6$, find the expected number of rolls.
+\end{problem}
+
+\begin{solution}
+Let $T_6$ and $T_5$ denote the first rolls on which you see $6$ and $5$, respectively. Then, $\min\cbr{T_5, T_6}$ is the first time you see a $5$ or a $6$, and $\min\cbr{T_5, T_6} \sim \operatorname{Geom}\del*{\frac{2}{6}}$. It follows that
+\[
+\E\sbr{\min\cbr{T_5, T_6}} = 3
+\]
+On the other hand, conditioning on $\cbr{T_5 < T_6}$ and $\cbr{T_6 < T_5}$ gives
+\[
+{\underbrace{\E\sbr{\min\cbr{T_5, T_6}}}_{3}} = \E\sbr{\min\cbr{T_5, T_6} \mid T_5 < T_6} \P(T_5 < T_6) + \E\sbr{\min\cbr{T_5, T_6} \mid T_6 < T_5} \P(T_6 < T_5)
+\]
+By symmetry, we must have $\P(T_5 < T_6) = \P(T_6 < T_5) = \frac{1}{2}$, and
+\[
+\E\sbr{T_5 \mid T_5 < T_6} = \E\sbr{\min\cbr{T_5, T_6} \mid T_5 < T_6} = \E\sbr{\min\cbr{T_5, T_6} \mid T_6 < T_5} = \E\sbr{T_6 \mid T_6 < T_5}
+\]
+We substitute these into the above and find
+\[
+\boxed{\E\sbr{T_6 \mid T_6 < T_5} = 3}
+\]
+
+A tempting but incorrect solution: Conditioned on the fact that $5$ does not appear before the first $6$, the distribution of any die roll is uniform on $\cbr{1,2,3,4,6}$, so the answer is $5$.
+
+The flaw with this logic is that the conditional distribution is not uniform. The distribution is actually
+\[
+X = \begin{cases}
+1 & 1/6 \\
+2 & 1/6 \\
+3 & 1/6 \\
+4 & 1/6 \\
+6 & 1/3
+\end{cases}
+\]
+To show this, we use the same symmetry trick. As before, let $T_5 = \min\cbr{n \geq 1 : X_n = 5}$ and $T_6 = \min\cbr{n \geq 1 : X_n = 6}$. Then, on one hand, we have $\P(X_1 \in \cbr{5,6}) = \frac{1}{3}$, and on the other,
+\[
+\P(X_1 \in \cbr{5,6}) = \P(X_1 \in \cbr{5,6} \mid T_5 < T_6) \P(T_5 < T_6) + \P(X_1 \in \cbr{5,6} \mid T_6 < T_5) \P(T_6 < T_5)
+\]
+By symmetry, we have
+\[
+\P(T_5 < T_6) = \P(T_6 < T_5) = \frac{1}{2}
+\]
+and
+\[
+\P(X_1 \in \cbr{5,6} \mid T_5 < T_6) = \P(X_1 \in \cbr{5,6} \mid T_6 < T_5) = \P(X_1 = 6 \mid T_6 < T_5)
+\]
+so we find
+\[
+{\underbrace{\P(X_1 \in \cbr{5,6})}_{1/3}} = \P(X_1 = 6 \mid T_6 < T_5)
+\]
+This means that $\P(X_1 \neq 6 \mid T_6 < T_5) = \frac{2}{3}$. By symmetry again, we must have
+\[
+\P(X_1 = 1 \mid T_6 < T_5) = \P(X_1 = 2 \mid T_6 < T_5) = \cdots = \P(X_1 = 4 \mid T_6 < T_5) = \frac{1}{6}.
+\]
+\end{solution}
+
+\begin{problem}
+Roll a fair die until the first $6$ appears. Given that every roll before it is even, find the expected number of rolls, counting the roll that shows the $6$.
+\end{problem}
+
+\begin{solution}
+Similar to the previous problem. Consider $T_1$, $T_3$, $T_5$, $T_6$ defined in the same way as above. Then,
+\[
+\E\sbr{\min\cbr{T_1, T_3, T_5, T_6}} = \frac{3}{2}
+\]
+Next, we condition on the events $\cbr{T_k = \min\cbr{T_1, T_3, T_5, T_6}}$ for $k \in \cbr{1,3,5,6}$. We find
+\begin{align*}
+&\E\sbr{\min\cbr{T_1, T_3, T_5, T_6}} \\
+&\qquad = \sum_{k \in \cbr{1,3,5,6}} \E\sbr{\min\cbr{T_1, T_3, T_5, T_6} \mid T_k = \min\cbr{T_1, T_3, T_5, T_6}} \\
+&\qquad\qquad \times \P\bigl(T_k = \min\cbr{T_1, T_3, T_5, T_6}\bigr)
+\end{align*}
+Invoking symmetry as before, $\P(T_k = \min\cbr{T_1, T_3, T_5, T_6})$ must be the same for each $k$, and $\E\sbr{T_k \mid T_k = \min\cbr{T_1, T_3, T_5, T_6}}$ must be the same for each $k$. Thus, we find
+\[
+\boxed{\E\sbr{T_6 \mid T_6 = \min\cbr{T_1, T_3, T_5, T_6}} = \frac{3}{2}}
+\]
+\end{solution}
+
+\begin{problem}
+Alex and Blake each flip a fair coin until they get their first head. Given that Alex needs strictly fewer flips than Blake, find the expected number of flips Alex makes.
+\end{problem}
+
+\begin{solution}
+On any pair of flips, we may observe $HT$, $TH$, $TT$, or $HH$. Denote by $\tau_{HT}$, $\tau_{TH}$, $\tau_{TT}$, and $\tau_{HH}$ the first times we observe these outcomes. We are asked to compute $\E\sbr{\tau_{HT} \mid \tau_{HT} = \min\cbr{\tau_{HT}, \tau_{TH}, \tau_{HH}}}$.
+
+Denote $\tau = \min\cbr{\tau_{HT}, \tau_{TH}, \tau_{HH}}$. Then, $\tau \sim \operatorname{Geom}(3/4)$, and so $\E\sbr{\tau} = 4/3$. On the other hand, we may invoke the law of total expectation to obtain
+\[
+\E\sbr{\tau} = \E\sbr{\tau \mid \tau = \tau_{HT}} \P(\tau = \tau_{HT}) + \E\sbr{\tau \mid \tau = \tau_{TH}} \P(\tau = \tau_{TH}) + \E\sbr{\tau \mid \tau = \tau_{HH}} \P(\tau = \tau_{HH})
+\]
+By symmetry,
+\[
+\P(\tau = \tau_{HT}) = \P(\tau = \tau_{TH}) = \P(\tau = \tau_{HH}) = \frac{1}{3}
+\]
+and
+\[
+\E\sbr{\tau \mid \tau = \tau_{HT}} = \E\sbr{\tau \mid \tau = \tau_{TH}} = \E\sbr{\tau \mid \tau = \tau_{HH}}
+\]
+so the above reduces to $\E\sbr{\tau} = \E\sbr{\tau \mid \tau = \tau_{HT}}$, but we know that $\E\sbr{\tau} = 4/3$, and so we obtain
+\[
+\boxed{\E\sbr{\tau \mid \tau = \tau_{HT}} = \frac{4}{3}}
+\]
+\end{solution}
+
+\begin{problem}
+A point $(X_1, \dots, X_{10})$ is chosen uniformly at random from the ball of radius $12$ centered at the origin of $\R^{10}$. Find $\var(X_1)$.
+\end{problem}
+
+\begin{solution}
+It is clear that $\E\sbr{X_1} = 0$, so $\var(X_1)$ reduces to $\E\sbr{X_1^2}$. By symmetry, we have
+\[
+\E\sbr{X_1^2} = \E\sbr{X_2^2} = \E\sbr{X_3^2} = \cdots = \E\sbr{X_{10}^2}.
+\]
+Thus, whatever number $\E\sbr{X_1^2}$ may be, $\E\sbr{X_1^2 + X_2^2 + \cdots + X_{10}^2}$ is just $10$ times that number. The main advantage of writing it this way is to use the radial change of variables
+\[
+R^2 = X_1^2 + X_2^2 + \cdots + X_{10}^2
+\]
+so that $\E\sbr{X_1^2 + X_2^2 + \cdots + X_{10}^2} = \E\sbr{R^2}$.
+
+The next question is: what is the density of $R$? In a circle, the density of $R$ is proportional to $r$ (due to the Jacobian $r \dif r \dif \theta$). In $10$ dimensions, the density of $R$ must be proportional to $r^9$. The normalizing constant is
+\[
+\int_0^{12} r^9 \dif r = \frac{12^{10}}{10}
+\]
+We calculate
+\[
+\E\sbr{R^2} = \int_0^{12} r^2 \del*{\frac{10}{12^{10}} r^9} \dif r = 120
+\]
+So that $\E\sbr{X_1^2 + X_2^2 + \cdots + X_{10}^2} = 120$, and we obtain $\boxed{\E\sbr{X_1^2} = 12}$
+\end{solution}
+
+\begin{problem}
+Place $N$ points independently and uniformly at random on a circle. Find the probability that all of them lie within some semicircle.
+\end{problem}
+
+\begin{solution}
+Fix a point. The probability that the remaining $N - 1$ points lie in the clockwise semicircle left of this point is $1/2^{N-1}$. Now, this probability is the same for all the points, and these events are mutually exclusive. Therefore, the probability is $\boxed{N/2^{N-1}}$
+\end{solution}
+
+\begin{problem}
+A stick is cut at two points chosen independently and uniformly along its length. Find the probability that the three pieces can form a triangle.
+\end{problem}
+
+\begin{solution}
+If we wrap the stick in on itself and form a circle, this is just the probability that the three points do not lie within a single semi-circle. The probability of the complement, as we saw on a previous problem, is $3/4$. So the probability that we can form a triangle is $\boxed{1/4}$
+\end{solution}
+
+\begin{problem}
+One hundred traders stand in a line, and trader $n$ is meant to trade ticker $n$. The first trader picks one of the $100$ tickers uniformly at random. Each later trader trades their own ticker if it is still available, and otherwise picks uniformly at random among the tickers not yet traded. Find the probability that the last trader trades ticker $100$.
+\end{problem}
+
+\begin{solution}
+If ticker \#100 is taken before ticker \#1, the last trader will not execute his trade on his designated ticker. If ticker \#1 is taken before ticker \#100, the last trader will execute his trade on his designated ticker. Each of these is equally likely by symmetry, so the probability is $\boxed{1/2}$
+
+This holds for any $n \geq 2$, not just $n = 100$. We show this by induction. For $n = 2$, this is obvious. Suppose then that the induction hypothesis holds for $k \in \cbr{2, \dots, n}$. Consider $n + 1$ tickers. Then, the first trader can choose his correct ticker with probability $1/(n+1)$, the last ticker with probability $1/(n+1)$, and any ticker in between with probability $(n-1)/(n+1)$. In the last, we reduce to the $n$ ticker case, which by our induction hypothesis, has the probability $1/2$. So, the probability in the $n + 1$ case is
+\[
+\frac{1}{n+1} \times 1 + \frac{1}{n+1} \times 0 + \frac{n-1}{n+1} \times \frac{1}{2} = \frac{n+1}{2n+2} = \boxed{\frac{1}{2}}
+\]
+\end{solution}
+
+\end{document}
