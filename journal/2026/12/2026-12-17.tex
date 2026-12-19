@@ -1,0 +1,90 @@
+% tags: #probability #combinatorics
+\documentclass[12pt]{article}
+
+\input{preamble.sty}
+
+\title{Gaps between chosen numbers are exchangeable}
+\author{}
+\date{Thursday, December 17, 2026}
+
+\begin{document}
+\maketitle
+
+Let's revisit this quant interview problem:
+
+\begin{problem}
+In a game of chance, you have an urn filled with $20$ balls, each distinctly numbered from $1$ to $20$. If you were to randomly select $10$ balls from this urn, could you calculate the expected maximum number of the balls selected?
+\end{problem}
+
+Here is the solution that I came up with several years ago:
+
+\begin{solution}
+The identity to remember is
+\[
+\E\sbr{X} = \sum_{k=1}^{20} \P(X \geq k)
+\]
+To derive this identity, write
+\[
+\E\sbr{X} = \E\sbr*{\sum_{k=1}^{X} 1} = \E\sbr*{\sum_{k=1}^{20} \I_{\cbr{k \leq X}}} = \sum_{k=1}^{20} \E\sbr{\I_{\cbr{k \leq X}}} = \sum_{k=1}^{20} \P(X \geq k)
+\]
+Next, note that for $k \leq 10$, we have $\P(X \geq k) = 1$, and so
+\[
+\sum_{k=1}^{20} \P(X \geq k) = 10 + \sum_{k=11}^{20} \P(X \geq k)
+\]
+As for $k \geq 11$,
+\[
+\P(X \geq k) = 1 - \P(X \leq k - 1) = 1 - \frac{\binom{k-1}{10}}{\binom{20}{10}}
+\]
+since $\cbr{X \leq k - 1}$ is the event that we choose $10$ balls from the set $\cbr{1, \dots, k - 1}$. Thus,
+\[
+\sum_{k=1}^{20} \P(X \geq k) = 20 - \frac{1}{\binom{20}{10}} \sum_{k=11}^{20} \binom{k-1}{10}
+\]
+This last sum we can evaluate using the hockey stick identity:
+\[
+\sum_{k=11}^{20} \binom{k-1}{10} = \binom{10}{10} + \cdots + \binom{19}{10} = \binom{20}{11}
+\]
+Which is to say the expected value is
+\[
+\boxed{\E\sbr{X} = 20 - \frac{\binom{20}{11}}{\binom{20}{10}} = \frac{210}{11}}
+\]
+\end{solution}
+
+While this is correct, ChatGPT showed me a much simpler trick today:
+
+\begin{solution}
+The $10$ chosen numbers split the remaining $10$ into $11$ groups with counts $G_1, \dots, \allowbreak G_{11}$ (some of which are empty). These $G_i$ must satisfy $0 \leq G_i \leq 10$ and $G_1 + \cdots + G_{11} = 10$. Each selection of $10$ numbers uniquely determines an admissible $11$-tuple. Conversely, each admissible $11$-tuple uniquely determines the chosen numbers, since the $j$th smallest chosen number is $X_j = j + \sum_{i=1}^{j} G_i$. Thus, all admissible $11$-tuples are equally likely. Moreover, any permutation of an admissible $11$-tuple is yet again another admissible $11$-tuple. Thus, by symmetry, we must have $\E\sbr{G_1} = \cdots = \E\sbr{G_{11}}$. But they add up to $10$, so their common value is $10/11$. Among the chosen numbers, the maximum is $20 - G_{11}$, with expected value
+\[
+\boxed{20 - \E\sbr{G_{11}} = \frac{210}{11}}
+\]
+\end{solution}
+
+What's more, I realized this is the same trick in the first ace problem!
+
+\begin{problem}
+How many cards should you expect to draw from a shuffled deck until you encounter your first ace, including the ace itself?
+\end{problem}
+
+\begin{solution}
+The only difference: We are choosing $4$ random numbers from $52$ (instead of $10$ from $20$), and we are interested in the minimum. All of the symmetry tricks above carry through, and we find that the first ace is buried under $\E\sbr{G_1} = 48/5$ cards on average. Thus, the answer is $9.6 + 1 = 10.6$.
+\end{solution}
+
+But that's not all! ChatGPT showed me a second solution to the card problem using indicators:
+
+\begin{solution}
+Assign each of the $48$ non-aces an indicator $\I_i$ which is $1$ if it comes before all four aces and $0$ otherwise. Fix an $i$. The probability that $i$ comes before all $4$ aces is (by symmetry) $1/5$, so $\E\sbr{\I_i} = 1/5$. Since $i$ was arbitrary, this is true of all $i$. Moreover, the number of non-aces that come before the first ace is precisely $\sum_{i=1}^{48} \I_i$. Thus, the expected number of cards before the first ace is
+\[
+\E\sbr*{\sum_{i=1}^{48} \I_i} = \sum_{i=1}^{48} \E\sbr{\I_i} = \sum_{i=1}^{48} \frac{1}{5} = \frac{48}{5}
+\]
+Adding $1$ to this number yields the number of draws needed to acquire the ace.
+\end{solution}
+
+I made the obvious connection that the indicator trick works on the maximum of $10$ as well. Let $X_1, \dots, X_{10}$ be the chosen numbers and $Y_1, \dots, Y_{10}$ the unchosen numbers (not necessarily sorted). Let $\I_i$ be $1$ if $Y_i$ is bigger than all $X_1, \dots, X_{10}$ and $0$ otherwise. Then, $\sum_{i=1}^{10} \I_i$ counts precisely how many unchosen numbers are bigger than $\max\cbr{X_1, \dots, X_{10}}$. Each $\I_i$ is $1$ with probability $1/11$, so
+\[
+\E\sbr*{\sum_{i=1}^{10} \I_i} = \frac{10}{11}
+\]
+On the other hand, we have $\max\cbr{X_1, \dots, X_{10}} + \sum_{i=1}^{10} \I_i = 20$, which implies
+\[
+\boxed{\E\sbr{\max\cbr{X_1, \dots, X_{10}}} = 20 - \frac{10}{11}}
+\]
+
+\end{document}
