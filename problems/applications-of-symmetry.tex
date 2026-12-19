@@ -155,6 +155,25 @@ If we wrap the stick in on itself and form a circle, this is just the probabilit
 \end{solution}
 
 \begin{problem}
+An urn holds $20$ balls numbered $1$ through $20$, and $10$ of them are chosen at random without replacement. Find the expected value of the largest number chosen.
+\end{problem}
+
+\begin{solution}
+The $10$ chosen numbers split the remaining $10$ into $11$ groups with counts $G_1, \dots, \allowbreak G_{11}$ (some of which are empty). These $G_i$ must satisfy $0 \leq G_i \leq 10$ and $G_1 + \cdots + G_{11} = 10$. Each selection of $10$ numbers uniquely determines an admissible $11$-tuple. Conversely, each admissible $11$-tuple uniquely determines the chosen numbers, since the $j$th smallest chosen number is $X_j = j + \sum_{i=1}^{j} G_i$. Thus, all admissible $11$-tuples are equally likely. Moreover, any permutation of an admissible $11$-tuple is yet again another admissible $11$-tuple. Thus, by symmetry, we must have $\E\sbr{G_1} = \cdots = \E\sbr{G_{11}}$. But they add up to $10$, so their common value is $10/11$. Among the chosen numbers, the maximum is $20 - G_{11}$, with expected value
+\[
+\boxed{20 - \E\sbr{G_{11}} = \frac{210}{11}}
+\]
+\end{solution}
+
+\begin{problem}
+Cards are drawn one at a time from a well-shuffled standard deck of $52$ cards. Find the expected number of draws up to and including the first ace.
+\end{problem}
+
+\begin{solution}
+The only difference: We are choosing $4$ random numbers from $52$ (instead of $10$ from $20$), and we are interested in the minimum. All of the symmetry tricks above carry through, and we find that the first ace is buried under $\E\sbr{G_1} = 48/5$ cards on average. Thus, the answer is $9.6 + 1 = 10.6$.
+\end{solution}
+
+\begin{problem}
 One hundred traders stand in a line, and trader $n$ is meant to trade ticker $n$. The first trader picks one of the $100$ tickers uniformly at random. Each later trader trades their own ticker if it is still available, and otherwise picks uniformly at random among the tickers not yet traded. Find the probability that the last trader trades ticker $100$.
 \end{problem}
 

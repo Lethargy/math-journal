@@ -40,4 +40,31 @@ Let $\I_i$ be $1$ if the $i$th couple ends up paired together and $0$ otherwise.
 \]
 \end{solution}
 
+\begin{problem}
+An urn holds $20$ balls numbered $1$ through $20$, and $10$ of them are chosen at random without replacement. Find the expected value of the largest number chosen.
+\end{problem}
+
+\begin{solution}
+Let $X_1, \dots, X_{10}$ be the chosen numbers and $Y_1, \dots, Y_{10}$ the unchosen numbers (not necessarily sorted). Let $\I_i$ be $1$ if $Y_i$ is bigger than all $X_1, \dots, X_{10}$ and $0$ otherwise. Then, $\sum_{i=1}^{10} \I_i$ counts precisely how many unchosen numbers are bigger than $\max\cbr{X_1, \dots, X_{10}}$. Each $\I_i$ is $1$ with probability $1/11$, so
+\[
+\E\sbr*{\sum_{i=1}^{10} \I_i} = \frac{10}{11}
+\]
+On the other hand, we have $\max\cbr{X_1, \dots, X_{10}} + \sum_{i=1}^{10} \I_i = 20$, which implies
+\[
+\boxed{\E\sbr{\max\cbr{X_1, \dots, X_{10}}} = 20 - \frac{10}{11}}
+\]
+\end{solution}
+
+\begin{problem}
+Cards are drawn one at a time from a well-shuffled standard deck of $52$ cards. Find the expected number of draws up to and including the first ace.
+\end{problem}
+
+\begin{solution}
+Assign each of the $48$ non-aces an indicator $\I_i$ which is $1$ if it comes before all four aces and $0$ otherwise. Fix an $i$. The probability that $i$ comes before all $4$ aces is (by symmetry) $1/5$, so $\E\sbr{\I_i} = 1/5$. Since $i$ was arbitrary, this is true of all $i$. Moreover, the number of non-aces that come before the first ace is precisely $\sum_{i=1}^{48} \I_i$. Thus, the expected number of cards before the first ace is
+\[
+\E\sbr*{\sum_{i=1}^{48} \I_i} = \sum_{i=1}^{48} \E\sbr{\I_i} = \sum_{i=1}^{48} \frac{1}{5} = \frac{48}{5}
+\]
+Adding $1$ to this number yields the number of draws needed to acquire the ace.
+\end{solution}
+
 \end{document}
